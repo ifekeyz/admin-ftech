@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
+import UnderConstruction from '../pages/UnderConstruction'
 
 /**
  * Application route tree.
@@ -10,6 +11,6 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <h2>Hello world</h2>,
+    element: <UnderConstruction />,
   },
 ])
