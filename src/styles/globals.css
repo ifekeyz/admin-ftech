@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+/*
+ * Dasamonie Admin — Global Styles
+ * Tailwind CSS v4 with design-token layer.
+ * All custom styles live below; prefer utilities in markup when possible.
+ */
+
+/* ---- Design tokens ---- */
+@theme {
+}
