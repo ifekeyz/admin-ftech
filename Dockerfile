@@ -2,7 +2,7 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN sed -i '' 's/RUN npm ci/RUN npm install/' Dockerfile
 COPY . .
 RUN npm run build
 
