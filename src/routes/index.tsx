@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom'
 import UnderConstruction from '../pages/UnderConstruction'
+import LoginPage from '@/pages/auth/LoginPage'
+import VerifyOtpPage from '@/pages/auth/VerifyOtpPage'
 
 /**
  * Application route tree.
@@ -12,5 +14,13 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <UnderConstruction />,
+  },
+  {
+    path: '/login',
+    element: <LoginPage />,
+  },
+  {
+    path: '/verify-otp',
+    element: <VerifyOtpPage />,
   },
 ])
