@@ -1,7 +1,8 @@
 import { createBrowserRouter } from 'react-router-dom'
-import UnderConstruction from '../pages/UnderConstruction'
 import LoginPage from '@/pages/auth/LoginPage'
 import VerifyOtpPage from '@/pages/auth/VerifyOtpPage'
+import PlaceholderPage from '@/pages/PlaceholderPage'
+import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 
 /**
  * Application route tree.
@@ -12,15 +13,19 @@ import VerifyOtpPage from '@/pages/auth/VerifyOtpPage'
  */
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <UnderConstruction />,
-  },
-  {
     path: '/login',
     element: <LoginPage />,
   },
   {
     path: '/verify-otp',
     element: <VerifyOtpPage />,
+  },
+  {
+    element: <DashboardLayout />,
+    children: NAV_ITEMS.map((item) => ({
+      index: item.to === '/',
+      path: item.to === '/' ? undefined : item.to,
+      element: <PlaceholderPage />,
+    })),
   },
 ])

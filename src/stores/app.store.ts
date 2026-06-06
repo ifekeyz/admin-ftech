@@ -4,6 +4,24 @@ import { create } from 'zustand'
 // Use Zustand for true client-only state (sidebar open, theme, etc.).
 // Server state lives in TanStack Query.
 
-interface AppState {}
+export interface PageHeader {
+  title: string
+  subtitle?: string
+}
 
-export const useAppStore = create<AppState>(() => ({}))
+interface AppState {
+  sidebarOpen: boolean
+  setSidebarOpen: (open: boolean) => void
+  toggleSidebar: () => void
+  pageHeader: PageHeader | null
+  setPageHeader: (header: PageHeader | null) => void
+}
+
+export const useAppStore = create<AppState>((set) => ({
+  sidebarOpen: false,
+  setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
+  toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+
+  pageHeader: null,
+  setPageHeader: (pageHeader) => set({ pageHeader }),
+}))
