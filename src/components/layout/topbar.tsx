@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { useAppStore } from '@/stores/app.store'
 import MenuIcon from '@/assets/svgs/MenuIcon'
+import { Logo } from '@/components/brand/logo'
 import { NAV_ITEMS } from './nav-config'
 
 function useFallbackTitle() {
@@ -33,6 +34,8 @@ export function Topbar() {
           <MenuIcon />
         </span>
       </button>
+
+      <Logo markOnly markClassName='h-8 w-auto' className='shrink-0 lg:hidden' />
 
       <div className='min-w-0 flex-1'>
         <h1 className='truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl'>
