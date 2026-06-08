@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 import SearchIcon from '@/assets/svgs/SearchIcon'
-import { DatePicker } from '@/components/common'
+import { DatePicker, FilterPanel } from '@/components/common'
 import {
   Select,
   SelectContent,
@@ -9,7 +8,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { cn } from '@/lib/utils'
 import { AUDIT_ACTIONS } from './audit-logs.data'
 
 export interface AuditFilterValues {
@@ -33,7 +31,6 @@ interface AuditFiltersProps {
 
 export function AuditFilters({ onApply, onReset }: AuditFiltersProps) {
   const [values, setValues] = useState<AuditFilterValues>(EMPTY)
-  const [expanded, setExpanded] = useState(false)
 
   const set = <K extends keyof AuditFilterValues>(
     key: K,
@@ -46,30 +43,8 @@ export function AuditFilters({ onApply, onReset }: AuditFiltersProps) {
   }
 
   return (
-    <div className='flex flex-col gap-6 rounded-[16px] bg-card p-5 sm:p-6'>
-      {/* Mobile-only collapse toggle */}
-      <button
-        type='button'
-        onClick={() => setExpanded((v) => !v)}
-        aria-expanded={expanded}
-        className='flex items-center justify-between outline-none lg:hidden'
-      >
-        <span className='text-lg font-semibold text-foreground'>Filters</span>
-        <ChevronDown
-          className={cn(
-            'size-5 text-muted-foreground transition-transform',
-            expanded && 'rotate-180',
-          )}
-        />
-      </button>
-
-      <div
-        className={cn(
-          'flex-col gap-6 lg:flex',
-          expanded ? 'flex' : 'hidden',
-        )}
-      >
-        <div className='grid grid-cols-1 gap-5 lg:grid-cols-[1fr_auto_auto]'>
+    <FilterPanel>
+      <div className='grid grid-cols-1 gap-5 lg:grid-cols-[1fr_auto_auto]'>
           <div className='flex flex-col gap-3'>
             <h2 className='text-lg font-semibold text-foreground'>Search</h2>
             <div className='relative'>
@@ -148,7 +123,6 @@ export function AuditFilters({ onApply, onReset }: AuditFiltersProps) {
             Reset
           </button>
         </div>
-      </div>
-    </div>
+    </FilterPanel>
   )
 }
