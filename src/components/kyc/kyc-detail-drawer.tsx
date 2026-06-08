@@ -4,6 +4,7 @@ import {
   DetailSection,
   InfoCard,
   ActionSuccessDialog,
+  NoteDialog,
 } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
 import { type KycDetail, type KycDocument } from './kyc.data'
@@ -11,7 +12,6 @@ import { type RejectKycValues } from './kyc.schemas'
 import { KycStatusText } from './kyc-status-text'
 import { RequiredDocuments } from './required-documents'
 import { DocumentViewerDialog } from './document-viewer-dialog'
-import { NoteDialog } from './note-dialog'
 import { RejectKycDialog } from './reject-kyc-dialog'
 
 interface KycDetailDrawerProps {
@@ -169,6 +169,7 @@ export function KycDetailDrawer({
         open={modal === 'approve'}
         onOpenChange={(value) => !value && setModal(null)}
         title='Approve KYC'
+        label='Note (Required):'
         confirmLabel='Approve'
         onSubmit={handleApprove}
       />
@@ -183,6 +184,7 @@ export function KycDetailDrawer({
         open={modal === 'escalate'}
         onOpenChange={(value) => !value && setModal(null)}
         title='Escalate Case'
+        label='Note (Required):'
         confirmLabel='Escalate'
         onSubmit={handleEscalate}
       />

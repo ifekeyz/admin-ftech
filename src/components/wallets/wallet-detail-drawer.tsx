@@ -4,16 +4,13 @@ import {
   DetailSection,
   InfoCard,
   ActionSuccessDialog,
+  NoteDialog,
 } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
 import { cn } from '@/lib/utils'
 import { type WalletDetail, type WalletStatus } from './wallets.data'
-import {
-  type FreezeWalletValues,
-  type ManualTxnValues,
-} from './wallets.schemas'
+import { type ManualTxnValues } from './wallets.schemas'
 import { WalletTransactionHistory } from './wallet-transaction-history'
-import { FreezeWalletDialog } from './freeze-wallet-dialog'
 import { UnfreezeWalletDialog } from './unfreeze-wallet-dialog'
 import { ManualTxnDialog } from './manual-txn-dialog'
 
@@ -45,8 +42,8 @@ export function WalletDetailDrawer({
     setStatus(wallet.status)
   }
 
-  const handleFreeze = (values: FreezeWalletValues) => {
-    console.log('[wallet-action]', 'freeze', wallet?.id, values)
+  const handleFreeze = (reason: string) => {
+    console.log('[wallet-action]', 'freeze', wallet?.id, reason)
     setStatus('Frozen')
     setModal(null)
     setSuccess({
@@ -181,10 +178,13 @@ export function WalletDetailDrawer({
         </SheetContent>
       </Sheet>
 
-      <FreezeWalletDialog
+      <NoteDialog
         open={modal === 'freeze'}
         onOpenChange={(value) => !value && setModal(null)}
-        onConfirm={handleFreeze}
+        title='Freeze Wallet'
+        label='Reason:'
+        confirmLabel='Confirm Freeze'
+        onSubmit={handleFreeze}
       />
 
       <UnfreezeWalletDialog
