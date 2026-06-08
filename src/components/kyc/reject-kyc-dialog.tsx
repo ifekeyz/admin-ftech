@@ -47,7 +47,7 @@ export function RejectKycDialog({
           className={cn(
             'fixed top-1/2 left-1/2 z-60 w-[calc(100%-2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2',
             'rounded-[20px] bg-card px-6 py-8 shadow-[0px_2px_14.6px_0px_#00000040] outline-none sm:px-10',
-            'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+            'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95'
           )}
         >
           <Dialog.Title className='text-center text-xl font-bold text-foreground'>
@@ -74,7 +74,7 @@ export function RejectKycDialog({
                     <SelectTrigger
                       id='reject-reason'
                       aria-invalid={!!errors.reasonCode}
-                      className='h-12 w-full rounded-[8px] border-[#E7E7E7] bg-[#F6F6F6] px-4 text-sm'
+                      className='h-12! w-full rounded-[8px] border-[#E7E7E7] bg-[#F6F6F6] px-4 text-sm'
                     >
                       <SelectValue placeholder='Select Reason' />
                     </SelectTrigger>
