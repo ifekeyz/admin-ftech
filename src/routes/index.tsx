@@ -4,12 +4,16 @@ import LoginPage from '@/pages/auth/LoginPage'
 import VerifyOtpPage from '@/pages/auth/VerifyOtpPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
 import UsersPage from '@/pages/users/UsersPage'
+import WalletsPage from '@/pages/wallets/WalletsPage'
+import KycPage from '@/pages/kyc/KycPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 
 const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
   '/users': <UsersPage />,
+  '/wallets': <WalletsPage />,
+  '/kyc': <KycPage />,
 }
 
 /**

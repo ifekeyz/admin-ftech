@@ -1,7 +1,7 @@
 import { buildPages } from '@/lib/buildPages'
 import { cn } from '@/lib/utils'
 
-interface UsersPaginationProps {
+interface PaginationProps {
   page: number
   totalPages: number
   rangeLabel: string
@@ -9,13 +9,13 @@ interface UsersPaginationProps {
   siblingCount?: number
 }
 
-export function UsersPagination({
+export function Pagination({
   page,
   totalPages,
   rangeLabel,
   onPageChange,
   siblingCount = 1,
-}: UsersPaginationProps) {
+}: PaginationProps) {
   const items = buildPages(page, totalPages, siblingCount)
 
   return (
@@ -51,12 +51,12 @@ export function UsersPagination({
                 'size-9 rounded-lg border text-sm font-medium outline-none transition-colors',
                 item === page
                   ? 'border-navy-700 bg-navy-700 text-white'
-                  : 'border-[#D2D2D2] bg-card text-foreground hover:bg-muted'
+                  : 'border-[#D2D2D2] bg-card text-foreground hover:bg-muted',
               )}
             >
               {item}
             </button>
-          )
+          ),
         )}
 
         <button

@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { usePageHeader } from '@/hooks'
+import { Pagination } from '@/components/common'
 import {
   UsersSearch,
   UsersTable,
-  UsersPagination,
   UserDetailDrawer,
   USERS,
   USERS_TOTAL,
@@ -51,7 +51,7 @@ export default function UsersPage() {
       <div className='flex flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
         <UsersSearch value={search} onChange={setSearch} />
         <UsersTable rows={rows} onView={handleView} />
-        <UsersPagination
+        <Pagination
           page={page}
           totalPages={totalPages}
           rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${USERS_TOTAL}`}

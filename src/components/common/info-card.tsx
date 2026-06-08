@@ -19,14 +19,14 @@ export function InfoCard({ rows }: InfoCardProps) {
           key={row.label}
           className={cn(
             'flex items-center justify-between gap-4 py-3.5',
-            index < rows.length - 1 && 'border-b border-[#E5E5E5]'
+            index < rows.length - 1 && 'border-b border-[#E5E5E5]',
           )}
         >
           <span className='text-sm text-muted-foreground'>{row.label}</span>
           <span
             className={cn(
               'text-sm font-medium text-foreground',
-              row.valueClassName
+              row.valueClassName,
             )}
           >
             {row.value}
