@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { usePageHeader } from '@/hooks'
-import { Pagination } from '@/components/common'
+import { Pagination, SegmentedTabs } from '@/components/common'
 import {
-  KycTabs,
   KycTable,
   KycDetailDrawer,
+  KYC_TABS,
   KYC_TOTAL,
   KYC_PAGE_SIZE,
   getRowsForTab,
@@ -46,7 +46,7 @@ export default function KycPage() {
       </Helmet>
 
       <div className='flex flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
-        <KycTabs active={tab} onChange={handleTabChange} />
+        <SegmentedTabs tabs={KYC_TABS} active={tab} onChange={handleTabChange} />
         <KycTable rows={rows} onReview={handleReview} />
         <Pagination
           page={page}

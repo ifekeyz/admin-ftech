@@ -7,6 +7,7 @@ import UsersPage from '@/pages/users/UsersPage'
 import WalletsPage from '@/pages/wallets/WalletsPage'
 import KycPage from '@/pages/kyc/KycPage'
 import LoansPage from '@/pages/loans/LoansPage'
+import CompliancePage from '@/pages/compliance/CompliancePage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 
@@ -16,6 +17,7 @@ const PAGES: Record<string, ReactNode> = {
   '/wallets': <WalletsPage />,
   '/kyc': <KycPage />,
   '/loans': <LoansPage />,
+  '/compliance': <CompliancePage />,
 }
 
 /**

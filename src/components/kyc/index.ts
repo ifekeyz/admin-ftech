@@ -1,4 +1,3 @@
-export { KycTabs } from './kyc-tabs'
 export { KycTable } from './kyc-table'
 export { KycStatusText } from './kyc-status-text'
 export { KycDetailDrawer } from './kyc-detail-drawer'
