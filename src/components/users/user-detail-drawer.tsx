@@ -11,6 +11,7 @@ import { AccountActions, type AccountAction } from './account-actions'
 import { AccountLockedBanner } from './account-locked-banner'
 import { UpdateContactDialog } from './update-contact-dialog'
 import { ActionSuccessDialog } from './action-success-dialog'
+import { ConfirmActionDialog } from './confirm-action-dialog'
 
 interface UserDetailDrawerProps {
   user: UserDetail | null
@@ -21,6 +22,54 @@ interface UserDetailDrawerProps {
 interface SuccessState {
   title: string
   description: string
+}
+
+interface ConfirmState {
+  title: string
+  description: string
+  confirmLabel: string
+  destructive?: boolean
+  onConfirm: () => void
+}
+
+type ConfirmCopy = Omit<ConfirmState, 'onConfirm'>
+
+const ACTION_CONFIRM: Record<
+  Exclude<AccountAction, 'update-contact'>,
+  ConfirmCopy
+> = {
+  suspend: {
+    title: 'Suspend Account',
+    description:
+      'Are you sure you want to suspend this account? The user will lose access until it is reactivated.',
+    confirmLabel: 'Suspend',
+    destructive: true,
+  },
+  'soft-block': {
+    title: 'Soft Block Account',
+    description:
+      'Are you sure you want to soft block this account? Outgoing activity will be restricted.',
+    confirmLabel: 'Soft Block',
+  },
+  deactivate: {
+    title: 'Deactivate Account',
+    description:
+      'Are you sure you want to deactivate this account? This action may be irreversible.',
+    confirmLabel: 'Deactivate',
+    destructive: true,
+  },
+  unlock: {
+    title: 'Unlock Account',
+    description: 'Are you sure you want to unlock this account?',
+    confirmLabel: 'Unlock',
+  },
+  'revoke-devices': {
+    title: 'Revoke Device Access',
+    description:
+      'Are you sure you want to revoke access for all linked devices? They will need to log in again.',
+    confirmLabel: 'Revoke',
+    destructive: true,
+  },
 }
 
 const ACTION_SUCCESS: Record<
@@ -55,27 +104,49 @@ export function UserDetailDrawer({
   onOpenChange,
 }: UserDetailDrawerProps) {
   const [contactOpen, setContactOpen] = useState(false)
+  const [confirm, setConfirm] = useState<ConfirmState | null>(null)
   const [success, setSuccess] = useState<SuccessState | null>(null)
+
+  const runConfirmed = (state: ConfirmState) => {
+    setConfirm({
+      ...state,
+      onConfirm: () => {
+        setConfirm(null)
+        state.onConfirm()
+      },
+    })
+  }
 
   const handleAction = (action: AccountAction) => {
     if (action === 'update-contact') {
       setContactOpen(true)
       return
     }
-    console.log('[user-action]', action, user?.id)
-    setSuccess(ACTION_SUCCESS[action])
+    runConfirmed({
+      ...ACTION_CONFIRM[action],
+      onConfirm: () => {
+        console.log('[user-action]', action, user?.id)
+        setSuccess(ACTION_SUCCESS[action])
+      },
+    })
   }
 
-  const handleUnlock = () => {
-    console.log('[user-action]', 'unlock', user?.id)
-    setSuccess(ACTION_SUCCESS.unlock)
-  }
+  const handleUnlock = () => handleAction('unlock')
 
   const handleRevokeDevice = (deviceId: string) => {
-    console.log('[user-action]', 'revoke-device', deviceId)
-    setSuccess({
-      title: 'Device Access Revoked',
-      description: 'Access for this device has been revoked successfully.',
+    runConfirmed({
+      title: 'Revoke Device Access',
+      description:
+        'Are you sure you want to revoke access for this device? It will need to log in again.',
+      confirmLabel: 'Revoke',
+      destructive: true,
+      onConfirm: () => {
+        console.log('[user-action]', 'revoke-device', deviceId)
+        setSuccess({
+          title: 'Device Access Revoked',
+          description: 'Access for this device has been revoked successfully.',
+        })
+      },
     })
   }
 
@@ -192,6 +263,16 @@ export function UserDetailDrawer({
         onOpenChange={setContactOpen}
         onSubmit={handleUpdateContact}
         onSendOtp={(email) => console.log('[user-action]', 'send-otp', email)}
+      />
+
+      <ConfirmActionDialog
+        open={confirm !== null}
+        onOpenChange={(value) => !value && setConfirm(null)}
+        title={confirm?.title ?? ''}
+        description={confirm?.description ?? ''}
+        confirmLabel={confirm?.confirmLabel ?? 'Confirm'}
+        destructive={confirm?.destructive}
+        onConfirm={() => confirm?.onConfirm()}
       />
 
       <ActionSuccessDialog
