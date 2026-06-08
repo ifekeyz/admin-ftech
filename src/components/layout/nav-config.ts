@@ -9,6 +9,7 @@ import ComplianceIcon from '@/assets/svgs/ComplianceIcon'
 import ReportsIcon from '@/assets/svgs/ReportsIcon'
 import AuditLogsIcon from '@/assets/svgs/AuditLogsIcon'
 import SettingsIcon from '@/assets/svgs/SettingsIcon'
+import AdminUserIcon from '@/assets/svgs/AdminUserIcon'
 
 export interface NavItem {
   label: string
@@ -31,6 +32,7 @@ export const NAV_SECTIONS: NavItem[][] = [
     { label: 'Reports', to: '/reports', Icon: ReportsIcon },
   ],
   [
+    { label: 'Admin User', to: '/admin-users', Icon: AdminUserIcon },
     { label: 'Audit Logs', to: '/audit-logs', Icon: AuditLogsIcon },
     { label: 'Settings', to: '/settings', Icon: SettingsIcon },
   ],

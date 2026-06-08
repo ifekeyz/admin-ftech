@@ -8,6 +8,8 @@ import WalletsPage from '@/pages/wallets/WalletsPage'
 import KycPage from '@/pages/kyc/KycPage'
 import LoansPage from '@/pages/loans/LoansPage'
 import CompliancePage from '@/pages/compliance/CompliancePage'
+import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
+import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 
@@ -18,6 +20,8 @@ const PAGES: Record<string, ReactNode> = {
   '/kyc': <KycPage />,
   '/loans': <LoansPage />,
   '/compliance': <CompliancePage />,
+  '/admin-users': <AdminUsersPage />,
+  '/audit-logs': <AuditLogsPage />,
 }
 
 /**
