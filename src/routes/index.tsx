@@ -1,9 +1,16 @@
+import { type ReactNode } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
 import LoginPage from '@/pages/auth/LoginPage'
 import VerifyOtpPage from '@/pages/auth/VerifyOtpPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
+import UsersPage from '@/pages/users/UsersPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
+
+const PAGES: Record<string, ReactNode> = {
+  '/': <DashboardPage />,
+  '/users': <UsersPage />,
+}
 
 /**
  * Application route tree.
@@ -23,10 +30,11 @@ export const router = createBrowserRouter([
   },
   {
     element: <DashboardLayout />,
-    children: NAV_ITEMS.map((item) =>
-      item.to === '/'
-        ? { index: true, element: <DashboardPage /> }
-        : { path: item.to, element: <PlaceholderPage /> },
-    ),
+    children: NAV_ITEMS.map((item) => {
+      const element = PAGES[item.to] ?? <PlaceholderPage />
+      return item.to === '/'
+        ? { index: true, element }
+        : { path: item.to, element }
+    }),
   },
 ])
