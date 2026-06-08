@@ -2,6 +2,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { cn } from '@/lib/utils'
+import CloseIcon from '@/assets/svgs/CloseIcon'
 import { updateContactSchema, type UpdateContactValues } from './users.schemas'
 
 interface UpdateContactDialogProps {
@@ -33,7 +34,7 @@ export function UpdateContactDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className='fixed inset-0 z-60 bg-black/40 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0' />
+        <Dialog.Backdrop className='fixed inset-0 z-60 bg-black/40 backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0' />
         <Dialog.Popup
           className={cn(
             'fixed top-1/2 left-1/2 z-60 w-[calc(100%-2rem)] max-w-[460px] -translate-x-1/2 -translate-y-1/2',
@@ -41,6 +42,15 @@ export function UpdateContactDialog({
             'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95'
           )}
         >
+          <Dialog.Close
+            aria-label='Cancel'
+            className='absolute top-5 right-5 grid size-8 place-items-center rounded-full text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40'
+          >
+            <span className='size-5'>
+              <CloseIcon />
+            </span>
+          </Dialog.Close>
+
           <Dialog.Title className='text-center text-xl font-bold text-foreground'>
             Update Contact Info
           </Dialog.Title>
