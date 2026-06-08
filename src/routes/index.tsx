@@ -1,5 +1,30 @@
+import { type ReactNode } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
-import UnderConstruction from '../pages/UnderConstruction'
+import LoginPage from '@/pages/auth/LoginPage'
+import VerifyOtpPage from '@/pages/auth/VerifyOtpPage'
+import DashboardPage from '@/pages/dashboard/DashboardPage'
+import UsersPage from '@/pages/users/UsersPage'
+import WalletsPage from '@/pages/wallets/WalletsPage'
+import KycPage from '@/pages/kyc/KycPage'
+import LoansPage from '@/pages/loans/LoansPage'
+import CompliancePage from '@/pages/compliance/CompliancePage'
+import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
+import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
+import TransactionsPage from '@/pages/transactions/TransactionsPage'
+import PlaceholderPage from '@/pages/PlaceholderPage'
+import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
+
+const PAGES: Record<string, ReactNode> = {
+  '/': <DashboardPage />,
+  '/users': <UsersPage />,
+  '/wallets': <WalletsPage />,
+  '/kyc': <KycPage />,
+  '/loans': <LoansPage />,
+  '/compliance': <CompliancePage />,
+  '/admin-users': <AdminUsersPage />,
+  '/audit-logs': <AuditLogsPage />,
+  '/transactions': <TransactionsPage />,
+}
 
 /**
  * Application route tree.
@@ -10,7 +35,20 @@ import UnderConstruction from '../pages/UnderConstruction'
  */
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <UnderConstruction />,
+    path: '/login',
+    element: <LoginPage />,
+  },
+  {
+    path: '/verify-otp',
+    element: <VerifyOtpPage />,
+  },
+  {
+    element: <DashboardLayout />,
+    children: NAV_ITEMS.map((item) => {
+      const element = PAGES[item.to] ?? <PlaceholderPage />
+      return item.to === '/'
+        ? { index: true, element }
+        : { path: item.to, element }
+    }),
   },
 ])

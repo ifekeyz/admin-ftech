@@ -1,0 +1,41 @@
+import type { ComponentType } from 'react'
+import DashboardIcon from '@/assets/svgs/DashboardIcon'
+import UsersIcon from '@/assets/svgs/UsersIcon'
+import KycIcon from '@/assets/svgs/KycIcon'
+import WalletsIcon from '@/assets/svgs/WalletsIcon'
+import TransactionsIcon from '@/assets/svgs/TransactionsIcon'
+import LoansIcon from '@/assets/svgs/LoansIcon'
+import ComplianceIcon from '@/assets/svgs/ComplianceIcon'
+import ReportsIcon from '@/assets/svgs/ReportsIcon'
+import AuditLogsIcon from '@/assets/svgs/AuditLogsIcon'
+import SettingsIcon from '@/assets/svgs/SettingsIcon'
+import AdminUserIcon from '@/assets/svgs/AdminUserIcon'
+
+export interface NavItem {
+  label: string
+  to: string
+  Icon: ComponentType
+  end?: boolean
+}
+
+export const NAV_SECTIONS: NavItem[][] = [
+  [
+    { label: 'Dashboard', to: '/', Icon: DashboardIcon, end: true },
+    { label: 'Users', to: '/users', Icon: UsersIcon },
+    { label: 'KYC', to: '/kyc', Icon: KycIcon },
+    { label: 'Wallets', to: '/wallets', Icon: WalletsIcon },
+    { label: 'Transactions', to: '/transactions', Icon: TransactionsIcon },
+    { label: 'Loans', to: '/loans', Icon: LoansIcon },
+  ],
+  [
+    { label: 'Compliance', to: '/compliance', Icon: ComplianceIcon },
+    { label: 'Reports', to: '/reports', Icon: ReportsIcon },
+  ],
+  [
+    { label: 'Admin User', to: '/admin-users', Icon: AdminUserIcon },
+    { label: 'Audit Logs', to: '/audit-logs', Icon: AuditLogsIcon },
+    { label: 'Settings', to: '/settings', Icon: SettingsIcon },
+  ],
+]
+
+export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flat()
