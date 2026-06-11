@@ -12,6 +12,7 @@ import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
+import ReportsPage from '@/pages/reports/ReportsPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 
@@ -26,6 +27,7 @@ const PAGES: Record<string, ReactNode> = {
   '/audit-logs': <AuditLogsPage />,
   '/transactions': <TransactionsPage />,
   '/settings': <SettingsPage />,
+  '/reports': <ReportsPage />,
 }
 
 /**

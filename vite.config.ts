@@ -28,6 +28,13 @@ export default defineConfig({
           if (id.includes('node_modules/@tanstack/react-query')) {
             return 'query-vendor';
           }
+          if (
+            id.includes('node_modules/recharts') ||
+            id.includes('node_modules/d3-') ||
+            id.includes('node_modules/victory-vendor')
+          ) {
+            return 'chart-vendor';
+          }
         },
       },
     },
