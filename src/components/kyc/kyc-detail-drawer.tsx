@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import {
+  DetailDrawer,
   DetailSection,
   InfoCard,
   ActionSuccessDialog,
@@ -65,15 +65,11 @@ export function KycDetailDrawer({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side='right'
-          showCloseButton={false}
-          className='w-full gap-0 p-0 sm:max-w-[483px]!'
-        >
-          <SheetTitle className='sr-only'>
-            {kyc ? `${kyc.name} KYC` : 'KYC details'}
-          </SheetTitle>
+      <DetailDrawer
+        open={open}
+        onOpenChange={onOpenChange}
+        title={kyc ? `${kyc.name} KYC` : 'KYC details'}
+      >
 
           {kyc && (
             <div className='flex h-full flex-col'>
@@ -157,8 +153,7 @@ export function KycDetailDrawer({
               </footer>
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+      </DetailDrawer>
 
       <DocumentViewerDialog
         document={document}

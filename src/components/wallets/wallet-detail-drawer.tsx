@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import {
+  DetailDrawer,
   DetailSection,
   InfoCard,
   ActionSuccessDialog,
@@ -81,15 +81,11 @@ export function WalletDetailDrawer({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side='right'
-          showCloseButton={false}
-          className='w-full gap-0 p-0 sm:max-w-[483px]!'
-        >
-          <SheetTitle className='sr-only'>
-            {wallet ? `${wallet.name} wallet` : 'Wallet details'}
-          </SheetTitle>
+      <DetailDrawer
+        open={open}
+        onOpenChange={onOpenChange}
+        title={wallet ? `${wallet.name} wallet` : 'Wallet details'}
+      >
 
           {wallet && (
             <div className='flex h-full flex-col'>
@@ -175,8 +171,7 @@ export function WalletDetailDrawer({
               </footer>
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+      </DetailDrawer>
 
       <NoteDialog
         open={modal === 'freeze'}

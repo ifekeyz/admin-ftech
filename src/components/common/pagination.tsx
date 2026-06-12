@@ -27,43 +27,49 @@ export function Pagination({
           type='button'
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className='rounded-[8px] border border-[#D2D2D2] bg-card px-3 py-2 text-sm font-medium text-[#3A3A3A] outline-none transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50'
+          className='min-h-11 rounded-[8px] border border-[#D2D2D2] bg-card px-4 py-2 text-sm font-medium text-[#3A3A3A] outline-none transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-3'
         >
           Previous
         </button>
 
-        {items.map((item, index) =>
-          item === 'ellipsis' ? (
-            <span
-              key={`ellipsis-${index}`}
-              aria-hidden
-              className='grid size-9 place-items-center text-sm text-muted-foreground'
-            >
-              …
-            </span>
-          ) : (
-            <button
-              key={item}
-              type='button'
-              onClick={() => onPageChange(item)}
-              aria-current={item === page ? 'page' : undefined}
-              className={cn(
-                'size-9 rounded-lg border text-sm font-medium outline-none transition-colors',
-                item === page
-                  ? 'border-navy-700 bg-navy-700 text-white'
-                  : 'border-[#D2D2D2] bg-card text-foreground hover:bg-muted',
-              )}
-            >
-              {item}
-            </button>
-          ),
-        )}
+        <span className='px-2 text-sm font-medium text-foreground sm:hidden'>
+          Page {page} of {totalPages}
+        </span>
+
+        <div className='hidden items-center gap-2 sm:flex'>
+          {items.map((item, index) =>
+            item === 'ellipsis' ? (
+              <span
+                key={`ellipsis-${index}`}
+                aria-hidden
+                className='grid size-9 place-items-center text-sm text-muted-foreground'
+              >
+                …
+              </span>
+            ) : (
+              <button
+                key={item}
+                type='button'
+                onClick={() => onPageChange(item)}
+                aria-current={item === page ? 'page' : undefined}
+                className={cn(
+                  'size-9 rounded-lg border text-sm font-medium outline-none transition-colors',
+                  item === page
+                    ? 'border-navy-700 bg-navy-700 text-white'
+                    : 'border-[#D2D2D2] bg-card text-foreground hover:bg-muted'
+                )}
+              >
+                {item}
+              </button>
+            )
+          )}
+        </div>
 
         <button
           type='button'
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className='rounded-[8px] border border-[#D2D2D2] bg-card px-3 py-2 text-sm font-medium text-[#3A3A3A] outline-none transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50'
+          className='min-h-11 rounded-[8px] border border-[#D2D2D2] bg-card px-4 py-2 text-sm font-medium text-[#3A3A3A] outline-none transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-3'
         >
           Next
         </button>

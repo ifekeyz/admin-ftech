@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import {
+  DetailDrawer,
   DetailSection,
   InfoCard,
   ActionSuccessDialog,
@@ -51,15 +51,11 @@ export function LoanDetailDrawer({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side='right'
-          showCloseButton={false}
-          className='w-full gap-0 p-0 sm:max-w-[483px]!'
-        >
-          <SheetTitle className='sr-only'>
-            {loan ? `${loan.user} loan` : 'Loan details'}
-          </SheetTitle>
+      <DetailDrawer
+        open={open}
+        onOpenChange={onOpenChange}
+        title={loan ? `${loan.user} loan` : 'Loan details'}
+      >
 
           {loan && (
             <div className='flex h-full flex-col'>
@@ -132,8 +128,7 @@ export function LoanDetailDrawer({
               </footer>
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+      </DetailDrawer>
 
       <NoteDialog
         open={modal === 'approve'}

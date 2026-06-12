@@ -1,5 +1,4 @@
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { DetailSection, InfoCard } from '@/components/common'
+import { DetailDrawer, DetailSection, InfoCard } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
 import { type AuditDetail } from './audit-logs.data'
 
@@ -15,15 +14,11 @@ export function AuditDetailDrawer({
   onOpenChange,
 }: AuditDetailDrawerProps) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side='right'
-        showCloseButton={false}
-        className='w-full gap-0 p-0 sm:max-w-[483px]!'
-      >
-        <SheetTitle className='sr-only'>
-          {audit ? `Audit detail: ${audit.action}` : 'Audit detail'}
-        </SheetTitle>
+    <DetailDrawer
+      open={open}
+      onOpenChange={onOpenChange}
+      title={audit ? `Audit detail: ${audit.action}` : 'Audit detail'}
+    >
 
         {audit && (
           <div className='flex h-full flex-col overflow-y-auto p-6 sm:py-8'>
@@ -76,7 +71,6 @@ export function AuditDetailDrawer({
             </div>
           </div>
         )}
-      </SheetContent>
-    </Sheet>
+    </DetailDrawer>
   )
 }
