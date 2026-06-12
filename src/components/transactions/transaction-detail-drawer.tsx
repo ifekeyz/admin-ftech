@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import {
+  DetailDrawer,
   DetailSection,
   InfoCard,
   ActionSuccessDialog,
@@ -51,17 +51,15 @@ export function TransactionDetailDrawer({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side='right'
-          showCloseButton={false}
-          className='w-full gap-0 p-0 sm:max-w-[483px]!'
-        >
-          <SheetTitle className='sr-only'>
-            {transaction
-              ? `Transaction ${transaction.reference}`
-              : 'Transaction details'}
-          </SheetTitle>
+      <DetailDrawer
+        open={open}
+        onOpenChange={onOpenChange}
+        title={
+          transaction
+            ? `Transaction ${transaction.reference}`
+            : 'Transaction details'
+        }
+      >
 
           {transaction && (
             <div className='flex h-full flex-col'>
@@ -141,8 +139,7 @@ export function TransactionDetailDrawer({
               </footer>
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+      </DetailDrawer>
 
       <NoteDialog
         open={modal === 'flag'}

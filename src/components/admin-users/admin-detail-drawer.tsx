@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import {
+  DetailDrawer,
   DetailSection,
   InfoCard,
   ActionSuccessDialog,
@@ -81,15 +81,11 @@ export function AdminDetailDrawer({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side='right'
-          showCloseButton={false}
-          className='w-full gap-0 p-0 sm:max-w-[483px]!'
-        >
-          <SheetTitle className='sr-only'>
-            {admin ? `Admin ${admin.name}` : 'Admin details'}
-          </SheetTitle>
+      <DetailDrawer
+        open={open}
+        onOpenChange={onOpenChange}
+        title={admin ? `Admin ${admin.name}` : 'Admin details'}
+      >
 
           {admin && (
             <div className='flex h-full flex-col'>
@@ -172,8 +168,7 @@ export function AdminDetailDrawer({
               </footer>
             </div>
           )}
-        </SheetContent>
-      </Sheet>
+      </DetailDrawer>
 
       <ChangeRoleDialog
         open={modal === 'change-role'}

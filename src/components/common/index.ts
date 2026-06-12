@@ -10,3 +10,4 @@ export {
   ResponsiveTable,
   type ResponsiveColumn,
 } from './responsive-table'
+export { DetailDrawer } from './detail-drawer'

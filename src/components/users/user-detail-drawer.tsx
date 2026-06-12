@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import CloseIcon from '@/assets/svgs/CloseIcon'
 import { type UserDetail } from './users.data'
 import { type UpdateContactValues } from './users.schemas'
-import { DetailSection, InfoCard } from '@/components/common'
+import { DetailDrawer, DetailSection, InfoCard } from '@/components/common'
 import { LinkedDevices } from './linked-devices'
 import { TransactionHistory } from './transaction-history'
 import { AccountActions, type AccountAction } from './account-actions'
@@ -160,17 +159,12 @@ export function UserDetailDrawer({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent
-          side='right'
-          showCloseButton={false}
-          className='w-full gap-0 p-0 sm:max-w-[483px]!'
-        >
-          <SheetTitle className='sr-only'>
-            {user ? `${user.name} details` : 'User details'}
-          </SheetTitle>
-
-          {user && (
+      <DetailDrawer
+        open={open}
+        onOpenChange={onOpenChange}
+        title={user ? `${user.name} details` : 'User details'}
+      >
+        {user && (
             <div className='flex h-full flex-col overflow-y-auto p-6 sm:py-8'>
               <header className='flex items-center justify-between gap-4'>
                 <div className='flex items-center gap-4'>
@@ -253,9 +247,8 @@ export function UserDetailDrawer({
                 </DetailSection>
               </div>
             </div>
-          )}
-        </SheetContent>
-      </Sheet>
+        )}
+      </DetailDrawer>
 
       <UpdateContactDialog
         open={contactOpen}
