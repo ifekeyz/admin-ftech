@@ -197,7 +197,7 @@ function MobileCard<T>({
       )}
 
       {renderActions && (
-        <div className='mt-1 border-t border-[#F1F1F1] pt-3'>
+        <div className='mt-1 border-t border-[#F1F1F1] pt-3 [&>button]:min-h-11 [&>button]:w-full [&>button]:justify-center'>
           {renderActions(row)}
         </div>
       )}
