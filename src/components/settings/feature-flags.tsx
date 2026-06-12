@@ -16,8 +16,8 @@ export function FeatureFlags() {
     <>
       <h2 className='text-xl font-bold text-foreground'>Feature Flags</h2>
 
-      <div className='mt-6 overflow-x-auto'>
-        <table className='w-full min-w-[420px] border-collapse text-sm sm:text-base'>
+      <div className='mt-6'>
+        <table className='w-full border-collapse text-sm sm:text-base'>
           <thead>
             <tr className='bg-brand-100 text-left text-foreground'>
               <th className='rounded-l-[8px] px-5 py-4 font-medium'>Feature Name</th>

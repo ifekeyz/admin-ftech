@@ -1,18 +1,14 @@
 import { lazy, Suspense } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
 import { cn } from '@/lib/utils'
+import { ResponsiveTable } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
-import { type ReportResult, type ResultStatus } from './reports.data'
+import { type ReportResult } from './reports.data'
+import { REPORT_RESULT_COLUMNS } from './report-result-dialog.columns'
 
 const VolumeTrendChart = lazy(() =>
   import('./volume-trend-chart').then((m) => ({ default: m.VolumeTrendChart }))
 )
-
-const STATUS_COLOR: Record<ResultStatus, string> = {
-  Successful: 'text-[#2F9E44]',
-  Pending: 'text-[#E08A3C]',
-  Failed: 'text-[#E03131]',
-}
 
 interface ReportResultDialogProps {
   result: ReportResult | null
@@ -67,44 +63,17 @@ export function ReportResultDialog({
           </header>
 
           <div className='flex flex-col gap-6 overflow-y-auto p-6 sm:p-8'>
-            <div className='overflow-x-auto'>
-              <table className='w-full min-w-[480px] border-collapse text-sm'>
-                <thead>
-                  <tr className='bg-brand-100 text-left text-foreground'>
-                    <th className='rounded-l-[8px] px-5 py-3 font-medium'>
-                      Date
-                    </th>
-                    <th className='px-5 py-3 font-medium'>User</th>
-                    <th className='px-5 py-3 font-medium'>Amount</th>
-                    <th className='rounded-r-[8px] px-5 py-3 font-medium'>
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {result?.rows.map((row) => (
-                    <tr
-                      key={row.id}
-                      className='border-b border-[#F1F1F1] last:border-0'
-                    >
-                      <td className='px-5 py-3 text-foreground'>{row.date}</td>
-                      <td className='px-5 py-3 text-foreground'>{row.user}</td>
-                      <td className='px-5 py-3 text-foreground'>
-                        {row.amount}
-                      </td>
-                      <td
-                        className={cn(
-                          'px-5 py-3 font-medium',
-                          STATUS_COLOR[row.status]
-                        )}
-                      >
-                        {row.status}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {result && (
+              <ResponsiveTable
+                columns={REPORT_RESULT_COLUMNS}
+                rows={result.rows}
+                getRowKey={(r) => r.id}
+                minWidth={480}
+                tableTextClassName='text-sm'
+                cellPadding='px-5 py-3'
+                headerClassName='font-medium'
+              />
+            )}
 
             {result && (
               <Suspense

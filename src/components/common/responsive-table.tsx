@@ -23,6 +23,7 @@ interface ResponsiveTableProps<T> {
   minWidth?: number
   tableTextClassName?: string
   cellPadding?: string
+  headerClassName?: string
   className?: string
 }
 
@@ -35,6 +36,7 @@ export function ResponsiveTable<T>({
   minWidth = 760,
   tableTextClassName = 'text-sm sm:text-base',
   cellPadding = 'px-5 py-4',
+  headerClassName = 'font-bold',
   className,
 }: ResponsiveTableProps<T>) {
   const primary = columns.find((c) => c.primary)
@@ -60,7 +62,7 @@ export function ResponsiveTable<T>({
                   key={col.key}
                   className={cn(
                     cellPadding,
-                    'font-bold',
+                    headerClassName,
                     index === 0 && 'rounded-l-[8px]',
                     !renderActions &&
                       index === columns.length - 1 &&
@@ -72,7 +74,13 @@ export function ResponsiveTable<T>({
                 </th>
               ))}
               {renderActions && (
-                <th className={cn(cellPadding, 'rounded-r-[8px] font-bold')}>
+                <th
+                  className={cn(
+                    cellPadding,
+                    'rounded-r-[8px]',
+                    headerClassName
+                  )}
+                >
                   {actionHeader}
                 </th>
               )}
