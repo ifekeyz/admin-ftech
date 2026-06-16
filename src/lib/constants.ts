@@ -6,6 +6,8 @@ export const API_BASE_URL =
 export const AUTH_API_BASE_URL =
   import.meta.env.VITE_AUTH_API_BASE_URL ?? 'http://localhost:8080/api'
 
+export const API_KEY = import.meta.env.VITE_API_KEY ?? ''
+
 export const QUERY_STALE_TIME = 5 * 60 * 1000 // 5 minutes
 
 export const QUERY_RETRY_COUNT = 1

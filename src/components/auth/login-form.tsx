@@ -17,7 +17,7 @@ interface LoginFormProps {
 
 export function LoginForm({ onSuccess, onLocked }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false)
-  const { mutateAsync, isPending, error } = useLogin()
+  const { mutateAsync, isPending, error, reset } = useLogin()
   const {
     register,
     handleSubmit,
@@ -39,6 +39,9 @@ export function LoginForm({ onSuccess, onLocked }: LoginFormProps) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
+      onChange={() => {
+        if (error) reset()
+      }}
       className='flex flex-col gap-5'
       noValidate
     >

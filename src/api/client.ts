@@ -4,13 +4,16 @@ import axios, {
   type AxiosResponse,
 } from 'axios'
 import type { ApiError, ApiResponse } from '@/types/api'
-import { API_BASE_URL, AUTH_API_BASE_URL } from '@/lib/constants'
+import { API_BASE_URL, API_KEY, AUTH_API_BASE_URL } from '@/lib/constants'
 import { useAuthStore } from '@/stores/auth.store'
 
 function createClient(baseURL: string): AxiosInstance {
   const instance = axios.create({
     baseURL,
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(API_KEY ? { 'x-api-key': API_KEY } : {}),
+    },
     timeout: 30_000,
   })
 
