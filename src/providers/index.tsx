@@ -5,6 +5,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { ErrorBoundary } from 'react-error-boundary';
 import { queryClient } from './query-provider';
 import { ErrorFallback } from '@/components/ui/error-fallback';
+import { SuccessModal } from '@/components/common/success-modal';
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -20,6 +21,7 @@ export function AppProviders({ children }: AppProvidersProps) {
         >
           {children}
         </ErrorBoundary>
+        <SuccessModal />
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
     </HelmetProvider>

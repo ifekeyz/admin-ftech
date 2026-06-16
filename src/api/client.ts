@@ -1,42 +1,48 @@
-import axios, { AxiosError } from 'axios';
-import type { ApiError, ApiResponse } from '@/types/api';
-import { API_BASE_URL, AUTH_TOKEN_KEY } from '@/lib/constants';
+import axios, {
+  type AxiosError,
+  type AxiosInstance,
+  type AxiosResponse,
+} from 'axios'
+import type { ApiError, ApiResponse } from '@/types/api'
+import { API_BASE_URL, AUTH_API_BASE_URL } from '@/lib/constants'
+import { useAuthStore } from '@/stores/auth.store'
 
-const client = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  timeout: 30_000,
-});
+function createClient(baseURL: string): AxiosInstance {
+  const instance = axios.create({
+    baseURL,
+    headers: { 'Content-Type': 'application/json' },
+    timeout: 30_000,
+  })
 
-// ---- Request interceptor: attach access token ----
-client.interceptors.request.use((config) => {
-  const token = localStorage.getItem(AUTH_TOKEN_KEY);
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-// ---- Response interceptor: unwrap data, handle errors ----
-client.interceptors.response.use(
-  (response) => {
-    // If the API wraps everything in { data, message, success }, unwrap it.
-    const body = response.data as ApiResponse;
-    if (body && typeof body === 'object' && 'success' in body && 'data' in body) {
-      return body.data;
+  instance.interceptors.request.use((config) => {
+    const token = useAuthStore.getState().token
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
     }
-    return response.data;
-  },
-  (error: AxiosError<ApiError>) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem(AUTH_TOKEN_KEY);
-      // Redirect to login — avoid importing router here to prevent circular deps.
-      window.location.href = '/login';
-    }
-    return Promise.reject(error);
-  },
-);
+    return config
+  })
 
-export default client;
+  instance.interceptors.response.use(
+    (response) => {
+      const body = response.data as ApiResponse
+      return body.data as unknown as AxiosResponse
+    },
+    (error: AxiosError<ApiError>) => {
+      if (error.response?.status === 401) {
+        useAuthStore.getState().clearSession()
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login'
+        }
+      }
+      return Promise.reject(error)
+    }
+  )
+
+  return instance
+}
+
+const client = createClient(API_BASE_URL)
+
+export const authClient = createClient(AUTH_API_BASE_URL)
+
+export default client

@@ -15,6 +15,7 @@ import SettingsPage from '@/pages/settings/SettingsPage'
 import ReportsPage from '@/pages/reports/ReportsPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
+import { ProtectedRoute } from '@/components/auth'
 
 const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
@@ -47,12 +48,17 @@ export const router = createBrowserRouter([
     element: <VerifyOtpPage />,
   },
   {
-    element: <DashboardLayout />,
-    children: NAV_ITEMS.map((item) => {
-      const element = PAGES[item.to] ?? <PlaceholderPage />
-      return item.to === '/'
-        ? { index: true, element }
-        : { path: item.to, element }
-    }),
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <DashboardLayout />,
+        children: NAV_ITEMS.map((item) => {
+          const element = PAGES[item.to] ?? <PlaceholderPage />
+          return item.to === '/'
+            ? { index: true, element }
+            : { path: item.to, element }
+        }),
+      },
+    ],
   },
 ])

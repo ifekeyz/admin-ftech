@@ -1,37 +1,39 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { isAxiosError } from 'axios'
 import { AuthField } from './auth-field'
 import { AuthSubmitButton } from './auth-submit-button'
 import { loginSchema, type LoginValues } from './auth.schemas'
+import { InlineError } from '@/components/common'
+import { useLogin } from '@/hooks'
 import EyeOnIcon from '@/assets/svgs/EyeOnIcon'
 import EyeOffIcon from '@/assets/svgs/EyeOffIcon'
 
-const LOCKED_DEMO_EMAIL = 'locked@dasamonie.com'
-
 interface LoginFormProps {
   onSuccess: (email: string) => void
-  onLocked: () => void
+  onLocked?: () => void
 }
 
 export function LoginForm({ onSuccess, onLocked }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false)
+  const { mutateAsync, isPending, error } = useLogin()
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   })
 
   const onSubmit = async (values: LoginValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 600))
-    if (values.email.trim().toLowerCase() === LOCKED_DEMO_EMAIL) {
-      onLocked()
-      return
+    try {
+      await mutateAsync(values)
+      onSuccess(values.email)
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 423) onLocked?.()
     }
-    onSuccess(values.email)
   }
 
   return (
@@ -40,6 +42,8 @@ export function LoginForm({ onSuccess, onLocked }: LoginFormProps) {
       className='flex flex-col gap-5'
       noValidate
     >
+      <InlineError error={error} />
+
       <AuthField
         label='Email Address'
         type='email'
@@ -68,7 +72,7 @@ export function LoginForm({ onSuccess, onLocked }: LoginFormProps) {
         {...register('password')}
       />
 
-      <AuthSubmitButton className='mt-7' loading={isSubmitting}>
+      <AuthSubmitButton className='mt-7' loading={isPending}>
         Login
       </AuthSubmitButton>
     </form>

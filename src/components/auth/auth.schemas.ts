@@ -4,7 +4,9 @@ export const loginSchema = z.object({
   email: z
     .string()
     .min(1, 'Email address is required')
-    .pipe(z.email('Enter a valid email address')),
+    .refine((value) => z.email().safeParse(value).success, {
+      message: 'Enter a valid email address',
+    }),
   password: z.string().min(1, 'Password is required'),
 })
 
