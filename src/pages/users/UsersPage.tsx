@@ -1,18 +1,24 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { usePageHeader } from '@/hooks'
-import { Pagination } from '@/components/common'
+import { usePageHeader, useUsers, useDebounce } from '@/hooks'
+import {
+  Pagination,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+} from '@/components/common'
 import {
   UsersSearch,
   UsersTable,
   UserDetailDrawer,
-  USERS,
-  USERS_TOTAL,
-  USERS_PAGE_SIZE,
-  getUserDetail,
+  mapUserToRow,
+  mapUserToDetail,
   type UserRow,
   type UserDetail,
 } from '@/components/users'
+import UsersIcon from '@/assets/svgs/UsersIcon'
+
+const PAGE_SIZE = 10
 
 export default function UsersPage() {
   usePageHeader('Users', 'Search and manage customer accounts')
@@ -22,25 +28,34 @@ export default function UsersPage() {
   const [selected, setSelected] = useState<UserDetail | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const rows = useMemo(() => {
-    const term = search.trim().toLowerCase()
-    if (!term) return USERS
-    return USERS.filter(
-      (u) =>
-        u.name.toLowerCase().includes(term) ||
-        u.email.toLowerCase().includes(term) ||
-        u.phone.includes(term)
-    )
-  }, [search])
+  const debouncedSearch = useDebounce(search.trim(), 400)
+  const handleSearchChange = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
 
-  const totalPages = Math.ceil(USERS_TOTAL / USERS_PAGE_SIZE)
-  const rangeStart = (page - 1) * USERS_PAGE_SIZE + 1
-  const rangeEnd = rangeStart + Math.min(USERS_PAGE_SIZE, rows.length) - 1
+  const { data, isLoading, isError, error, refetch } = useUsers({
+    page,
+    limit: PAGE_SIZE,
+    search: debouncedSearch || undefined,
+  })
+
+  const users = useMemo(() => data?.items ?? [], [data])
+  const total = data?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const searching = debouncedSearch.length > 0
+
+  const rows = useMemo(() => users.map(mapUserToRow), [users])
 
   const handleView = (row: UserRow) => {
-    setSelected(getUserDetail(row))
+    const user = users.find((u) => u._id === row.id)
+    if (!user) return
+    setSelected(mapUserToDetail(user))
     setDrawerOpen(true)
   }
+
+  const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
+  const rangeEnd = (page - 1) * PAGE_SIZE + users.length
 
   return (
     <>
@@ -49,14 +64,34 @@ export default function UsersPage() {
       </Helmet>
 
       <div className='flex flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
-        <UsersSearch value={search} onChange={setSearch} />
-        <UsersTable rows={rows} onView={handleView} />
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${USERS_TOTAL}`}
-          onPageChange={setPage}
-        />
+        <UsersSearch value={search} onChange={handleSearchChange} />
+
+        {isError ? (
+          <ErrorState error={error} onRetry={() => refetch()} />
+        ) : isLoading ? (
+          <LoadingState label='Loading users…' />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            icon={<UsersIcon />}
+            title='No users found'
+            description={
+              searching
+                ? 'No users match your search.'
+                : 'There are no users to display yet.'
+            }
+          />
+        ) : (
+          <UsersTable rows={rows} onView={handleView} />
+        )}
+
+        {!isError && !isLoading && total > 0 && (
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${total}`}
+            onPageChange={setPage}
+          />
+        )}
       </div>
 
       <UserDetailDrawer

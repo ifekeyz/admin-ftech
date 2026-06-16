@@ -25,4 +25,5 @@ export interface Paginated<T> {
 export interface PaginationParams {
   page?: number
   limit?: number
+  search?: string
 }
