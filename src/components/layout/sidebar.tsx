@@ -1,5 +1,6 @@
 import { Logo } from '@/components/brand/logo'
-import { cn } from '@/lib/utils'
+import { cn, getInitials } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth.store'
 import { NAV_SECTIONS } from './nav-config'
 import { SidebarNavItem } from './sidebar-nav-item'
 import { UserChip } from './user-chip'
@@ -10,6 +11,9 @@ interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate, className }: SidebarProps) {
+  const admin = useAuthStore((s) => s.admin)
+  const name = admin?.fullName ?? 'Admin'
+
   return (
     <div className={cn('flex h-full flex-col bg-card', className)}>
       <div className='mx-5 sm:mx-8 pt-5 pb-4 border-b border-[#D2D2D2] mb-10'>
@@ -37,7 +41,7 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
       </nav>
 
       <div className='border-t border-[#D2D2D2] p-3 sm:p-5 sm:pt-4'>
-        <UserChip name='Feranmi' initials='FM' />
+        <UserChip name={name} initials={getInitials(name)} />
       </div>
     </div>
   )

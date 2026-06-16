@@ -1,8 +1,27 @@
 import { useLocation } from 'react-router-dom'
+import { ChevronDown, LogOut } from 'lucide-react'
 import { useAppStore } from '@/stores/app.store'
+import { useAuthStore } from '@/stores/auth.store'
+import { useLogout } from '@/hooks'
 import MenuIcon from '@/assets/svgs/MenuIcon'
 import { Logo } from '@/components/brand/logo'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu'
+import type { AdminRole } from '@/types/admin'
 import { NAV_ITEMS } from './nav-config'
+
+const ROLE_LABEL: Record<AdminRole, string> = {
+  super_admin: 'Super Admin',
+  support_admin: 'Support Admin',
+  admin: 'Admin',
+}
 
 function useFallbackTitle() {
   const { pathname } = useLocation()
@@ -18,9 +37,12 @@ export function Topbar() {
   const toggleSidebar = useAppStore((s) => s.toggleSidebar)
   const pageHeader = useAppStore((s) => s.pageHeader)
   const fallbackTitle = useFallbackTitle()
+  const admin = useAuthStore((s) => s.admin)
+  const logout = useLogout()
 
   const title = pageHeader?.title ?? fallbackTitle
   const subtitle = pageHeader?.subtitle
+  const roleLabel = admin ? ROLE_LABEL[admin.role] : 'Admin'
 
   return (
     <header className='flex items-center gap-3 border-b border-border bg-card px-4 py-4 sm:px-6 sm:py-5'>
@@ -48,9 +70,33 @@ export function Topbar() {
         )}
       </div>
 
-      <span className='shrink-0 bg-[#FCFCFC] rounded-[10px] border border-[#D2D2D2] px-4 py-2 text-[13px] font-medium text-foreground sm:text-sm'>
-        Super Admin
-      </span>
+      <DropdownMenu>
+        <DropdownMenuTrigger className='group flex shrink-0 items-center gap-1.5 rounded-[10px] border border-[#D2D2D2] bg-[#FCFCFC] px-4 py-2 text-[13px] font-medium text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand-500/40 data-popup-open:bg-muted sm:text-sm'>
+          {roleLabel}
+          <ChevronDown className='size-4 text-muted-foreground transition-transform group-data-popup-open:rotate-180' />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align='end' sideOffset={8} className='w-56'>
+          {admin && (
+            <>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className='flex flex-col gap-0.5 py-1.5'>
+                  <span className='truncate text-sm font-semibold text-foreground'>
+                    {admin.fullName}
+                  </span>
+                  <span className='truncate text-xs font-normal text-muted-foreground'>
+                    {admin.email}
+                  </span>
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+            </>
+          )}
+          <DropdownMenuItem variant='destructive' onClick={logout}>
+            <LogOut />
+            Log out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
   )
 }
