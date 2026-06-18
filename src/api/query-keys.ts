@@ -1,4 +1,7 @@
 export const queryKeys = {
+  auth: {
+    me: () => ['auth', 'me'] as const,
+  },
   admins: {
     list: (params?: object) => ['admins', 'list', params ?? {}] as const,
   },

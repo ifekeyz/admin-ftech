@@ -8,7 +8,9 @@ export interface Admin {
   email: string
   role: AdminRole
   status: AdminStatus
-  permissions: string[]
-  createdAt: string
-  updatedAt: string
+  permissions?: string[]
+  createdBy?: string
+  lastLoginAt?: string
+  createdAt?: string
+  updatedAt?: string
 }

@@ -29,7 +29,9 @@ export default function LoginPage() {
           subtitle='Enter your email and password to access the Dasamonie admin platform.'
         />
         <LoginForm
-          onSuccess={() => navigate('/', { replace: true })}
+          onSuccess={(email) =>
+            navigate('/verify-otp', { state: { email } })
+          }
           onLocked={() => setLocked(true)}
         />
       </AuthLayout>

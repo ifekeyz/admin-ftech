@@ -1,34 +1,64 @@
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AuthField } from './auth-field'
 import { AuthSubmitButton } from './auth-submit-button'
 import { otpSchema, type OtpValues } from './auth.schemas'
+import { InlineError } from '@/components/common'
+import { useResendOtp, useVerifyOtp } from '@/hooks'
+
+const RESEND_COOLDOWN_SECONDS = 30
 
 interface VerifyOtpFormProps {
-  onSuccess: (code: string) => void
+  email: string
+  onVerified: () => void
 }
 
-export function VerifyOtpForm({ onSuccess }: VerifyOtpFormProps) {
+export function VerifyOtpForm({ email, onVerified }: VerifyOtpFormProps) {
+  const verify = useVerifyOtp()
+  const resend = useResendOtp()
+  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS)
+
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<OtpValues>({
     resolver: zodResolver(otpSchema),
     defaultValues: { otp: '' },
   })
 
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const id = setInterval(() => setCooldown((s) => s - 1), 1000)
+    return () => clearInterval(id)
+  }, [cooldown])
+
   const onSubmit = async (values: OtpValues) => {
-    await new Promise((resolve) => setTimeout(resolve, 600))
-    onSuccess(values.otp)
+    try {
+      await verify.mutateAsync({ email, code: values.otp })
+      onVerified()
+    } catch {}
+  }
+
+  const onResend = async () => {
+    try {
+      await resend.mutateAsync({ email })
+      setCooldown(RESEND_COOLDOWN_SECONDS)
+    } catch {}
   }
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
+      onChange={() => {
+        if (verify.error) verify.reset()
+      }}
       className='flex flex-col gap-5'
       noValidate
     >
+      <InlineError error={verify.error ?? resend.error} />
+
       <AuthField
         label='OTP Input'
         inputMode='numeric'
@@ -39,9 +69,21 @@ export function VerifyOtpForm({ onSuccess }: VerifyOtpFormProps) {
         {...register('otp')}
       />
 
-      <AuthSubmitButton className='mt-7 sm:mt-10' loading={isSubmitting}>
+      <AuthSubmitButton className='mt-7 sm:mt-10' loading={verify.isPending}>
         Verify
       </AuthSubmitButton>
+
+      <p className='text-center text-sm text-muted-foreground'>
+        Didn’t get a code?{' '}
+        <button
+          type='button'
+          onClick={onResend}
+          disabled={cooldown > 0 || resend.isPending}
+          className='font-semibold text-brand-600 outline-none transition-colors hover:text-brand-700 disabled:cursor-not-allowed disabled:text-muted-foreground'
+        >
+          {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+        </button>
+      </p>
     </form>
   )
 }

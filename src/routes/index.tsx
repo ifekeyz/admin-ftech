@@ -15,7 +15,7 @@ import SettingsPage from '@/pages/settings/SettingsPage'
 import ReportsPage from '@/pages/reports/ReportsPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
-import { ProtectedRoute } from '@/components/auth'
+import { ProtectedRoute, GuestRoute } from '@/components/auth'
 
 const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
@@ -40,12 +40,11 @@ const PAGES: Record<string, ReactNode> = {
  */
 export const router = createBrowserRouter([
   {
-    path: '/login',
-    element: <LoginPage />,
-  },
-  {
-    path: '/verify-otp',
-    element: <VerifyOtpPage />,
+    element: <GuestRoute />,
+    children: [
+      { path: '/login', element: <LoginPage /> },
+      { path: '/verify-otp', element: <VerifyOtpPage /> },
+    ],
   },
   {
     element: <ProtectedRoute />,
