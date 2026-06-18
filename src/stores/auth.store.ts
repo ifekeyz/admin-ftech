@@ -47,8 +47,6 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: AUTH_TOKEN_KEY,
-      version: 1,
-      migrate: () => undefined,
       partialize: (s) => ({
         accessToken: s.accessToken,
         refreshToken: s.refreshToken,
