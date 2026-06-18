@@ -5,9 +5,8 @@ import { AuthField } from './auth-field'
 import { AuthSubmitButton } from './auth-submit-button'
 import { otpSchema, type OtpValues } from './auth.schemas'
 import { InlineError } from '@/components/common'
+import { OTP_RESEND_COOLDOWN_SECONDS } from '@/lib/constants'
 import { useResendOtp, useVerifyOtp } from '@/hooks'
-
-const RESEND_COOLDOWN_SECONDS = 30
 
 interface VerifyOtpFormProps {
   email: string
@@ -17,7 +16,7 @@ interface VerifyOtpFormProps {
 export function VerifyOtpForm({ email, onVerified }: VerifyOtpFormProps) {
   const verify = useVerifyOtp()
   const resend = useResendOtp()
-  const [cooldown, setCooldown] = useState(RESEND_COOLDOWN_SECONDS)
+  const [cooldown, setCooldown] = useState(OTP_RESEND_COOLDOWN_SECONDS)
 
   const {
     register,
@@ -46,7 +45,7 @@ export function VerifyOtpForm({ email, onVerified }: VerifyOtpFormProps) {
   const onResend = async () => {
     try {
       await resend.mutateAsync({ email })
-      setCooldown(RESEND_COOLDOWN_SECONDS)
+      setCooldown(OTP_RESEND_COOLDOWN_SECONDS)
     } catch {
       // Do Nothing
     }

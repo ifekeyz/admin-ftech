@@ -53,3 +53,7 @@ export function getApiMessage(
 
   return fallback
 }
+
+export function isOtpError(error: unknown): boolean {
+  return /otp|code/i.test(getApiMessage(error, ''))
+}

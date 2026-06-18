@@ -8,6 +8,7 @@ export { ForgotPasswordForm } from './forgot-password-form';
 export { ResetPasswordForm } from './reset-password-form';
 export { ChangePasswordForm } from './change-password-form';
 export { PasswordField } from './password-field';
+export { AuthPillButton } from './auth-pill-button';
 export { AccountLockedDialog } from './account-locked-dialog';
 export { SessionExpiringDialog } from './session-expiring-dialog';
 export { ProtectedRoute } from './protected-route';

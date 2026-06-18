@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, Loader2 } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { AuthField } from './auth-field'
 import { PasswordField } from './password-field'
+import { AuthPillButton } from './auth-pill-button'
 import {
   changePasswordSchema,
   otpCodeSchema,
@@ -11,19 +12,11 @@ import {
   type OtpCodeValues,
 } from './auth.schemas'
 import { InlineError } from '@/components/common'
-import { getApiMessage } from '@/lib/api-error'
+import { isOtpError } from '@/lib/api-error'
+import { OTP_RESEND_COOLDOWN_SECONDS } from '@/lib/constants'
 import { useChangePassword, useRequestPasswordChangeOtp } from '@/hooks'
 import { useAuthStore } from '@/stores/auth.store'
 import { useFeedbackStore } from '@/stores/feedback.store'
-
-const RESEND_COOLDOWN_SECONDS = 30
-
-function isOtpError(error: unknown): boolean {
-  return /otp|code/i.test(getApiMessage(error, ''))
-}
-
-const pillButton =
-  'inline-flex items-center justify-center gap-2 rounded-full bg-navy-700 px-8 py-3 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:cursor-not-allowed disabled:opacity-60'
 
 export function ChangePasswordForm() {
   const email = useAuthStore((s) => s.admin?.email)
@@ -73,7 +66,7 @@ export function ChangePasswordForm() {
     setOtpStepError(null)
     try {
       await requestOtp.mutateAsync()
-      setCooldown(RESEND_COOLDOWN_SECONDS)
+      setCooldown(OTP_RESEND_COOLDOWN_SECONDS)
     } catch {
       // Do Nothing
     }
@@ -124,17 +117,14 @@ export function ChangePasswordForm() {
         <InlineError error={otpStepError ?? requestOtp.error} />
 
         {!codeSent ? (
-          <button
+          <AuthPillButton
             type='button'
             onClick={onSendCode}
-            disabled={requestOtp.isPending}
-            className={`self-start ${pillButton}`}
+            loading={requestOtp.isPending}
+            className='self-start'
           >
-            {requestOtp.isPending && (
-              <Loader2 className='size-4 animate-spin' />
-            )}
             Send verification code
-          </button>
+          </AuthPillButton>
         ) : (
           <>
             <AuthField
@@ -148,9 +138,9 @@ export function ChangePasswordForm() {
               {...codeForm.register('code')}
             />
 
-            <button type='submit' className={`mt-1 self-start ${pillButton}`}>
+            <AuthPillButton type='submit' className='mt-1 self-start'>
               Continue
-            </button>
+            </AuthPillButton>
 
             <p className='text-sm text-muted-foreground'>
               Didn’t get a code?{' '}
@@ -208,14 +198,13 @@ export function ChangePasswordForm() {
         {...passwordForm.register('confirmPassword')}
       />
 
-      <button
+      <AuthPillButton
         type='submit'
-        disabled={change.isPending}
-        className={`mt-2 self-start ${pillButton}`}
+        loading={change.isPending}
+        className='mt-2 self-start'
       >
-        {change.isPending && <Loader2 className='size-4 animate-spin' />}
         Change Password
-      </button>
+      </AuthPillButton>
     </form>
   )
 }

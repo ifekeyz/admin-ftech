@@ -12,6 +12,8 @@ export const QUERY_STALE_TIME = 5 * 60 * 1000 // 5 minutes
 
 export const QUERY_RETRY_COUNT = 1
 
+export const OTP_RESEND_COOLDOWN_SECONDS = 30
+
 export const AUTH_TOKEN_KEY = 'dasamonie_access_token'
 
 export const REFRESH_TOKEN_KEY = 'dasamonie_refresh_token'
