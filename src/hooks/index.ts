@@ -1,4 +1,5 @@
 export { useDebounce } from './use-debounce';
+export { useIdleTimeout } from './use-idle-timeout';
 export { useMediaQuery } from './use-media-query';
 export { usePageHeader } from './use-page-header';
 export {

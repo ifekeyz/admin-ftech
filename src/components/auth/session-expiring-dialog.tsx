@@ -6,13 +6,21 @@ interface SessionExpiringDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onStayLoggedIn: () => void
+
+  secondsLeft?: number
 }
 
 export function SessionExpiringDialog({
   open,
   onOpenChange,
   onStayLoggedIn,
+  secondsLeft,
 }: SessionExpiringDialogProps) {
+  const description =
+    secondsLeft && secondsLeft > 0
+      ? `You will be logged out in ${secondsLeft}s due to inactivity.`
+      : 'Your session will expire soon due to inactivity.'
+
   return (
     <AuthStatusDialog
       open={open}
@@ -23,7 +31,7 @@ export function SessionExpiringDialog({
         </span>
       }
       title='Session Expiring'
-      description='Your session will expire soon due to inactivity.'
+      description={description}
     >
       <AuthSubmitButton type='button' onClick={onStayLoggedIn}>
         Stay Logged In

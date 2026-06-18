@@ -1,7 +1,10 @@
 import { useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
-import { useMediaQuery } from '@/hooks'
+import { useIdleTimeout, useMediaQuery } from '@/hooks'
+import { useLogout } from '@/hooks'
 import { useAppStore } from '@/stores/app.store'
+import { IDLE_TIMEOUT_MS, IDLE_WARNING_MS } from '@/lib/constants'
+import { SessionExpiringDialog } from '@/components/auth'
 import { Sidebar } from './sidebar'
 import { MobileSidebar } from './mobile-sidebar'
 import { Topbar } from './topbar'
@@ -9,6 +12,13 @@ import { Topbar } from './topbar'
 export function DashboardLayout() {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const setSidebarOpen = useAppStore((s) => s.setSidebarOpen)
+  const logout = useLogout()
+
+  const { warning, secondsLeft, stayActive } = useIdleTimeout({
+    timeoutMs: IDLE_TIMEOUT_MS,
+    warningMs: IDLE_WARNING_MS,
+    onTimeout: logout,
+  })
 
   useEffect(() => {
     if (isDesktop) setSidebarOpen(false)
@@ -28,6 +38,15 @@ export function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      <SessionExpiringDialog
+        open={warning}
+        onOpenChange={(open) => {
+          if (!open) stayActive()
+        }}
+        onStayLoggedIn={stayActive}
+        secondsLeft={secondsLeft}
+      />
     </div>
   )
 }

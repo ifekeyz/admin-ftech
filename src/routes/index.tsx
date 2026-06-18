@@ -19,6 +19,7 @@ import ReportsPage from '@/pages/reports/ReportsPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 import { ProtectedRoute, GuestRoute } from '@/components/auth'
+import { RootLayout } from './root-layout'
 
 const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
@@ -43,27 +44,32 @@ const PAGES: Record<string, ReactNode> = {
  */
 export const router = createBrowserRouter([
   {
-    element: <GuestRoute />,
-    children: [
-      { path: '/login', element: <LoginPage /> },
-      { path: '/verify-otp', element: <VerifyOtpPage /> },
-      { path: '/forgot-password', element: <ForgotPasswordPage /> },
-      { path: '/reset-password', element: <ResetPasswordPage /> },
-    ],
-  },
-  {
-    element: <ProtectedRoute />,
+    element: <RootLayout />,
     children: [
       {
-        element: <DashboardLayout />,
+        element: <GuestRoute />,
         children: [
-          ...NAV_ITEMS.map((item) => {
-            const element = PAGES[item.to] ?? <PlaceholderPage />
-            return item.to === '/'
-              ? { index: true, element }
-              : { path: item.to, element }
-          }),
-          { path: '/profile', element: <ProfilePage /> },
+          { path: '/login', element: <LoginPage /> },
+          { path: '/verify-otp', element: <VerifyOtpPage /> },
+          { path: '/forgot-password', element: <ForgotPasswordPage /> },
+          { path: '/reset-password', element: <ResetPasswordPage /> },
+        ],
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            element: <DashboardLayout />,
+            children: [
+              ...NAV_ITEMS.map((item) => {
+                const element = PAGES[item.to] ?? <PlaceholderPage />
+                return item.to === '/'
+                  ? { index: true, element }
+                  : { path: item.to, element }
+              }),
+              { path: '/profile', element: <ProfilePage /> },
+            ],
+          },
         ],
       },
     ],
