@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { usePageHeader, useUsers, useDebounce } from '@/hooks'
+import {
+  usePageHeader,
+  useUsers,
+  useUserSummary,
+  useDebounce,
+} from '@/hooks'
 import {
   Pagination,
   LoadingState,
@@ -12,20 +17,19 @@ import {
   UsersTable,
   UserDetailDrawer,
   mapUserToRow,
-  mapUserToDetail,
+  mapSummaryToDetail,
   type UserRow,
-  type UserDetail,
 } from '@/components/users'
 import UsersIcon from '@/assets/svgs/UsersIcon'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 20
 
 export default function UsersPage() {
   usePageHeader('Users', 'Search and manage customer accounts')
 
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState<UserDetail | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   const debouncedSearch = useDebounce(search.trim(), 400)
@@ -47,10 +51,20 @@ export default function UsersPage() {
 
   const rows = useMemo(() => users.map(mapUserToRow), [users])
 
+  const selectedUser = useMemo(
+    () => users.find((u) => u.id === selectedId) ?? null,
+    [users, selectedId],
+  )
+
+  const summaryQuery = useUserSummary(selectedId)
+
+  const detail = useMemo(() => {
+    if (!selectedUser || !summaryQuery.data) return null
+    return mapSummaryToDetail(selectedUser, summaryQuery.data)
+  }, [selectedUser, summaryQuery.data])
+
   const handleView = (row: UserRow) => {
-    const user = users.find((u) => u._id === row.id)
-    if (!user) return
-    setSelected(mapUserToDetail(user))
+    setSelectedId(row.id)
     setDrawerOpen(true)
   }
 
@@ -95,9 +109,14 @@ export default function UsersPage() {
       </div>
 
       <UserDetailDrawer
-        user={selected}
+        user={detail}
+        name={selectedUser ? mapUserToRow(selectedUser).name : ''}
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
+        isLoading={summaryQuery.isLoading}
+        isError={summaryQuery.isError}
+        error={summaryQuery.error}
+        onRetry={() => summaryQuery.refetch()}
       />
     </>
   )

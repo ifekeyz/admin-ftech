@@ -1,4 +1,6 @@
-export type KycStage = 'tier1' | 'tier2' | 'tier3'
+export type KycStage = 'none' | 'tier1' | 'tier2' | 'tier3'
+
+export type RevokeAccess = 'none' | 'suspend' | 'soft-block' | 'full-block'
 
 export interface UserBasicInfo {
   firstName?: string
@@ -40,4 +42,95 @@ export interface User {
   transactionalPin?: UserTransactionalPin
   createdAt?: string
   updatedAt?: string
+}
+
+export interface UserListItem {
+  id: string
+  email: string
+  fullName: string | null
+  phoneNumber: string | null
+  ngnAccountBalance: number
+  isCompleted: boolean
+  kycStage: KycStage
+}
+
+export interface SummaryDevice {
+  _id: string
+  deviceId: string
+  platform: string
+  trusted: boolean
+  lastLoginAt: string
+}
+
+export interface SummaryBeneficiary {
+  name?: string
+  account_number?: string
+  bank_name?: string
+  bank_code?: string
+}
+
+export interface SummaryTransaction {
+  _id: string
+  transactionId: string
+  transactionType: string
+  status: string
+  reference?: string
+  description?: string
+  amount: number
+  dateOfTransaction: string
+  narration?: string
+  beneficiary?: SummaryBeneficiary
+}
+
+export interface UserSummary {
+  personal: {
+    email: string | null
+    phone: string | null
+    bvn: string | null
+    nin: string | null
+  }
+  kyc: {
+    isCompleted: boolean
+    kycStage: KycStage
+  }
+  wallet: {
+    accountNumber: string | null
+    accountName: string | null
+    bankName: string | null
+    currency: string | null
+    accountBalance: number | null
+  }
+  devices: SummaryDevice[]
+  transactionHistory: SummaryTransaction[]
+}
+
+export interface SafeHavenAccount {
+  _id: string
+  accountNumber: string
+  accountName: string
+  accountType: string
+  currencyCode: string
+  accountBalance: number
+  bookBalance: number
+  status: string
+  isSubAccount: boolean
+  bvn?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AccountsParams {
+  isSubAccount?: boolean
+  page?: number
+  limit?: number
+}
+
+export interface RevokeDeviceResult {
+  userId: string
+  deviceId: string
+}
+
+export interface RevokeAccessResult {
+  userId: string
+  revokeAccess: RevokeAccess
 }

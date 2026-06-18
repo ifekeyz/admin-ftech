@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import { format, formatDistanceToNow, isValid } from 'date-fns'
 
 /**
  * Merge class names with Tailwind conflict resolution.
@@ -46,4 +47,37 @@ export function getInitials(name?: string | null): string {
   const first = parts[0][0] ?? ''
   const last = parts.length > 1 ? parts[parts.length - 1][0] : ''
   return (first + last).toUpperCase()
+}
+
+const EM_DASH = '—'
+
+export function formatNaira(value?: number | null): string {
+  if (value === null || value === undefined || Number.isNaN(value))
+    return EM_DASH
+  return `₦${value.toLocaleString('en-NG', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`
+}
+
+export function formatDayMonth(value?: string | null): string {
+  if (!value) return EM_DASH
+  const date = new Date(value)
+  return isValid(date) ? format(date, 'd MMM') : EM_DASH
+}
+
+export function formatRelativeTime(value?: string | null): string {
+  if (!value) return EM_DASH
+  const date = new Date(value)
+  return isValid(date)
+    ? formatDistanceToNow(date, { addSuffix: true })
+    : EM_DASH
+}
+
+export function maskSensitive(value?: string | null, visible = 4): string {
+  if (!value) return EM_DASH
+  const trimmed = value.trim()
+  if (trimmed.length === 0) return EM_DASH
+  if (trimmed.length <= visible) return '•'.repeat(trimmed.length)
+  return '•'.repeat(trimmed.length - visible) + trimmed.slice(-visible)
 }

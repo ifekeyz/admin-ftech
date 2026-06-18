@@ -14,6 +14,9 @@ export function UsersTable({ rows, onView }: UsersTableProps) {
       columns={USER_COLUMNS}
       rows={rows}
       getRowKey={(r) => r.id}
+      fixedLayout
+      minWidth={1100}
+      actionClassName='w-[120px] whitespace-nowrap'
       renderActions={(row) => (
         <button
           type='button'

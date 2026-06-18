@@ -13,5 +13,13 @@ export {
   useChangePassword,
 } from './queries/use-auth';
 export { useAdmins } from './queries/use-admins';
-export { useUsers, useUser } from './queries/use-users';
+export {
+  useUsers,
+  useAllUsers,
+  useUser,
+  useUserSummary,
+  useAccounts,
+  useRevokeDevice,
+  useRevokeAccess,
+} from './queries/use-users';
 export { useLogout } from './use-logout';

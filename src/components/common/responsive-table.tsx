@@ -20,11 +20,13 @@ interface ResponsiveTableProps<T> {
   getRowKey: (row: T) => string
   renderActions?: (row: T) => ReactNode
   actionHeader?: ReactNode
+  actionClassName?: string
   minWidth?: number
   tableTextClassName?: string
   cellPadding?: string
   headerClassName?: string
   className?: string
+  fixedLayout?: boolean
 }
 
 export function ResponsiveTable<T>({
@@ -33,11 +35,13 @@ export function ResponsiveTable<T>({
   getRowKey,
   renderActions,
   actionHeader = 'Action',
+  actionClassName,
   minWidth = 760,
   tableTextClassName = 'text-sm sm:text-base',
   cellPadding = 'px-5 py-4',
   headerClassName = 'font-bold',
   className,
+  fixedLayout = false,
 }: ResponsiveTableProps<T>) {
   const primary = columns.find((c) => c.primary)
   const basicColumns = columns.filter(
@@ -52,7 +56,11 @@ export function ResponsiveTable<T>({
       {/* Desktop: real table, horizontal scroll only as a fallback */}
       <div className='hidden overflow-x-auto md:block'>
         <table
-          className={cn('w-full border-collapse', tableTextClassName)}
+          className={cn(
+            'w-full border-collapse',
+            fixedLayout && 'table-fixed',
+            tableTextClassName
+          )}
           style={{ minWidth }}
         >
           <thead>
@@ -78,7 +86,8 @@ export function ResponsiveTable<T>({
                   className={cn(
                     cellPadding,
                     'rounded-r-[8px]',
-                    headerClassName
+                    headerClassName,
+                    actionClassName
                   )}
                 >
                   {actionHeader}
@@ -105,7 +114,9 @@ export function ResponsiveTable<T>({
                   </td>
                 ))}
                 {renderActions && (
-                  <td className={cellPadding}>{renderActions(row)}</td>
+                  <td className={cn(cellPadding, actionClassName)}>
+                    {renderActions(row)}
+                  </td>
                 )}
               </tr>
             ))}

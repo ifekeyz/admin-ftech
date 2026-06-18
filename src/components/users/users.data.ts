@@ -1,11 +1,11 @@
-export type KycStatus = 'Verified' | 'Pending' | 'Rejected'
+export type KycTier = 'None' | 'Tier 1' | 'Tier 2' | 'Tier 3'
 
 export interface UserRow {
   id: string
   name: string
   email: string
   phone: string
-  kyc: KycStatus
+  kyc: KycTier
   walletBalance: string
 }
 
@@ -37,12 +37,14 @@ export interface UserDetail {
     nin: string
   }
   kyc: {
-    status: KycStatus
-    tier: string
+    tier: KycTier
+    completed: boolean
   }
   wallet: {
     available: string
-    ledger: string
+    accountName: string
+    accountNumber: string
+    bankName: string
   }
   devices: LinkedDevice[]
   transactions: UserTransaction[]
