@@ -1,8 +1,7 @@
 import client from '@/api/client'
 import type { Admin } from '@/types/admin'
 import type {
-  ChangePasswordConfirmPayload,
-  ChangePasswordRequestPayload,
+  ChangePasswordPayload,
   ForgotPasswordPayload,
   LoginChallenge,
   LoginPayload,
@@ -29,9 +28,9 @@ export const authApi = {
   resetPassword: (payload: ResetPasswordPayload) =>
     client.post<never, null>('/reset-password', payload),
 
-  changePasswordRequest: (payload: ChangePasswordRequestPayload) =>
-    client.post<never, null>('/change-password/request', payload),
+  requestPasswordChangeOtp: () =>
+    client.post<never, null>('/change-password/request'),
 
-  changePasswordConfirm: (payload: ChangePasswordConfirmPayload) =>
+  changePassword: (payload: ChangePasswordPayload) =>
     client.post<never, null>('/change-password/confirm', payload),
 }

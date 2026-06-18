@@ -5,7 +5,12 @@ interface FromState {
   from?: { pathname?: string }
 }
 
-const AUTH_PATHS = ['/login', '/verify-otp']
+const AUTH_PATHS = [
+  '/login',
+  '/verify-otp',
+  '/forgot-password',
+  '/reset-password',
+]
 
 export function GuestRoute() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)

@@ -6,6 +6,10 @@ export {
   useVerifyOtp,
   useResendOtp,
   useSession,
+  useForgotPassword,
+  useResetPassword,
+  useRequestPasswordChangeOtp,
+  useChangePassword,
 } from './queries/use-auth';
 export { useAdmins } from './queries/use-admins';
 export { useUsers, useUser } from './queries/use-users';

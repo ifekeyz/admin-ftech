@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { isAxiosError } from 'axios'
@@ -75,7 +76,14 @@ export function LoginForm({ onSuccess, onLocked }: LoginFormProps) {
         {...register('password')}
       />
 
-      <AuthSubmitButton className='mt-7' loading={isPending}>
+      <Link
+        to='/forgot-password'
+        className='-mt-1 self-end text-[13px] font-semibold text-brand-600 outline-none transition-colors hover:text-brand-700'
+      >
+        Forgot password?
+      </Link>
+
+      <AuthSubmitButton className='mt-5' loading={isPending}>
         Login
       </AuthSubmitButton>
     </form>

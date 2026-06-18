@@ -1,8 +1,9 @@
-import { useLocation } from 'react-router-dom'
-import { ChevronDown, LogOut } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { ChevronDown, LogOut, UserRound } from 'lucide-react'
 import { useAppStore } from '@/stores/app.store'
 import { useAuthStore } from '@/stores/auth.store'
 import { useLogout } from '@/hooks'
+import { ROLE_LABEL } from '@/lib/admin-labels'
 import MenuIcon from '@/assets/svgs/MenuIcon'
 import { Logo } from '@/components/brand/logo'
 import {
@@ -14,14 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu'
-import type { AdminRole } from '@/types/admin'
 import { NAV_ITEMS } from './nav-config'
-
-const ROLE_LABEL: Record<AdminRole, string> = {
-  super_admin: 'Super Admin',
-  support_admin: 'Support Admin',
-  admin: 'Admin',
-}
 
 function useFallbackTitle() {
   const { pathname } = useLocation()
@@ -39,6 +33,7 @@ export function Topbar() {
   const fallbackTitle = useFallbackTitle()
   const admin = useAuthStore((s) => s.admin)
   const logout = useLogout()
+  const navigate = useNavigate()
 
   const title = pageHeader?.title ?? fallbackTitle
   const subtitle = pageHeader?.subtitle
@@ -91,6 +86,10 @@ export function Topbar() {
               <DropdownMenuSeparator />
             </>
           )}
+          <DropdownMenuItem onClick={() => navigate('/profile')}>
+            <UserRound />
+            Profile
+          </DropdownMenuItem>
           <DropdownMenuItem variant='destructive' onClick={logout}>
             <LogOut />
             Log out

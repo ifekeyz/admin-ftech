@@ -38,14 +38,18 @@ export function VerifyOtpForm({ email, onVerified }: VerifyOtpFormProps) {
     try {
       await verify.mutateAsync({ email, code: values.otp })
       onVerified()
-    } catch {}
+    } catch {
+      // Do Nothing
+    }
   }
 
   const onResend = async () => {
     try {
       await resend.mutateAsync({ email })
       setCooldown(RESEND_COOLDOWN_SECONDS)
-    } catch {}
+    } catch {
+      // Do Nothing
+    }
   }
 
   return (

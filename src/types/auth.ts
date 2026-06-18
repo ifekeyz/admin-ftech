@@ -48,11 +48,8 @@ export interface ResetPasswordPayload {
   newPassword: string
 }
 
-export interface ChangePasswordRequestPayload {
+export interface ChangePasswordPayload {
   currentPassword: string
-}
-
-export interface ChangePasswordConfirmPayload {
   code: string
   newPassword: string
 }

@@ -30,6 +30,30 @@ export function useResendOtp() {
   })
 }
 
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: authApi.forgotPassword,
+  })
+}
+
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: authApi.resetPassword,
+  })
+}
+
+export function useRequestPasswordChangeOtp() {
+  return useMutation({
+    mutationFn: authApi.requestPasswordChangeOtp,
+  })
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: authApi.changePassword,
+  })
+}
+
 export function useSession() {
   const accessToken = useAuthStore((s) => s.accessToken)
   const setAdmin = useAuthStore((s) => s.setAdmin)
