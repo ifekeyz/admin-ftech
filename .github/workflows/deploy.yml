@@ -37,15 +37,13 @@ jobs:
         id: build
         env:
           REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
+          VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
         run: |
           IMAGE=$REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
-          docker build \
-            --build-arg VITE_API_BASE_URL=${{ secrets.VITE_API_BASE_URL }} \
-            --build-arg VITE_API_KEY=${{ secrets.VITE_API_KEY }} \
-            -t $IMAGE .
+          docker build --build-arg VITE_API_BASE_URL="$VITE_API_BASE_URL" --build-arg VITE_API_KEY="$VITE_API_KEY" -t $IMAGE .
           docker push $IMAGE
           echo "image=$IMAGE" >> $GITHUB_OUTPUT
-
 
   deploy:
     name: Deploy on EC2
