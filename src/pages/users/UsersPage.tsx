@@ -1,11 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import {
-  usePageHeader,
-  useUsers,
-  useUserSummary,
-  useDebounce,
-} from '@/hooks'
+import { useSearchParams } from 'react-router-dom'
+import { usePageHeader, useUsers, useUserSummary, useDebounce } from '@/hooks'
 import {
   Pagination,
   LoadingState,
@@ -20,6 +16,7 @@ import {
   mapSummaryToDetail,
   type UserRow,
 } from '@/components/users'
+import type { UserListItem } from '@/types/user'
 import UsersIcon from '@/assets/svgs/UsersIcon'
 
 const PAGE_SIZE = 20
@@ -29,8 +26,22 @@ export default function UsersPage() {
 
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const selectedId = searchParams.get('user')
+  const drawerOpen = selectedId !== null
+
+  const setSelectedId = (id: string | null) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (id) next.set('user', id)
+        else next.delete('user')
+        return next
+      },
+      { replace: true }
+    )
+  }
 
   const debouncedSearch = useDebounce(search.trim(), 400)
   const handleSearchChange = (value: string) => {
@@ -51,12 +62,23 @@ export default function UsersPage() {
 
   const rows = useMemo(() => users.map(mapUserToRow), [users])
 
-  const selectedUser = useMemo(
-    () => users.find((u) => u.id === selectedId) ?? null,
-    [users, selectedId],
-  )
-
   const summaryQuery = useUserSummary(selectedId)
+
+  const selectedUser = useMemo<UserListItem | null>(() => {
+    const fromList = users.find((u) => u.id === selectedId)
+    if (fromList) return fromList
+    const summary = summaryQuery.data
+    if (!selectedId || !summary) return null
+    return {
+      id: selectedId,
+      email: summary.personal?.email ?? '',
+      fullName: null,
+      phoneNumber: summary.personal?.phone ?? null,
+      ngnAccountBalance: 0,
+      isCompleted: summary.kyc?.isCompleted ?? false,
+      kycStage: summary.kyc?.kycStage ?? 'none',
+    }
+  }, [users, selectedId, summaryQuery.data])
 
   const detail = useMemo(() => {
     if (!selectedUser || !summaryQuery.data) return null
@@ -65,7 +87,6 @@ export default function UsersPage() {
 
   const handleView = (row: UserRow) => {
     setSelectedId(row.id)
-    setDrawerOpen(true)
   }
 
   const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
@@ -112,7 +133,9 @@ export default function UsersPage() {
         user={detail}
         name={selectedUser ? mapUserToRow(selectedUser).name : ''}
         open={drawerOpen}
-        onOpenChange={setDrawerOpen}
+        onOpenChange={(open) => {
+          if (!open) setSelectedId(null)
+        }}
         isLoading={summaryQuery.isLoading}
         isError={summaryQuery.isError}
         error={summaryQuery.error}

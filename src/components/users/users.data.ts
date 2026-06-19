@@ -1,3 +1,5 @@
+import type { RevokeAccess } from '@/types/user'
+
 export type KycTier = 'None' | 'Tier 1' | 'Tier 2' | 'Tier 3'
 
 export interface UserRow {
@@ -29,6 +31,7 @@ export interface UserDetail {
   id: string
   name: string
   initials: string
+  status: RevokeAccess
   locked: boolean
   personal: {
     email: string

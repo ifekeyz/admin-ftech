@@ -341,7 +341,11 @@ export function UserDetailDrawer({
               </DetailSection>
 
               <DetailSection title='Account Actions'>
-                <AccountActions onAction={handleAction} />
+                <AccountActions
+                  status={user.status}
+                  hasDevices={user.devices.length > 0}
+                  onAction={handleAction}
+                />
               </DetailSection>
             </div>
           )}

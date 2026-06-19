@@ -102,6 +102,7 @@ export interface UserSummary {
   } | null
   devices: SummaryDevice[] | null
   transactionHistory: SummaryTransaction[] | null
+  revokeAccess?: RevokeAccess | null
 }
 
 export interface SafeHavenAccount {

@@ -87,11 +87,13 @@ export function mapSummaryToDetail(
 ): UserDetail {
   const name = displayName(user.fullName, user.email)
   const { personal, kyc, wallet } = summary
+  const status = summary.revokeAccess ?? 'none'
   return {
     id: user.id,
     name,
     initials: getInitials(name),
-    locked: false,
+    status,
+    locked: status !== 'none',
     personal: {
       email: personal?.email ?? user.email,
       phone: personal?.phone ?? DASH,
