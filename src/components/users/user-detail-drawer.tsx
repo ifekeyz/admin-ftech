@@ -1,20 +1,35 @@
 import { useState } from 'react'
 import CloseIcon from '@/assets/svgs/CloseIcon'
+import { getInitials } from '@/lib/utils'
+import { useRevokeAccess, useRevokeDevice } from '@/hooks'
+import type { RevokeAccess } from '@/types/user'
 import { type UserDetail } from './users.data'
 import { type UpdateContactValues } from './users.schemas'
-import { DetailDrawer, DetailSection, InfoCard } from '@/components/common'
+import {
+  DetailDrawer,
+  DetailSection,
+  InfoCard,
+  LoadingState,
+  ErrorState,
+  InlineError,
+  ActionSuccessDialog,
+} from '@/components/common'
 import { LinkedDevices } from './linked-devices'
 import { TransactionHistory } from './transaction-history'
 import { AccountActions, type AccountAction } from './account-actions'
 import { AccountLockedBanner } from './account-locked-banner'
 import { UpdateContactDialog } from './update-contact-dialog'
-import { ActionSuccessDialog } from '@/components/common'
 import { ConfirmActionDialog } from './confirm-action-dialog'
 
 interface UserDetailDrawerProps {
   user: UserDetail | null
+  name: string
   open: boolean
   onOpenChange: (open: boolean) => void
+  isLoading?: boolean
+  isError?: boolean
+  error?: unknown
+  onRetry?: () => void
 }
 
 interface SuccessState {
@@ -31,6 +46,16 @@ interface ConfirmState {
 }
 
 type ConfirmCopy = Omit<ConfirmState, 'onConfirm'>
+
+const REVOKE_ACCESS_MAP: Record<
+  'suspend' | 'soft-block' | 'deactivate' | 'unlock',
+  RevokeAccess
+> = {
+  suspend: 'suspend',
+  'soft-block': 'soft-block',
+  deactivate: 'full-block',
+  unlock: 'none',
+}
 
 const ACTION_CONFIRM: Record<
   Exclude<AccountAction, 'update-contact'>,
@@ -52,13 +77,14 @@ const ACTION_CONFIRM: Record<
   deactivate: {
     title: 'Deactivate Account',
     description:
-      'Are you sure you want to deactivate this account? This action may be irreversible.',
+      'Are you sure you want to deactivate this account? This applies a full block on the account.',
     confirmLabel: 'Deactivate',
     destructive: true,
   },
   unlock: {
     title: 'Unlock Account',
-    description: 'Are you sure you want to unlock this account?',
+    description:
+      'Are you sure you want to unlock this account? This clears any access restriction.',
     confirmLabel: 'Unlock',
   },
   'revoke-devices': {
@@ -98,12 +124,21 @@ const ACTION_SUCCESS: Record<
 
 export function UserDetailDrawer({
   user,
+  name,
   open,
   onOpenChange,
+  isLoading = false,
+  isError = false,
+  error,
+  onRetry,
 }: UserDetailDrawerProps) {
   const [contactOpen, setContactOpen] = useState(false)
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
   const [success, setSuccess] = useState<SuccessState | null>(null)
+  const [actionError, setActionError] = useState<unknown>(null)
+
+  const revokeAccess = useRevokeAccess()
+  const revokeDevice = useRevokeDevice()
 
   const runConfirmed = (state: ConfirmState) => {
     setConfirm({
@@ -115,7 +150,21 @@ export function UserDetailDrawer({
     })
   }
 
+  const runMutation = async (
+    run: () => Promise<unknown>,
+    successState: SuccessState
+  ) => {
+    setActionError(null)
+    try {
+      await run()
+      setSuccess(successState)
+    } catch (err) {
+      setActionError(err)
+    }
+  }
+
   const handleAction = (action: AccountAction) => {
+    if (!user) return
     if (action === 'update-contact') {
       setContactOpen(true)
       return
@@ -123,8 +172,29 @@ export function UserDetailDrawer({
     runConfirmed({
       ...ACTION_CONFIRM[action],
       onConfirm: () => {
-        console.log('[user-action]', action, user?.id)
-        setSuccess(ACTION_SUCCESS[action])
+        if (action === 'revoke-devices') {
+          void runMutation(
+            () =>
+              Promise.all(
+                user.devices.map((device) =>
+                  revokeDevice.mutateAsync({
+                    userId: user.id,
+                    deviceId: device.id,
+                  })
+                )
+              ),
+            ACTION_SUCCESS[action]
+          )
+          return
+        }
+        void runMutation(
+          () =>
+            revokeAccess.mutateAsync({
+              userId: user.id,
+              revokeAccess: REVOKE_ACCESS_MAP[action],
+            }),
+          ACTION_SUCCESS[action]
+        )
       },
     })
   }
@@ -132,19 +202,22 @@ export function UserDetailDrawer({
   const handleUnlock = () => handleAction('unlock')
 
   const handleRevokeDevice = (deviceId: string) => {
+    if (!user) return
     runConfirmed({
       title: 'Revoke Device Access',
       description:
         'Are you sure you want to revoke access for this device? It will need to log in again.',
       confirmLabel: 'Revoke',
       destructive: true,
-      onConfirm: () => {
-        console.log('[user-action]', 'revoke-device', deviceId)
-        setSuccess({
-          title: 'Device Access Revoked',
-          description: 'Access for this device has been revoked successfully.',
-        })
-      },
+      onConfirm: () =>
+        void runMutation(
+          () => revokeDevice.mutateAsync({ userId: user.id, deviceId }),
+          {
+            title: 'Device Access Revoked',
+            description:
+              'Access for this device has been revoked successfully.',
+          }
+        ),
     })
   }
 
@@ -157,97 +230,126 @@ export function UserDetailDrawer({
     })
   }
 
+  const initials = getInitials(user?.name ?? name)
+
   return (
     <>
       <DetailDrawer
         open={open}
         onOpenChange={onOpenChange}
-        title={user ? `${user.name} details` : 'User details'}
+        title={name ? `${name} details` : 'User details'}
       >
-        {user && (
-            <div className='flex h-full flex-col overflow-y-auto p-6 sm:py-8'>
-              <header className='flex items-center justify-between gap-4'>
-                <div className='flex items-center gap-4'>
-                  <span className='grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-base font-bold text-black'>
-                    {user.initials}
-                  </span>
-                  <h2 className='text-xl sm:text-2xl font-bold text-foreground'>
-                    {user.name}
-                  </h2>
-                </div>
-                <button
-                  type='button'
-                  onClick={() => onOpenChange(false)}
-                  aria-label='Close'
-                  className='grid shrink-0 place-items-center rounded-full text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40'
-                >
-                  <span className='size-7'>
-                    <CloseIcon />
-                  </span>
-                </button>
-              </header>
+        <div className='flex h-full flex-col overflow-y-auto p-6 sm:py-8'>
+          <header className='flex items-center justify-between gap-4'>
+            <div className='flex min-w-0 items-center gap-4'>
+              <span className='grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-base font-bold text-black'>
+                {initials}
+              </span>
+              <h2 className='truncate text-xl font-bold text-foreground sm:text-2xl'>
+                {user?.name ?? name}
+              </h2>
+            </div>
+            <button
+              type='button'
+              onClick={() => onOpenChange(false)}
+              aria-label='Close'
+              className='grid shrink-0 place-items-center rounded-full text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40'
+            >
+              <span className='size-7'>
+                <CloseIcon />
+              </span>
+            </button>
+          </header>
 
-              <div className='mt-6 flex flex-col gap-6'>
-                {user.locked && <AccountLockedBanner onUnlock={handleUnlock} />}
+          {isError ? (
+            <ErrorState error={error} onRetry={onRetry} className='mt-10' />
+          ) : isLoading || !user ? (
+            <LoadingState label='Loading user…' className='mt-10' />
+          ) : (
+            <div className='mt-6 flex flex-col gap-6'>
+              <InlineError error={actionError} />
 
-                <DetailSection title='Personal Information'>
-                  <InfoCard
-                    rows={[
-                      { label: 'Email:', value: user.personal.email },
-                      { label: 'Phone:', value: user.personal.phone },
-                      { label: 'BVN:', value: user.personal.bvn },
-                      { label: 'NIN:', value: user.personal.nin },
-                    ]}
-                  />
-                </DetailSection>
+              {user.locked && <AccountLockedBanner onUnlock={handleUnlock} />}
 
-                <DetailSection title='KYC Status'>
-                  <InfoCard
-                    rows={[
-                      {
-                        label: 'Status:',
-                        value: user.kyc.status,
-                        valueClassName:
-                          user.kyc.status === 'Verified'
-                            ? 'text-[#2F9E44]'
-                            : user.kyc.status === 'Rejected'
-                            ? 'text-[#E03131]'
-                            : 'text-[#E08A3C]',
-                      },
-                      { label: 'Tier:', value: user.kyc.tier },
-                    ]}
-                  />
-                </DetailSection>
+              <DetailSection title='Personal Information'>
+                <InfoCard
+                  rows={[
+                    { label: 'Email:', value: user.personal.email },
+                    { label: 'Phone:', value: user.personal.phone },
+                    { label: 'BVN:', value: user.personal.bvn },
+                    { label: 'NIN:', value: user.personal.nin },
+                  ]}
+                />
+              </DetailSection>
 
-                <DetailSection title='Wallet Balance'>
-                  <InfoCard
-                    rows={[
-                      {
-                        label: 'Available Balance:',
-                        value: user.wallet.available,
-                      },
-                      { label: 'Ledger Balance:', value: user.wallet.ledger },
-                    ]}
-                  />
-                </DetailSection>
+              <DetailSection title='KYC Status'>
+                <InfoCard
+                  rows={[
+                    {
+                      label: 'Completed:',
+                      value: user.kyc.completed ? 'Yes' : 'No',
+                      valueClassName: user.kyc.completed
+                        ? 'text-[#2F9E44]'
+                        : 'text-[#E08A3C]',
+                    },
+                    { label: 'Tier:', value: user.kyc.tier },
+                  ]}
+                />
+              </DetailSection>
 
-                <DetailSection title='Linked Devices'>
+              <DetailSection title='Wallet'>
+                <InfoCard
+                  rows={[
+                    {
+                      label: 'Available Balance:',
+                      value: user.wallet.available,
+                    },
+                    {
+                      label: 'Account Name:',
+                      value: user.wallet.accountName,
+                    },
+                    {
+                      label: 'Account Number:',
+                      value: user.wallet.accountNumber,
+                    },
+                    { label: 'Bank:', value: user.wallet.bankName },
+                  ]}
+                />
+              </DetailSection>
+
+              <DetailSection title='Linked Devices'>
+                {user.devices.length > 0 ? (
                   <LinkedDevices
                     devices={user.devices}
                     onRevoke={(device) => handleRevokeDevice(device.id)}
                   />
-                </DetailSection>
+                ) : (
+                  <p className='rounded-[12px] bg-[#F6F6F6] p-4 text-sm text-muted-foreground'>
+                    No linked devices.
+                  </p>
+                )}
+              </DetailSection>
 
-                <DetailSection title='Transaction History'>
+              <DetailSection title='Transaction History'>
+                {user.transactions.length > 0 ? (
                   <TransactionHistory transactions={user.transactions} />
-                </DetailSection>
+                ) : (
+                  <p className='rounded-[12px] bg-[#F6F6F6] p-4 text-sm text-muted-foreground'>
+                    No transactions yet.
+                  </p>
+                )}
+              </DetailSection>
 
-                <DetailSection title='Account Actions'>
-                  <AccountActions onAction={handleAction} />
-                </DetailSection>
-              </div>
+              <DetailSection title='Account Actions'>
+                <AccountActions
+                  status={user.status}
+                  hasDevices={user.devices.length > 0}
+                  onAction={handleAction}
+                />
+              </DetailSection>
             </div>
-        )}
+          )}
+        </div>
       </DetailDrawer>
 
       <UpdateContactDialog

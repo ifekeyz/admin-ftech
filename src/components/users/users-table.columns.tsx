@@ -3,20 +3,41 @@ import { KycBadge } from './kyc-badge'
 import { type UserRow } from './users.data'
 
 export const USER_COLUMNS: ResponsiveColumn<UserRow>[] = [
-  { key: 'name', header: 'Name', primary: true, render: (r) => r.name },
+  {
+    key: 'name',
+    header: 'Name',
+    primary: true,
+    headerClassName: 'w-[220px]',
+    cellClassName: 'truncate',
+    render: (r) => r.name,
+  },
   {
     key: 'email',
     header: 'Email',
     collapsible: true,
-    cellClassName: 'text-muted-foreground underline underline-offset-2',
+    headerClassName: 'w-[280px]',
+    cellClassName: 'truncate text-muted-foreground underline underline-offset-2',
     render: (r) => r.email,
   },
-  { key: 'phone', header: 'Phone', collapsible: true, render: (r) => r.phone },
-  { key: 'kyc', header: 'KYC', render: (r) => <KycBadge status={r.kyc} /> },
+  {
+    key: 'phone',
+    header: 'Phone',
+    collapsible: true,
+    headerClassName: 'w-[180px]',
+    cellClassName: 'truncate',
+    render: (r) => r.phone,
+  },
+  {
+    key: 'kyc',
+    header: 'KYC',
+    headerClassName: 'w-[130px]',
+    render: (r) => <KycBadge tier={r.kyc} />,
+  },
   {
     key: 'walletBalance',
     header: 'Wallet Balance',
-    cellClassName: 'font-bold',
+    headerClassName: 'w-[170px] whitespace-nowrap',
+    cellClassName: 'truncate font-bold whitespace-nowrap',
     render: (r) => r.walletBalance,
   },
 ]

@@ -1,13 +1,23 @@
-export const APP_NAME = import.meta.env.VITE_APP_TITLE ?? 'Dasamonie Admin';
+export const APP_NAME = import.meta.env.VITE_APP_TITLE ?? 'Dasamonie Admin'
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api';
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api'
 
-export const TOAST_DURATION = 4000;
+export const AUTH_API_BASE_URL =
+  import.meta.env.VITE_AUTH_API_BASE_URL ?? 'http://localhost:8080/api'
 
-export const QUERY_STALE_TIME = 5 * 60 * 1000; // 5 minutes
+export const API_KEY = import.meta.env.VITE_API_KEY ?? ''
 
-export const QUERY_RETRY_COUNT = 1;
+export const QUERY_STALE_TIME = 5 * 60 * 1000 // 5 minutes
 
-export const AUTH_TOKEN_KEY = 'dasamonie_access_token';
+export const QUERY_RETRY_COUNT = 1
 
-export const REFRESH_TOKEN_KEY = 'dasamonie_refresh_token';
+export const OTP_RESEND_COOLDOWN_SECONDS = 30
+
+export const IDLE_TIMEOUT_MS = 15 * 60 * 1000 // 15 minutes
+
+export const IDLE_WARNING_MS = 60 * 1000 // 1 minute
+
+export const AUTH_TOKEN_KEY = 'dasamonie_access_token'
+
+export const REFRESH_TOKEN_KEY = 'dasamonie_refresh_token'

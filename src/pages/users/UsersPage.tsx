@@ -1,46 +1,96 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { usePageHeader } from '@/hooks'
-import { Pagination } from '@/components/common'
+import { useSearchParams } from 'react-router-dom'
+import { usePageHeader, useUsers, useUserSummary, useDebounce } from '@/hooks'
+import {
+  Pagination,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+} from '@/components/common'
 import {
   UsersSearch,
   UsersTable,
   UserDetailDrawer,
-  USERS,
-  USERS_TOTAL,
-  USERS_PAGE_SIZE,
-  getUserDetail,
+  mapUserToRow,
+  mapSummaryToDetail,
   type UserRow,
-  type UserDetail,
 } from '@/components/users'
+import type { UserListItem } from '@/types/user'
+import UsersIcon from '@/assets/svgs/UsersIcon'
+
+const PAGE_SIZE = 20
 
 export default function UsersPage() {
   usePageHeader('Users', 'Search and manage customer accounts')
 
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState<UserDetail | null>(null)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const rows = useMemo(() => {
-    const term = search.trim().toLowerCase()
-    if (!term) return USERS
-    return USERS.filter(
-      (u) =>
-        u.name.toLowerCase().includes(term) ||
-        u.email.toLowerCase().includes(term) ||
-        u.phone.includes(term)
+  const selectedId = searchParams.get('user')
+  const drawerOpen = selectedId !== null
+
+  const setSelectedId = (id: string | null) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (id) next.set('user', id)
+        else next.delete('user')
+        return next
+      },
+      { replace: true }
     )
-  }, [search])
+  }
 
-  const totalPages = Math.ceil(USERS_TOTAL / USERS_PAGE_SIZE)
-  const rangeStart = (page - 1) * USERS_PAGE_SIZE + 1
-  const rangeEnd = rangeStart + Math.min(USERS_PAGE_SIZE, rows.length) - 1
+  const debouncedSearch = useDebounce(search.trim(), 400)
+  const handleSearchChange = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
+
+  const { data, isLoading, isError, error, refetch } = useUsers({
+    page,
+    limit: PAGE_SIZE,
+    search: debouncedSearch || undefined,
+  })
+
+  const users = useMemo(() => data?.items ?? [], [data])
+  const total = data?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const searching = debouncedSearch.length > 0
+
+  const rows = useMemo(() => users.map(mapUserToRow), [users])
+
+  const summaryQuery = useUserSummary(selectedId)
+
+  const selectedUser = useMemo<UserListItem | null>(() => {
+    const fromList = users.find((u) => u.id === selectedId)
+    if (fromList) return fromList
+    const summary = summaryQuery.data
+    if (!selectedId || !summary) return null
+    return {
+      id: selectedId,
+      email: summary.personal?.email ?? '',
+      fullName: null,
+      phoneNumber: summary.personal?.phone ?? null,
+      ngnAccountBalance: 0,
+      isCompleted: summary.kyc?.isCompleted ?? false,
+      kycStage: summary.kyc?.kycStage ?? 'none',
+    }
+  }, [users, selectedId, summaryQuery.data])
+
+  const detail = useMemo(() => {
+    if (!selectedUser || !summaryQuery.data) return null
+    return mapSummaryToDetail(selectedUser, summaryQuery.data)
+  }, [selectedUser, summaryQuery.data])
 
   const handleView = (row: UserRow) => {
-    setSelected(getUserDetail(row))
-    setDrawerOpen(true)
+    setSelectedId(row.id)
   }
+
+  const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
+  const rangeEnd = (page - 1) * PAGE_SIZE + users.length
 
   return (
     <>
@@ -49,20 +99,47 @@ export default function UsersPage() {
       </Helmet>
 
       <div className='flex flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
-        <UsersSearch value={search} onChange={setSearch} />
-        <UsersTable rows={rows} onView={handleView} />
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${USERS_TOTAL}`}
-          onPageChange={setPage}
-        />
+        <UsersSearch value={search} onChange={handleSearchChange} />
+
+        {isError ? (
+          <ErrorState error={error} onRetry={() => refetch()} />
+        ) : isLoading ? (
+          <LoadingState label='Loading users…' />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            icon={<UsersIcon />}
+            title='No users found'
+            description={
+              searching
+                ? 'No users match your search.'
+                : 'There are no users to display yet.'
+            }
+          />
+        ) : (
+          <UsersTable rows={rows} onView={handleView} />
+        )}
+
+        {!isError && !isLoading && total > 0 && (
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${total}`}
+            onPageChange={setPage}
+          />
+        )}
       </div>
 
       <UserDetailDrawer
-        user={selected}
+        user={detail}
+        name={selectedUser ? mapUserToRow(selectedUser).name : ''}
         open={drawerOpen}
-        onOpenChange={setDrawerOpen}
+        onOpenChange={(open) => {
+          if (!open) setSelectedId(null)
+        }}
+        isLoading={summaryQuery.isLoading}
+        isError={summaryQuery.isError}
+        error={summaryQuery.error}
+        onRetry={() => summaryQuery.refetch()}
       />
     </>
   )

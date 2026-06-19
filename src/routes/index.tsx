@@ -2,6 +2,8 @@ import { type ReactNode } from 'react'
 import { createBrowserRouter } from 'react-router-dom'
 import LoginPage from '@/pages/auth/LoginPage'
 import VerifyOtpPage from '@/pages/auth/VerifyOtpPage'
+import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
+import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
 import UsersPage from '@/pages/users/UsersPage'
 import WalletsPage from '@/pages/wallets/WalletsPage'
@@ -12,9 +14,12 @@ import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
+import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
+import { ProtectedRoute, GuestRoute } from '@/components/auth'
+import { RootLayout } from './root-layout'
 
 const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
@@ -39,20 +44,34 @@ const PAGES: Record<string, ReactNode> = {
  */
 export const router = createBrowserRouter([
   {
-    path: '/login',
-    element: <LoginPage />,
-  },
-  {
-    path: '/verify-otp',
-    element: <VerifyOtpPage />,
-  },
-  {
-    element: <DashboardLayout />,
-    children: NAV_ITEMS.map((item) => {
-      const element = PAGES[item.to] ?? <PlaceholderPage />
-      return item.to === '/'
-        ? { index: true, element }
-        : { path: item.to, element }
-    }),
+    element: <RootLayout />,
+    children: [
+      {
+        element: <GuestRoute />,
+        children: [
+          { path: '/login', element: <LoginPage /> },
+          { path: '/verify-otp', element: <VerifyOtpPage /> },
+          { path: '/forgot-password', element: <ForgotPasswordPage /> },
+          { path: '/reset-password', element: <ResetPasswordPage /> },
+        ],
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            element: <DashboardLayout />,
+            children: [
+              ...NAV_ITEMS.map((item) => {
+                const element = PAGES[item.to] ?? <PlaceholderPage />
+                return item.to === '/'
+                  ? { index: true, element }
+                  : { path: item.to, element }
+              }),
+              { path: '/profile', element: <ProfilePage /> },
+            ],
+          },
+        ],
+      },
+    ],
   },
 ])

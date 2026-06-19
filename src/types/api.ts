@@ -1,52 +1,29 @@
-import type { AxiosError } from 'axios';
-
-// ---- Generic API Types ----
+import type { AxiosError } from 'axios'
 
 export interface ApiResponse<T = unknown> {
-  data: T;
-  message: string;
-  success: boolean;
-}
-
-export interface PaginatedResponse<T> extends ApiResponse<T[]> {
-  pagination: {
-    page: number;
-    pageSize: number;
-    total: number;
-    totalPages: number;
-  };
+  data: T
+  message: string
+  success: boolean
 }
 
 export interface ApiError {
-  message: string;
-  status: number;
-  errors?: Record<string, string[]>;
+  message: string
+  success?: boolean
+  status?: number
+  errors?: Record<string, string[]> | null
 }
 
-export type QueryError = AxiosError<ApiError>;
+export type QueryError = AxiosError<ApiError>
 
-// ---- Auth Types ----
-
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  role: UserRole;
-  avatar?: string;
+export interface Paginated<T> {
+  items: T[]
+  page: number
+  limit: number
+  total: number
 }
-
-export type UserRole = 'admin' | 'manager' | 'editor' | 'viewer';
-
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
-}
-
-// ---- Common Types ----
 
 export interface PaginationParams {
-  page?: number;
-  pageSize?: number;
-  sort?: string;
-  order?: 'asc' | 'desc';
+  page?: number
+  limit?: number
+  search?: string
 }

@@ -1,27 +1,28 @@
 import { cn } from '@/lib/utils'
-import { type KycStatus } from './users.data'
+import { type KycTier } from './users.data'
 
-const BADGE_STYLE: Record<KycStatus, string> = {
-  Verified: 'bg-[#34C7591F] text-[#2F9E44]',
-  Pending: 'bg-[#FF8D281F] text-[#E08A3C]',
-  Rejected: 'bg-[#FF383C1F] text-[#E03131]',
+const BADGE_STYLE: Record<KycTier, string> = {
+  None: 'bg-[#8686861F] text-[#6B6B6B]',
+  'Tier 1': 'bg-[#FF8D281F] text-[#E08A3C]',
+  'Tier 2': 'bg-[#2F80ED1F] text-[#2F80ED]',
+  'Tier 3': 'bg-[#34C7591F] text-[#2F9E44]',
 }
 
 interface KycBadgeProps {
-  status: KycStatus
+  tier: KycTier
   className?: string
 }
 
-export function KycBadge({ status, className }: KycBadgeProps) {
+export function KycBadge({ tier, className }: KycBadgeProps) {
   return (
     <span
       className={cn(
         'inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold',
-        BADGE_STYLE[status],
-        className,
+        BADGE_STYLE[tier],
+        className
       )}
     >
-      {status}
+      {tier}
     </span>
   )
 }

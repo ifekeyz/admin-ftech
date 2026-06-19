@@ -1,42 +1,132 @@
-import axios, { AxiosError } from 'axios';
-import type { ApiError, ApiResponse } from '@/types/api';
-import { API_BASE_URL, AUTH_TOKEN_KEY } from '@/lib/constants';
+import axios, {
+  type AxiosError,
+  type AxiosInstance,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from 'axios'
+import type { ApiError, ApiResponse } from '@/types/api'
+import type { RefreshTokenResponse } from '@/types/auth'
+import { API_BASE_URL, API_KEY, AUTH_API_BASE_URL } from '@/lib/constants'
+import { useAuthStore } from '@/stores/auth.store'
 
-const client = axios.create({
+type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean }
+
+const NO_REFRESH_PATHS = [
+  '/login',
+  '/login/verify-otp',
+  '/login/resend-otp',
+  '/refresh-token',
+  '/forgot-password',
+  '/reset-password',
+]
+
+function isNoRefreshPath(url?: string): boolean {
+  if (!url) return false
+  return NO_REFRESH_PATHS.some((p) => url.includes(p))
+}
+
+function redirectToLogin(): void {
+  if (window.location.pathname !== '/login') {
+    window.location.href = '/login'
+  }
+}
+
+const refreshClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
+    ...(API_KEY ? { 'x-api-key': API_KEY } : {}),
   },
   timeout: 30_000,
-});
+})
 
-// ---- Request interceptor: attach access token ----
-client.interceptors.request.use((config) => {
-  const token = localStorage.getItem(AUTH_TOKEN_KEY);
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+let refreshInFlight: Promise<string | null> | null = null
+
+async function performRefresh(): Promise<string | null> {
+  const { refreshToken, setAccessToken, clearSession } = useAuthStore.getState()
+  if (!refreshToken) return null
+
+  try {
+    const res = await refreshClient.post<ApiResponse<RefreshTokenResponse>>(
+      '/refresh-token',
+      { refreshToken }
+    )
+    const newToken = res.data.data.token
+    setAccessToken(newToken)
+    return newToken
+  } catch {
+    clearSession()
+    return null
   }
-  return config;
-});
+}
 
-// ---- Response interceptor: unwrap data, handle errors ----
-client.interceptors.response.use(
-  (response) => {
-    // If the API wraps everything in { data, message, success }, unwrap it.
-    const body = response.data as ApiResponse;
-    if (body && typeof body === 'object' && 'success' in body && 'data' in body) {
-      return body.data;
-    }
-    return response.data;
-  },
-  (error: AxiosError<ApiError>) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem(AUTH_TOKEN_KEY);
-      // Redirect to login — avoid importing router here to prevent circular deps.
-      window.location.href = '/login';
-    }
-    return Promise.reject(error);
-  },
-);
+function refreshAccessToken(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = performRefresh().finally(() => {
+      refreshInFlight = null
+    })
+  }
+  return refreshInFlight
+}
 
-export default client;
+function createClient(baseURL: string): AxiosInstance {
+  const instance = axios.create({
+    baseURL,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(API_KEY ? { 'x-api-key': API_KEY } : {}),
+    },
+    timeout: 30_000,
+  })
+
+  instance.interceptors.request.use((config) => {
+    const token = useAuthStore.getState().accessToken
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+  })
+
+  instance.interceptors.response.use(
+    (response) => {
+      const body = response.data as ApiResponse
+      return body.data as unknown as AxiosResponse
+    },
+    async (error: AxiosError<ApiError>) => {
+      const original = error.config as RetriableConfig | undefined
+      const status = error.response?.status
+
+      if (
+        status !== 401 ||
+        !original ||
+        original._retry ||
+        isNoRefreshPath(original.url)
+      ) {
+        if (status === 401) {
+          useAuthStore.getState().clearSession()
+          redirectToLogin()
+        }
+        return Promise.reject(error)
+      }
+
+      original._retry = true
+      const newToken = await refreshAccessToken()
+
+      if (!newToken) {
+        redirectToLogin()
+        return Promise.reject(error)
+      }
+
+      original.headers.Authorization = `Bearer ${newToken}`
+      return instance(original)
+    }
+  )
+
+  return instance
+}
+
+const client = createClient(API_BASE_URL)
+
+export const authClient = createClient(AUTH_API_BASE_URL)
+
+export default client
