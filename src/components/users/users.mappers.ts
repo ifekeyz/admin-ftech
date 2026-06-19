@@ -86,28 +86,29 @@ export function mapSummaryToDetail(
   summary: UserSummary
 ): UserDetail {
   const name = displayName(user.fullName, user.email)
+  const { personal, kyc, wallet } = summary
   return {
     id: user.id,
     name,
     initials: getInitials(name),
     locked: false,
     personal: {
-      email: summary.personal.email ?? user.email,
-      phone: summary.personal.phone ?? DASH,
-      bvn: maskSensitive(summary.personal.bvn),
-      nin: maskSensitive(summary.personal.nin),
+      email: personal?.email ?? user.email,
+      phone: personal?.phone ?? DASH,
+      bvn: maskSensitive(personal?.bvn),
+      nin: maskSensitive(personal?.nin),
     },
     kyc: {
-      tier: tierLabel(summary.kyc.kycStage),
-      completed: summary.kyc.isCompleted,
+      tier: tierLabel(kyc?.kycStage ?? user.kycStage),
+      completed: kyc?.isCompleted ?? user.isCompleted,
     },
     wallet: {
-      available: formatNaira(summary.wallet.accountBalance),
-      accountName: summary.wallet.accountName ?? DASH,
-      accountNumber: summary.wallet.accountNumber ?? DASH,
-      bankName: summary.wallet.bankName ?? DASH,
+      available: formatNaira(wallet?.accountBalance),
+      accountName: wallet?.accountName ?? DASH,
+      accountNumber: wallet?.accountNumber ?? DASH,
+      bankName: wallet?.bankName ?? DASH,
     },
-    devices: summary.devices.map(mapDevice),
-    transactions: summary.transactionHistory.map(mapTransaction),
+    devices: (summary.devices ?? []).map(mapDevice),
+    transactions: (summary.transactionHistory ?? []).map(mapTransaction),
   }
 }

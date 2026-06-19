@@ -88,20 +88,20 @@ export interface UserSummary {
     phone: string | null
     bvn: string | null
     nin: string | null
-  }
+  } | null
   kyc: {
     isCompleted: boolean
     kycStage: KycStage
-  }
+  } | null
   wallet: {
     accountNumber: string | null
     accountName: string | null
     bankName: string | null
     currency: string | null
     accountBalance: number | null
-  }
-  devices: SummaryDevice[]
-  transactionHistory: SummaryTransaction[]
+  } | null
+  devices: SummaryDevice[] | null
+  transactionHistory: SummaryTransaction[] | null
 }
 
 export interface SafeHavenAccount {
