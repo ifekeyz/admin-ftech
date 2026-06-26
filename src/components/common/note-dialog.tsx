@@ -3,9 +3,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { cn } from '@/lib/utils'
+import { Spinner } from '@/components/ui/spinner'
 
-const schema = z.object({ note: z.string().min(1, 'This field is required') })
-type Values = z.infer<typeof schema>
+const requiredSchema = z.object({
+  note: z.string().min(1, 'This field is required'),
+})
+const optionalSchema = z.object({ note: z.string() })
+type Values = { note: string }
 
 interface NoteDialogProps {
   open: boolean
@@ -13,7 +17,10 @@ interface NoteDialogProps {
   title: string
   label: string
   confirmLabel: string
+  optional?: boolean
   destructive?: boolean
+  isPending?: boolean
+  error?: string | null
   onSubmit: (note: string) => void
 }
 
@@ -23,7 +30,10 @@ export function NoteDialog({
   title,
   label,
   confirmLabel,
+  optional = false,
   destructive = false,
+  isPending = false,
+  error,
   onSubmit,
 }: NoteDialogProps) {
   const {
@@ -32,7 +42,7 @@ export function NoteDialog({
     reset,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(optional ? optionalSchema : requiredSchema),
     defaultValues: { note: '' },
   })
 
@@ -48,7 +58,7 @@ export function NoteDialog({
         <Dialog.Popup
           className={cn(
             'fixed top-1/2 left-1/2 z-60 w-[calc(100%-2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2',
-            'rounded-[20px] bg-card px-6 py-8 shadow-[0px_2px_14.6px_0px_#00000040] outline-none sm:px-10',
+            'max-h-[90dvh] overflow-y-auto rounded-[20px] bg-card px-6 py-8 shadow-[0px_2px_14.6px_0px_#00000040] outline-none sm:px-10',
             'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95'
           )}
         >
@@ -82,20 +92,25 @@ export function NoteDialog({
               )}
             </div>
 
+            {error && (
+              <p className='text-center text-sm text-destructive'>{error}</p>
+            )}
+
             <div className='grid grid-cols-2 gap-4'>
               <Dialog.Close className='rounded-full border border-navy-700 bg-card py-3.5 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'>
                 Cancel
               </Dialog.Close>
               <button
                 type='submit'
-                disabled={isSubmitting}
+                disabled={isSubmitting || isPending}
                 className={cn(
-                  'rounded-full py-3.5 text-sm font-semibold text-white outline-none transition-colors focus-visible:ring-2 disabled:opacity-60',
+                  'inline-flex items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold text-white outline-none transition-colors focus-visible:ring-2 disabled:opacity-60',
                   destructive
                     ? 'bg-destructive hover:bg-destructive/90 focus-visible:ring-destructive/40'
                     : 'bg-navy-700 hover:bg-navy-600 focus-visible:ring-navy-700/40'
                 )}
               >
+                {isPending && <Spinner className='size-4' />}
                 {confirmLabel}
               </button>
             </div>

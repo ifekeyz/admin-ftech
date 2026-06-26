@@ -1,3 +1,5 @@
 export { authApi } from './auth'
 export { adminsApi } from './admins'
 export { usersApi } from './users'
+export { transactionsApi } from './transactions'
+export { kycApi } from './kyc'

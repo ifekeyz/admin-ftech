@@ -102,7 +102,7 @@ export function TransactionsFilters({
             <SelectContent>
               {TXN_STATUSES.map((status) => (
                 <SelectItem key={status} value={status}>
-                  {status}
+                  {status.charAt(0).toUpperCase() + status.slice(1)}
                 </SelectItem>
               ))}
             </SelectContent>

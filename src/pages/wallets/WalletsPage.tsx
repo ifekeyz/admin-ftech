@@ -47,15 +47,17 @@ export default function WalletsPage() {
         <title>Wallets · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
+      <div className='flex flex-1 flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
         <WalletsSearch value={search} onChange={setSearch} />
         <WalletsTable rows={rows} onView={handleView} />
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${WALLETS_TOTAL}`}
-          onPageChange={setPage}
-        />
+        <div className='mt-auto'>
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${WALLETS_TOTAL}`}
+            onPageChange={setPage}
+          />
+        </div>
       </div>
 
       <WalletDetailDrawer

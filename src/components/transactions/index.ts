@@ -2,14 +2,9 @@ export { TransactionsFilters, type TxnFilterValues } from './transactions-filter
 export { TransactionsTable } from './transactions-table'
 export { ExportMenu } from './export-menu'
 export { TransactionDetailDrawer } from './transaction-detail-drawer'
+export { TXN_STATUSES, TXN_CHANNELS, EXPORT_FORMATS } from './transactions.data'
+export type { TransactionRow, TransactionDetail, TxnStatus } from './transactions.data'
 export {
-  TRANSACTIONS,
-  TRANSACTIONS_TOTAL,
-  TRANSACTIONS_PAGE_SIZE,
-  getTransactionDetail,
-} from './transactions.data'
-export type {
-  TransactionRow,
-  TransactionDetail,
-  TxnStatus,
-} from './transactions.data'
+  mapTransactionToRow,
+  mapTransactionToDetail,
+} from './transactions.mappers'

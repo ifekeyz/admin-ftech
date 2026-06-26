@@ -69,7 +69,7 @@ function refreshAccessToken(): Promise<string | null> {
   return refreshInFlight
 }
 
-function createClient(baseURL: string): AxiosInstance {
+function createClient(baseURL: string, unwrapData = true): AxiosInstance {
   const instance = axios.create({
     baseURL,
     headers: {
@@ -90,7 +90,8 @@ function createClient(baseURL: string): AxiosInstance {
   instance.interceptors.response.use(
     (response) => {
       const body = response.data as ApiResponse
-      return body.data as unknown as AxiosResponse
+      const result = unwrapData ? body.data : body
+      return result as unknown as AxiosResponse
     },
     async (error: AxiosError<ApiError>) => {
       const original = error.config as RetriableConfig | undefined
@@ -126,6 +127,8 @@ function createClient(baseURL: string): AxiosInstance {
 }
 
 const client = createClient(API_BASE_URL)
+
+export const envelopeClient = createClient(API_BASE_URL, false)
 
 export const authClient = createClient(AUTH_API_BASE_URL)
 

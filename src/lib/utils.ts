@@ -49,11 +49,11 @@ export function getInitials(name?: string | null): string {
   return (first + last).toUpperCase()
 }
 
-const EM_DASH = '—'
+export const DASH = '—'
 
 export function formatNaira(value?: number | null): string {
   if (value === null || value === undefined || Number.isNaN(value))
-    return EM_DASH
+    return DASH
   return `₦${value.toLocaleString('en-NG', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -61,23 +61,42 @@ export function formatNaira(value?: number | null): string {
 }
 
 export function formatDayMonth(value?: string | null): string {
-  if (!value) return EM_DASH
+  if (!value) return DASH
   const date = new Date(value)
-  return isValid(date) ? format(date, 'd MMM') : EM_DASH
+  return isValid(date) ? format(date, 'd MMM') : DASH
+}
+
+export function formatFullDate(value?: string | null): string {
+  if (!value) return DASH
+  const date = new Date(value)
+  return isValid(date) ? format(date, 'd MMM yyyy') : DASH
+}
+
+export function formatDateTime(value?: string | null): string {
+  if (!value) return DASH
+  const date = new Date(value)
+  return isValid(date) ? format(date, 'd MMM yyyy, hh:mm a') : DASH
 }
 
 export function formatRelativeTime(value?: string | null): string {
-  if (!value) return EM_DASH
+  if (!value) return DASH
   const date = new Date(value)
   return isValid(date)
     ? formatDistanceToNow(date, { addSuffix: true })
-    : EM_DASH
+    : DASH
+}
+
+export function formatSlug(value?: string | null): string {
+  if (!value) return DASH
+  return value
+    .replace(/[-_]/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
 export function maskSensitive(value?: string | null, visible = 4): string {
-  if (!value) return EM_DASH
+  if (!value) return DASH
   const trimmed = value.trim()
-  if (trimmed.length === 0) return EM_DASH
+  if (trimmed.length === 0) return DASH
   if (trimmed.length <= visible) return '•'.repeat(trimmed.length)
   return '•'.repeat(trimmed.length - visible) + trimmed.slice(-visible)
 }

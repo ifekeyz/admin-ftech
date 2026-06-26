@@ -98,7 +98,7 @@ export default function UsersPage() {
         <title>Users · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
+      <div className='flex flex-1 flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
         <UsersSearch value={search} onChange={handleSearchChange} />
 
         {isError ? (
@@ -120,12 +120,14 @@ export default function UsersPage() {
         )}
 
         {!isError && !isLoading && total > 0 && (
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${total}`}
-            onPageChange={setPage}
-          />
+          <div className='mt-auto'>
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${total}`}
+              onPageChange={setPage}
+            />
+          </div>
         )}
       </div>
 

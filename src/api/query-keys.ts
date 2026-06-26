@@ -12,4 +12,12 @@ export const queryKeys = {
     summary: (id: string) => ['users', 'summary', id] as const,
     accounts: (params?: object) => ['users', 'accounts', params ?? {}] as const,
   },
+  transactions: {
+    list: (params?: object) => ['transactions', 'list', params ?? {}] as const,
+    detail: (id: string) => ['transactions', 'detail', id] as const,
+  },
+  kyc: {
+    list: (params?: object) => ['kyc', 'list', params ?? {}] as const,
+    detail: (id: string) => ['kyc', 'detail', id] as const,
+  },
 } as const
