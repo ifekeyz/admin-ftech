@@ -1,7 +1,8 @@
-import { getInitials, formatFullDate } from '@/lib/utils'
+import { getInitials, formatFullDate, formatSlug } from '@/lib/utils'
 import type { KycDocumentItem } from '@/types/kyc'
 import type { KycRow, KycDetail, KycTab, KycDocument } from './kyc.data'
 import { KYC_STATUS_TO_TAB } from './kyc.data'
+import { tierLabel } from '@/components/users/users.mappers'
 
 function fullName(doc: KycDocumentItem): string {
   const { firstName = '', lastName = '' } = doc.userId.basicInfo ?? {}
@@ -13,6 +14,7 @@ export function mapKycDocumentToRow(doc: KycDocumentItem): KycRow {
     id: doc._id,
     name: fullName(doc),
     submittedDate: formatFullDate(doc.submittedAt),
+    tier: tierLabel(doc.userId.kycStage),
     status: KYC_STATUS_TO_TAB[doc.status] ?? 'Pending',
   }
 }
@@ -22,7 +24,7 @@ export function mapKycDocumentToDetail(doc: KycDocumentItem): KycDetail {
 
   const kycDocument: KycDocument = {
     id: doc._id,
-    label: doc.documentType,
+    label: formatSlug(doc.documentType),
     image: doc.documentUrl,
   }
 
@@ -30,9 +32,12 @@ export function mapKycDocumentToDetail(doc: KycDocumentItem): KycDetail {
     id: doc._id,
     name,
     initials: getInitials(name),
+    dob: null,
     phone: doc.userId.basicInfo?.phoneNumber ?? null,
+    tier: tierLabel(doc.userId.kycStage),
+    submittedDate: formatFullDate(doc.submittedAt),
     status: KYC_STATUS_TO_TAB[doc.status] ?? 'Pending',
-    documentType: doc.documentType,
+    documentType: formatSlug(doc.documentType),
     documentUrl: doc.documentUrl,
     documents: [kycDocument],
     reasonNotVerified: doc.reasonNotVerified,

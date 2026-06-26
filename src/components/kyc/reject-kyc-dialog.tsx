@@ -2,6 +2,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { cn } from '@/lib/utils'
+import { Spinner } from '@/components/ui/spinner'
 import {
   Select,
   SelectContent,
@@ -15,12 +16,16 @@ import { rejectKycSchema, type RejectKycValues } from './kyc.schemas'
 interface RejectKycDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  isPending?: boolean
+  error?: string | null
   onSubmit: (values: RejectKycValues) => void
 }
 
 export function RejectKycDialog({
   open,
   onOpenChange,
+  isPending = false,
+  error,
   onSubmit,
 }: RejectKycDialogProps) {
   const {
@@ -46,7 +51,7 @@ export function RejectKycDialog({
         <Dialog.Popup
           className={cn(
             'fixed top-1/2 left-1/2 z-60 w-[calc(100%-2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2',
-            'rounded-[20px] bg-card px-6 py-8 shadow-[0px_2px_14.6px_0px_#00000040] outline-none sm:px-10',
+            'max-h-[90dvh] overflow-y-auto rounded-[20px] bg-card px-6 py-8 shadow-[0px_2px_14.6px_0px_#00000040] outline-none sm:px-10',
             'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95'
           )}
         >
@@ -110,15 +115,20 @@ export function RejectKycDialog({
               />
             </div>
 
+            {error && (
+              <p className='text-center text-sm text-destructive'>{error}</p>
+            )}
+
             <div className='grid grid-cols-2 gap-4'>
               <Dialog.Close className='rounded-full border border-navy-700 bg-card py-3.5 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'>
                 Cancel
               </Dialog.Close>
               <button
                 type='submit'
-                disabled={isSubmitting}
-                className='rounded-full bg-navy-700 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:opacity-60'
+                disabled={isSubmitting || isPending}
+                className='inline-flex items-center justify-center gap-2 rounded-full bg-destructive py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-destructive/90 focus-visible:ring-2 focus-visible:ring-destructive/40 disabled:opacity-60'
               >
+                {isPending && <Spinner className='size-4' />}
                 Reject
               </button>
             </div>

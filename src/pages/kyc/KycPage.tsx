@@ -2,7 +2,13 @@ import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { usePageHeader } from '@/hooks'
 import { useKycDocuments } from '@/hooks/queries/use-kyc'
-import { LoadingState, ErrorState, EmptyState, SegmentedTabs } from '@/components/common'
+import {
+  LoadingState,
+  ErrorState,
+  EmptyState,
+  SegmentedTabs,
+  Pagination,
+} from '@/components/common'
 import {
   KycTable,
   KycDetailDrawer,
@@ -15,20 +21,27 @@ import {
 } from '@/components/kyc'
 import type { KycDocumentItem } from '@/types/kyc'
 
+const PAGE_SIZE = 20
+
 export default function KycPage() {
   usePageHeader('KYC Management', 'Review and process customer verification requests')
 
   const [tab, setTab] = useState<KycTab>('Pending')
-  const [selected, setSelected] = useState<KycDetail | null>(null)
+  const [page, setPage] = useState(1)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const { data, isLoading, isError, error, refetch } = useKycDocuments({
+  const { data, isLoading, isFetching, isError, error, refetch } = useKycDocuments({
     status: tabToApiStatus(tab),
-    page: 1,
-    limit: 50,
+    page,
+    limit: PAGE_SIZE,
   })
 
-  const documents = useMemo<KycDocumentItem[]>(() => data ?? [], [data])
+  const documents = useMemo<KycDocumentItem[]>(() => data?.items ?? [], [data])
+  const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1
+  const rangeStart = (page - 1) * PAGE_SIZE + 1
+  const rangeEnd = Math.min(page * PAGE_SIZE, data?.total ?? 0)
+
   const rows = useMemo(() => documents.map(mapKycDocumentToRow), [documents])
 
   const docMap = useMemo(
@@ -36,16 +49,19 @@ export default function KycPage() {
     [documents],
   )
 
+  const selected = useMemo<KycDetail | null>(() => {
+    const raw = selectedId ? docMap.get(selectedId) : undefined
+    return raw ? mapKycDocumentToDetail(raw) : null
+  }, [selectedId, docMap])
+
   const handleTabChange = (next: KycTab) => {
     setTab(next)
+    setPage(1)
   }
 
   const handleReview = (row: { id: string }) => {
-    const raw = docMap.get(row.id)
-    if (raw) {
-      setSelected(mapKycDocumentToDetail(raw))
-      setDrawerOpen(true)
-    }
+    setSelectedId(row.id)
+    setDrawerOpen(true)
   }
 
   return (
@@ -64,7 +80,15 @@ export default function KycPage() {
         ) : rows.length === 0 ? (
           <EmptyState title={`No ${tab.toLowerCase()} KYC requests.`} />
         ) : (
-          <KycTable rows={rows} onReview={handleReview} />
+          <div className={isFetching ? 'pointer-events-none opacity-50 transition-opacity' : 'transition-opacity'}>
+            <KycTable rows={rows} onReview={handleReview} />
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${data?.total ?? 0}`}
+              onPageChange={setPage}
+            />
+          </div>
         )}
       </div>
 

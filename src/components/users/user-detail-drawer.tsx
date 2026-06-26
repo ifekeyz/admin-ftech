@@ -141,13 +141,7 @@ export function UserDetailDrawer({
   const revokeDevice = useRevokeDevice()
 
   const runConfirmed = (state: ConfirmState) => {
-    setConfirm({
-      ...state,
-      onConfirm: () => {
-        setConfirm(null)
-        state.onConfirm()
-      },
-    })
+    setConfirm({ ...state })
   }
 
   const runMutation = async (
@@ -157,8 +151,10 @@ export function UserDetailDrawer({
     setActionError(null)
     try {
       await run()
+      setConfirm(null)
       setSuccess(successState)
     } catch (err) {
+      setConfirm(null)
       setActionError(err)
     }
   }
@@ -366,6 +362,7 @@ export function UserDetailDrawer({
         description={confirm?.description ?? ''}
         confirmLabel={confirm?.confirmLabel ?? 'Confirm'}
         destructive={confirm?.destructive}
+        isPending={revokeAccess.isPending || revokeDevice.isPending}
         onConfirm={() => confirm?.onConfirm()}
       />
 

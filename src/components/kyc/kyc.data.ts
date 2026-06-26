@@ -22,6 +22,7 @@ export interface KycRow {
   id: string
   name: string
   submittedDate: string
+  tier: string
   status: KycTab
 }
 
@@ -35,7 +36,10 @@ export interface KycDetail {
   id: string
   name: string
   initials: string
+  dob: string | null
   phone: string | null
+  tier: string
+  submittedDate: string
   status: KycTab
   documentType: string
   documentUrl: string

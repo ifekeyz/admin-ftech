@@ -86,6 +86,13 @@ export function formatRelativeTime(value?: string | null): string {
     : DASH
 }
 
+export function formatSlug(value?: string | null): string {
+  if (!value) return DASH
+  return value
+    .replace(/[-_]/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
 export function maskSensitive(value?: string | null, visible = 4): string {
   if (!value) return DASH
   const trimmed = value.trim()

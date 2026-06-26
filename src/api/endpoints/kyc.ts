@@ -1,4 +1,5 @@
-import client from '@/api/client'
+import client, { envelopeClient } from '@/api/client'
+import type { Paginated } from '@/types/api'
 import type { KycDocumentItem, ReviewKycResult } from '@/types/kyc'
 
 export interface KycListParams {
@@ -12,18 +13,38 @@ export interface ReviewKycBody {
   reasonNotVerified?: string
 }
 
+interface KycListEnvelope {
+  data: KycDocumentItem[]
+  pagination: {
+    total: number
+    page: number
+    limit: number
+    totalPages: number
+  }
+}
+
 export const kycApi = {
-  getAll: (params?: KycListParams) =>
-    client.get<never, KycDocumentItem[]>('/users/kyc', { params }),
+  getAll: async (
+    params?: KycListParams
+  ): Promise<Paginated<KycDocumentItem>> => {
+    const envelope = await envelopeClient.get<never, KycListEnvelope>(
+      '/users/kyc',
+      { params }
+    )
+    return {
+      items: envelope.data,
+      page: envelope.pagination.page,
+      limit: envelope.pagination.limit,
+      total: envelope.pagination.total,
+    }
+  },
 
   getOne: (documentId: string) =>
     client.get<never, KycDocumentItem>(`/users/kyc/${documentId}`),
 
-  review: (documentId: string, body: ReviewKycBody) => {
-    const path =
-      body.action === 'approve'
-        ? `/users/kyc/${documentId}/review`
-        : `/admin/kyc/${documentId}/review`
-    return client.patch<never, ReviewKycResult>(path, body)
-  },
+  review: (documentId: string, body: ReviewKycBody) =>
+    client.patch<never, ReviewKycResult>(
+      `/users/kyc/${documentId}/review`,
+      body
+    ),
 }

@@ -57,7 +57,7 @@ export function KycDetailDrawer({
         onError: (err) => {
           setActionError(getApiMessage(err))
         },
-      },
+      }
     )
   }
 
@@ -85,7 +85,7 @@ export function KycDetailDrawer({
         onError: (err) => {
           setActionError(getApiMessage(err))
         },
-      },
+      }
     )
   }
 
@@ -133,6 +133,7 @@ export function KycDetailDrawer({
                 <DetailSection title='Personal Information'>
                   <InfoCard
                     rows={[
+                      { label: 'Date of Birth:', value: kyc.dob ?? '—' },
                       { label: 'Phone:', value: kyc.phone ?? '—' },
                     ]}
                   />
@@ -145,7 +146,9 @@ export function KycDetailDrawer({
                         label: 'Status:',
                         value: <KycStatusText status={kyc.status} />,
                       },
+                      { label: 'KYC Tier:', value: kyc.tier },
                       { label: 'Document Type:', value: kyc.documentType },
+                      { label: 'Submitted:', value: kyc.submittedDate },
                       ...(kyc.reasonNotVerified
                         ? [
                             {
@@ -167,38 +170,37 @@ export function KycDetailDrawer({
               </div>
             </div>
 
-            <footer className='flex flex-col gap-4 border-t border-[#F1F1F1] p-6'>
-              {actionError && (
-                <p className='text-center text-sm text-destructive'>
-                  {actionError}
-                </p>
-              )}
-              <div className='grid grid-cols-2 gap-4'>
-                <button
-                  type='button'
-                  onClick={() => setModal('reject')}
-                  disabled={reviewMutation.isPending}
-                  className='rounded-full border border-destructive bg-card py-3.5 text-sm font-semibold text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40 disabled:opacity-50'
-                >
-                  Reject KYC
-                </button>
-                <button
-                  type='button'
-                  onClick={() => setModal('approve')}
-                  disabled={reviewMutation.isPending}
-                  className='rounded-full bg-navy-700 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:opacity-50'
-                >
-                  Approve KYC
-                </button>
-              </div>
-              <button
-                type='button'
-                onClick={() => setModal('escalate')}
-                className='rounded-full border border-navy-700 bg-card py-3.5 text-sm font-semibold text-navy-700 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'
-              >
-                Escalate Case
-              </button>
-            </footer>
+            {kyc.status !== 'Approved' && kyc.status !== 'Rejected' && (
+              <footer className='flex flex-col gap-4 border-t border-[#F1F1F1] p-6'>
+                <div className='grid grid-cols-2 gap-4'>
+                  <button
+                    type='button'
+                    onClick={() => setModal('reject')}
+                    disabled={reviewMutation.isPending}
+                    className='rounded-full border border-destructive bg-card py-3.5 text-sm font-semibold text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40 disabled:opacity-50'
+                  >
+                    Reject KYC
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => setModal('approve')}
+                    disabled={reviewMutation.isPending}
+                    className='rounded-full bg-navy-700 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:opacity-50'
+                  >
+                    Approve KYC
+                  </button>
+                </div>
+                {kyc.status !== 'Escalated' && (
+                  <button
+                    type='button'
+                    onClick={() => setModal('escalate')}
+                    className='rounded-full border border-navy-700 bg-card py-3.5 text-sm font-semibold text-navy-700 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'
+                  >
+                    Escalate Case
+                  </button>
+                )}
+              </footer>
+            )}
           </div>
         )}
       </DetailDrawer>
@@ -210,25 +212,47 @@ export function KycDetailDrawer({
 
       <NoteDialog
         open={modal === 'approve'}
-        onOpenChange={(value) => !value && setModal(null)}
+        onOpenChange={(value) => {
+          if (!value) {
+            setModal(null)
+            setActionError(null)
+          }
+        }}
         title='Approve KYC'
-        label='Note (Optional):'
+        label='Note:'
         confirmLabel='Approve'
+        optional
+        isPending={reviewMutation.isPending}
+        error={modal === 'approve' ? actionError : null}
         onSubmit={handleApprove}
       />
 
       <RejectKycDialog
         open={modal === 'reject'}
-        onOpenChange={(value) => !value && setModal(null)}
+        onOpenChange={(value) => {
+          if (!value) {
+            setModal(null)
+            setActionError(null)
+          }
+        }}
+        isPending={reviewMutation.isPending}
+        error={modal === 'reject' ? actionError : null}
         onSubmit={handleReject}
       />
 
       <NoteDialog
         open={modal === 'escalate'}
-        onOpenChange={(value) => !value && setModal(null)}
+        onOpenChange={(value) => {
+          if (!value) {
+            setModal(null)
+            setActionError(null)
+          }
+        }}
         title='Escalate Case'
         label='Note (Required):'
         confirmLabel='Escalate'
+        isPending={reviewMutation.isPending}
+        error={modal === 'escalate' ? actionError : null}
         onSubmit={handleEscalate}
       />
 
