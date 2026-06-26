@@ -52,7 +52,7 @@ export default function CompliancePage() {
         <title>Compliance · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
+      <div className='flex flex-1 flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
         <SegmentedTabs
           tabs={COMPLIANCE_TABS}
           active={tab}
@@ -71,12 +71,14 @@ export default function CompliancePage() {
           />
         )}
 
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${COMPLIANCE_TOTAL}`}
-          onPageChange={setPage}
-        />
+        <div className='mt-auto'>
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${COMPLIANCE_TOTAL}`}
+            onPageChange={setPage}
+          />
+        </div>
       </div>
 
       <CaseDetailDrawer

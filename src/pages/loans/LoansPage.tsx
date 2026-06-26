@@ -53,7 +53,7 @@ export default function LoansPage() {
         <title>Loans · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
+      <div className='flex flex-1 flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
         <LoansFilters
           search={search}
           onSearchChange={setSearch}
@@ -63,12 +63,14 @@ export default function LoansPage() {
           onDateRangeChange={setDateRange}
         />
         <LoansTable rows={rows} onView={handleView} />
-        <Pagination
-          page={page}
-          totalPages={totalPages}
-          rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${LOANS_TOTAL}`}
-          onPageChange={setPage}
-        />
+        <div className='mt-auto'>
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${LOANS_TOTAL}`}
+            onPageChange={setPage}
+          />
+        </div>
       </div>
 
       <LoanDetailDrawer

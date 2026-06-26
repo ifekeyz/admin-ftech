@@ -70,7 +70,7 @@ export default function KycPage() {
         <title>KYC · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
+      <div className='flex flex-1 flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
         <SegmentedTabs tabs={KYC_TABS} active={tab} onChange={handleTabChange} />
 
         {isLoading ? (
@@ -80,14 +80,16 @@ export default function KycPage() {
         ) : rows.length === 0 ? (
           <EmptyState title={`No ${tab.toLowerCase()} KYC requests.`} />
         ) : (
-          <div className={isFetching ? 'pointer-events-none opacity-50 transition-opacity' : 'transition-opacity'}>
+          <div className={`flex flex-1 flex-col ${isFetching ? 'pointer-events-none opacity-50 transition-opacity' : 'transition-opacity'}`}>
             <KycTable rows={rows} onReview={handleReview} />
-            <Pagination
-              page={page}
-              totalPages={totalPages}
-              rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${data?.total ?? 0}`}
-              onPageChange={setPage}
-            />
+            <div className='mt-auto pt-6'>
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${data?.total ?? 0}`}
+                onPageChange={setPage}
+              />
+            </div>
           </div>
         )}
       </div>

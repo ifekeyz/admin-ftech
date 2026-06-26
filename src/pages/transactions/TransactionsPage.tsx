@@ -54,13 +54,13 @@ export default function TransactionsPage() {
         <title>Transactions · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-5'>
+      <div className='flex flex-1 flex-col gap-5'>
         <TransactionsFilters
           onApply={() => setPage(1)}
           onReset={() => setPage(1)}
         />
 
-        <div className='flex flex-col gap-6 rounded-[16px] bg-card p-5 sm:p-6'>
+        <div className='flex flex-1 flex-col gap-6 rounded-[16px] bg-card p-5 sm:p-6'>
           <div className='flex items-center justify-between gap-4'>
             <h2 className='text-lg font-bold text-foreground sm:text-xl'>
               All Transactions
@@ -77,15 +77,17 @@ export default function TransactionsPage() {
           ) : rows.length === 0 ? (
             <EmptyState title='No transactions found.' />
           ) : (
-            <>
+            <div className='flex flex-1 flex-col'>
               <TransactionsTable rows={rows} onView={handleView} />
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${data?.total ?? 0}`}
-                onPageChange={setPage}
-              />
-            </>
+              <div className='mt-auto pt-6'>
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${data?.total ?? 0}`}
+                  onPageChange={setPage}
+                />
+              </div>
+            </div>
           )}
         </div>
       </div>
