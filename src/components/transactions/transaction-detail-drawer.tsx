@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import {
   DetailDrawer,
   DetailSection,
@@ -7,8 +6,10 @@ import {
   NoteDialog,
 } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
+import { useState } from 'react'
 import { type TransactionDetail } from './transactions.data'
 import { RetryTransactionDialog } from './retry-transaction-dialog'
+import { TxnStatusText } from './txn-status-text'
 
 interface TransactionDetailDrawerProps {
   transaction: TransactionDetail | null
@@ -60,85 +61,82 @@ export function TransactionDetailDrawer({
             : 'Transaction details'
         }
       >
-
-          {transaction && (
-            <div className='flex h-full flex-col'>
-              <div className='flex-1 overflow-y-auto p-6 sm:py-8'>
-                <header className='flex items-start justify-between gap-4'>
-                  <div>
-                    <h2 className='text-xl font-bold text-foreground sm:text-2xl'>
-                      Transaction Details
-                    </h2>
-                    <p className='mt-1 text-sm text-muted-foreground'>
-                      Reference: {transaction.reference}
-                    </p>
-                  </div>
-                  <button
-                    type='button'
-                    onClick={() => onOpenChange(false)}
-                    aria-label='Close'
-                    className='grid shrink-0 place-items-center rounded-full text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40'
-                  >
-                    <span className='size-7'>
-                      <CloseIcon />
-                    </span>
-                  </button>
-                </header>
-
-                <div className='mt-7 flex flex-col gap-7'>
-                  <DetailSection title='Transaction Information'>
-                    <InfoCard
-                      rows={[
-                        { label: 'Amount:', value: transaction.amount },
-                        { label: 'Fees:', value: transaction.fees },
-                        { label: 'VAT:', value: transaction.vat },
-                        { label: 'Net Amount:', value: transaction.netAmount },
-                        { label: 'Channel:', value: transaction.channel },
-                        {
-                          label: 'Status:',
-                          value: transaction.status,
-                          valueClassName: 'text-[#2F9E44]',
-                        },
-                        { label: 'Timestamp:', value: transaction.timestamp },
-                      ]}
-                    />
-                  </DetailSection>
-
-                  <DetailSection title='Provider Response:'>
-                    <p className='rounded-[8px] bg-[#F6F6F6] p-4 text-sm text-foreground'>
-                      {transaction.providerResponse}
-                    </p>
-                  </DetailSection>
-                </div>
-              </div>
-
-              <footer className='flex flex-col gap-4 border-t border-[#F1F1F1] p-6'>
-                <div className='grid grid-cols-2 gap-4'>
-                  <button
-                    type='button'
-                    onClick={() => setModal('flag')}
-                    className='rounded-full border border-destructive bg-card py-3.5 text-sm font-semibold text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40'
-                  >
-                    Flag Transaction
-                  </button>
-                  <button
-                    type='button'
-                    onClick={() => setModal('retry')}
-                    className='rounded-full bg-navy-700 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40'
-                  >
-                    Retry Transaction
-                  </button>
+        {transaction && (
+          <div className='flex h-full flex-col'>
+            <div className='flex-1 overflow-y-auto p-6 sm:py-8'>
+              <header className='flex items-start justify-between gap-4'>
+                <div>
+                  <h2 className='text-xl font-bold text-foreground sm:text-2xl'>
+                    Transaction Details
+                  </h2>
+                  <p className='mt-1 text-sm text-muted-foreground'>
+                    Reference: {transaction.reference}
+                  </p>
                 </div>
                 <button
                   type='button'
-                  onClick={() => setModal('reverse')}
-                  className='rounded-full border border-navy-700 bg-card py-3.5 text-sm font-semibold text-navy-700 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'
+                  onClick={() => onOpenChange(false)}
+                  aria-label='Close'
+                  className='grid shrink-0 place-items-center rounded-full text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40'
                 >
-                  Reverse Transaction
+                  <span className='size-7'>
+                    <CloseIcon />
+                  </span>
                 </button>
-              </footer>
+              </header>
+
+              <div className='mt-7 flex flex-col gap-7'>
+                <DetailSection title='Transaction Information'>
+                  <InfoCard
+                    rows={[
+                      { label: 'User:', value: transaction.user },
+                      { label: 'Email:', value: transaction.userEmail },
+                      { label: 'Amount:', value: transaction.amount },
+                      { label: 'Channel:', value: transaction.channel },
+                      {
+                        label: 'Status:',
+                        value: <TxnStatusText status={transaction.status} />,
+                      },
+                      { label: 'Timestamp:', value: transaction.timestamp },
+                    ]}
+                  />
+                </DetailSection>
+
+                <DetailSection title='Description'>
+                  <p className='rounded-[8px] bg-[#F6F6F6] p-4 text-sm text-foreground'>
+                    {transaction.description}
+                  </p>
+                </DetailSection>
+              </div>
             </div>
-          )}
+
+            <footer className='flex flex-col gap-4 border-t border-[#F1F1F1] p-6'>
+              <div className='grid grid-cols-2 gap-4'>
+                <button
+                  type='button'
+                  onClick={() => setModal('flag')}
+                  className='rounded-full border border-destructive bg-card py-3.5 text-sm font-semibold text-destructive outline-none transition-colors hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-destructive/40'
+                >
+                  Flag Transaction
+                </button>
+                <button
+                  type='button'
+                  onClick={() => setModal('retry')}
+                  className='rounded-full bg-navy-700 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40'
+                >
+                  Retry Transaction
+                </button>
+              </div>
+              <button
+                type='button'
+                onClick={() => setModal('reverse')}
+                className='rounded-full border border-navy-700 bg-card py-3.5 text-sm font-semibold text-navy-700 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'
+              >
+                Reverse Transaction
+              </button>
+            </footer>
+          </div>
+        )}
       </DetailDrawer>
 
       <NoteDialog
@@ -162,9 +160,7 @@ export function TransactionDetailDrawer({
       <RetryTransactionDialog
         open={modal === 'retry'}
         onOpenChange={(value) => !value && setModal(null)}
-        onConfirm={() =>
-          console.log('[txn-action]', 'retry', transaction?.id)
-        }
+        onConfirm={() => console.log('[txn-action]', 'retry', transaction?.id)}
       />
 
       <ActionSuccessDialog

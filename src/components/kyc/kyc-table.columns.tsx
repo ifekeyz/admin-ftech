@@ -10,7 +10,6 @@ export const KYC_COLUMNS: ResponsiveColumn<KycRow>[] = [
     collapsible: true,
     render: (r) => r.submittedDate,
   },
-  { key: 'tier', header: 'KYC Tier', render: (r) => r.tier },
   {
     key: 'status',
     header: 'Status',

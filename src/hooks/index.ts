@@ -22,4 +22,10 @@ export {
   useRevokeDevice,
   useRevokeAccess,
 } from './queries/use-users';
+export { useTransactions, useTransaction } from './queries/use-transactions';
+export {
+  useKycDocuments,
+  useKycDocument,
+  useReviewKyc,
+} from './queries/use-kyc';
 export { useLogout } from './use-logout';

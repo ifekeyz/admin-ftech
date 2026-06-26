@@ -1,4 +1,5 @@
 import {
+  DASH,
   formatDayMonth,
   formatNaira,
   formatRelativeTime,
@@ -19,7 +20,6 @@ import type {
   UserRow,
 } from './users.data'
 
-const DASH = '—'
 
 const TIER_LABEL: Record<KycStage, KycTier> = {
   none: 'None',
