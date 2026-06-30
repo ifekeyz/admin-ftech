@@ -20,10 +20,10 @@ export default function SavingsPortfolioPage() {
         <title>Savings · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-5'>
+      <div className='flex flex-1 flex-col gap-5'>
         <PortfolioAlertStrip alerts={PORTFOLIO_ALERTS} />
         <PortfolioKpiStrip kpi={PORTFOLIO_KPI} />
-        <PortfolioProductsTable rows={PORTFOLIO_PRODUCTS} />
+        <PortfolioProductsTable rows={PORTFOLIO_PRODUCTS} className='flex-1' />
       </div>
     </>
   )

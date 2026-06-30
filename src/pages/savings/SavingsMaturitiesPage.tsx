@@ -21,7 +21,7 @@ export default function SavingsMaturitiesPage() {
         <title>Maturities · Savings · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-5'>
+      <div className='flex flex-1 flex-col gap-5'>
         <div className='flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-card p-4'>
           <div className='flex items-center gap-2'>
             <span className='text-sm font-medium text-muted-foreground'>
@@ -60,6 +60,7 @@ export default function SavingsMaturitiesPage() {
           rows={MATURITY_ROWS}
           windowTotal={{ ...MATURITY_WINDOW_TOTAL, windowDays: window }}
           exceptionsOnly={exceptionsOnly}
+          className='flex-1'
         />
       </div>
     </>

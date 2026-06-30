@@ -709,7 +709,7 @@ export const WITHDRAWAL_REQUEST_ROWS: WithdrawalRequestRow[] = [
     product: 'DasaChallenge',
     type: 'early-break',
     amountRequested: '₦100,000',
-    penalty: 'bonus + streak forfeiture',
+    penalty: 'None (bonus credits reversed)',
     netPayout: '₦100,000',
     requestedAt: '29 Jun 10:40',
     sla: '24h',
@@ -769,7 +769,7 @@ export const WITHDRAWAL_REQUEST_DETAILS: Record<string, WithdrawalRequestDetail>
   },
   'WR-7783': {
     ...WITHDRAWAL_REQUEST_ROWS[2],
-    penaltyBreakdown: 'Streak bonus forfeited (₦0 cash impact — bonus credits reversed). Principal returned in full.',
+    penaltyBreakdown: '',
     customerTier: 1,
     planStartDate: '10 Apr 2026',
     planMaturityDate: '10 Jul 2026',

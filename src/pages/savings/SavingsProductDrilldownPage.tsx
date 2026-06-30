@@ -25,9 +25,9 @@ export default function SavingsProductDrilldownPage() {
         <title>{label} · Savings · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-5'>
+      <div className='flex flex-1 flex-col gap-5'>
         <ProductDrilldownHeader data={header} />
-        <ProductCustomersTable rows={PRODUCT_CUSTOMER_ROWS} />
+        <ProductCustomersTable rows={PRODUCT_CUSTOMER_ROWS} className='flex-1' />
       </div>
     </>
   )

@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { usePageHeader } from '@/hooks'
-import { WithdrawalRequestsTable, WithdrawalRequestDrawer } from '@/components/savings'
+import {
+  WithdrawalRequestsTable,
+  WithdrawalRequestDrawer,
+} from '@/components/savings'
 import {
   WITHDRAWAL_REQUEST_ROWS,
   WITHDRAWAL_REQUEST_DETAILS,
 } from '@/components/savings/savings.data'
-import type { WithdrawalRequestRow, WithdrawalRequestDetail } from '@/types/savings'
+import type {
+  WithdrawalRequestRow,
+  WithdrawalRequestDetail,
+} from '@/types/savings'
 
 export default function SavingsWithdrawalRequestsPage() {
   usePageHeader('Savings', 'Monitor and manage all savings plans')
@@ -25,10 +31,11 @@ export default function SavingsWithdrawalRequestsPage() {
         <title>Withdrawal Requests · Savings · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-5'>
+      <div className='flex flex-1 flex-col gap-5'>
         <WithdrawalRequestsTable
           rows={WITHDRAWAL_REQUEST_ROWS}
           onView={handleView}
+          className='flex-1'
         />
       </div>
 
