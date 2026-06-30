@@ -3,6 +3,7 @@ import { cn, getInitials } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth.store'
 import { NAV_SECTIONS } from './nav-config'
 import { SidebarNavItem } from './sidebar-nav-item'
+import { SidebarExpandableNavItem } from './sidebar-expandable-nav-item'
 import { UserChip } from './user-chip'
 
 interface SidebarProps {
@@ -28,13 +29,21 @@ export function Sidebar({ onNavigate, className }: SidebarProps) {
           <div key={index}>
             {index > 0 && <div className='my-4 border-t border-[#D2D2D2]' />}
             <div className='flex flex-col gap-2.5'>
-              {section.map((item) => (
-                <SidebarNavItem
-                  key={item.to}
-                  item={item}
-                  onNavigate={onNavigate}
-                />
-              ))}
+              {section.map((item) =>
+                item.subLinks ? (
+                  <SidebarExpandableNavItem
+                    key={item.to}
+                    item={item}
+                    onNavigate={onNavigate}
+                  />
+                ) : (
+                  <SidebarNavItem
+                    key={item.to}
+                    item={item}
+                    onNavigate={onNavigate}
+                  />
+                ),
+              )}
             </div>
           </div>
         ))}

@@ -10,12 +10,20 @@ import ReportsIcon from '@/assets/svgs/ReportsIcon'
 import AuditLogsIcon from '@/assets/svgs/AuditLogsIcon'
 import SettingsIcon from '@/assets/svgs/SettingsIcon'
 import AdminUserIcon from '@/assets/svgs/AdminUserIcon'
+import SavingsIcon from '@/assets/svgs/SavingsIcon'
+
+export interface SubNavLink {
+  label: string
+  to: string
+  end?: boolean
+}
 
 export interface NavItem {
   label: string
   to: string
   Icon: ComponentType
   end?: boolean
+  subLinks?: SubNavLink[]
 }
 
 export const NAV_SECTIONS: NavItem[][] = [
@@ -26,6 +34,16 @@ export const NAV_SECTIONS: NavItem[][] = [
     { label: 'Wallets', to: '/wallets', Icon: WalletsIcon },
     { label: 'Transactions', to: '/transactions', Icon: TransactionsIcon },
     { label: 'Loans', to: '/loans', Icon: LoansIcon },
+    {
+      label: 'Savings',
+      to: '/savings',
+      Icon: SavingsIcon,
+      subLinks: [
+        { label: 'Portfolio Overview', to: '/savings', end: true },
+        { label: 'Maturities', to: '/savings/maturities' },
+        { label: 'Withdrawal Requests', to: '/savings/withdrawal-requests' },
+      ],
+    },
   ],
   [
     { label: 'Compliance', to: '/compliance', Icon: ComplianceIcon },

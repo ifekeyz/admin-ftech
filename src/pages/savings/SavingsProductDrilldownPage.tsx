@@ -1,0 +1,34 @@
+import { Helmet } from 'react-helmet-async'
+import { useParams, Navigate } from 'react-router-dom'
+import { usePageHeader } from '@/hooks'
+import { ProductDrilldownHeader, ProductCustomersTable } from '@/components/savings'
+import {
+  PRODUCT_DRILLDOWN_HEADERS,
+  PRODUCT_CUSTOMER_ROWS,
+  PRODUCT_LABEL,
+} from '@/components/savings/savings.data'
+import type { SavingsProductId } from '@/types/savings'
+
+export default function SavingsProductDrilldownPage() {
+  usePageHeader('Savings', 'Monitor and manage all savings plans')
+  const { productId } = useParams<{ productId: string }>()
+
+  const header = productId ? PRODUCT_DRILLDOWN_HEADERS[productId] : undefined
+
+  if (!header) return <Navigate to='/savings' replace />
+
+  const label = PRODUCT_LABEL[productId as SavingsProductId] ?? productId
+
+  return (
+    <>
+      <Helmet>
+        <title>{label} · Savings · Dasamonie</title>
+      </Helmet>
+
+      <div className='flex flex-col gap-5'>
+        <ProductDrilldownHeader data={header} />
+        <ProductCustomersTable rows={PRODUCT_CUSTOMER_ROWS} />
+      </div>
+    </>
+  )
+}

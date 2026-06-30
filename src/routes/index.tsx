@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Outlet } from 'react-router-dom'
 import LoginPage from '@/pages/auth/LoginPage'
 import VerifyOtpPage from '@/pages/auth/VerifyOtpPage'
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
@@ -17,9 +17,16 @@ import SettingsPage from '@/pages/settings/SettingsPage'
 import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
+import SavingsPortfolioPage from '@/pages/savings/SavingsPortfolioPage'
+import SavingsMaturitiesPage from '@/pages/savings/SavingsMaturitiesPage'
+import SavingsWithdrawalRequestsPage from '@/pages/savings/SavingsWithdrawalRequestsPage'
+import SavingsProductDrilldownPage from '@/pages/savings/SavingsProductDrilldownPage'
+import SavingsCustomer360Page from '@/pages/savings/SavingsCustomer360Page'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 import { ProtectedRoute, GuestRoute } from '@/components/auth'
 import { RootLayout } from './root-layout'
+
+const NESTED_PATHS = new Set(['/savings'])
 
 const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
@@ -61,12 +68,34 @@ export const router = createBrowserRouter([
           {
             element: <DashboardLayout />,
             children: [
-              ...NAV_ITEMS.map((item) => {
-                const element = PAGES[item.to] ?? <PlaceholderPage />
-                return item.to === '/'
-                  ? { index: true, element }
-                  : { path: item.to, element }
-              }),
+              ...NAV_ITEMS.filter((item) => !NESTED_PATHS.has(item.to)).map(
+                (item) => {
+                  const element = PAGES[item.to] ?? <PlaceholderPage />
+                  return item.to === '/'
+                    ? { index: true, element }
+                    : { path: item.to, element }
+                },
+              ),
+              {
+                path: '/savings',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <SavingsPortfolioPage /> },
+                  { path: 'maturities', element: <SavingsMaturitiesPage /> },
+                  {
+                    path: 'withdrawal-requests',
+                    element: <SavingsWithdrawalRequestsPage />,
+                  },
+                  {
+                    path: 'products/:productId',
+                    element: <SavingsProductDrilldownPage />,
+                  },
+                  {
+                    path: 'customers/:customerId',
+                    element: <SavingsCustomer360Page />,
+                  },
+                ],
+              },
               { path: '/profile', element: <ProfilePage /> },
             ],
           },
