@@ -28,10 +28,7 @@ export function WithdrawalRequestsTable({
 
   return (
     <div className={cn('overflow-x-auto rounded-[12px] bg-card', className)}>
-      <table
-        className='w-full border-collapse text-sm'
-        style={{ minWidth: 900 }}
-      >
+      <table className='w-full min-w-[900px] border-collapse text-sm'>
         <thead>
           <tr className='bg-brand-100 text-left text-foreground'>
             {headers.map((h, i) => (

@@ -18,7 +18,7 @@ export function CustomerPlansTable({ rows, onViewLedger }: CustomerPlansTablePro
 
   return (
     <div className='overflow-x-auto rounded-[12px] bg-card'>
-      <table className='w-full border-collapse text-sm' style={{ minWidth: 780 }}>
+      <table className='w-full min-w-[780px] border-collapse text-sm'>
         <thead>
           <tr className='bg-brand-100 text-left text-foreground'>
             {[
