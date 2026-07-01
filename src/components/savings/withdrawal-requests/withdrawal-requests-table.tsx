@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import Eye2Icon from '@/assets/svgs/Eye2Icon'
 import type { WithdrawalRequestRow } from '@/types/savings'
@@ -15,6 +16,8 @@ export function WithdrawalRequestsTable({
   onView,
   className,
 }: WithdrawalRequestsTableProps) {
+  const navigate = useNavigate()
+
   const headers = [
     'Request ID',
     'Customer',
@@ -50,8 +53,14 @@ export function WithdrawalRequestsTable({
               <td className='whitespace-nowrap px-4 py-4 font-medium text-navy-700'>
                 {row.requestId}
               </td>
-              <td className='min-w-[180px] px-4 py-4 font-medium'>
-                {row.customerName}
+              <td className='min-w-[180px] px-4 py-4'>
+                <button
+                  type='button'
+                  onClick={() => navigate(`/savings/customers/${row.customerId}`)}
+                  className='text-left font-medium text-navy-700 underline-offset-2 outline-none hover:underline focus-visible:underline'
+                >
+                  {row.customerName}
+                </button>
               </td>
               <td className='min-w-[180px] px-4 py-4'>
                 <div className='flex flex-col gap-0.5'>

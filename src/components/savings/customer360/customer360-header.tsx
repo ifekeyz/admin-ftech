@@ -1,12 +1,12 @@
 import { useNavigate } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import type { CustomerSummary } from '@/types/savings'
 
 interface Customer360HeaderProps {
   customer: CustomerSummary
-  fromProduct?: string
 }
 
-export function Customer360Header({ customer, fromProduct }: Customer360HeaderProps) {
+export function Customer360Header({ customer }: Customer360HeaderProps) {
   const navigate = useNavigate()
 
   const tiles = [
@@ -22,10 +22,11 @@ export function Customer360Header({ customer, fromProduct }: Customer360HeaderPr
       <div className='mb-5 flex items-center gap-3'>
         <button
           type='button'
-          onClick={() => navigate(fromProduct ? `/savings/products/${fromProduct}` : '/savings')}
-          className='text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground'
+          onClick={() => navigate(-1)}
+          className='inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground'
         >
-          ← {fromProduct ? 'Product Drill-down' : 'Portfolio Overview'}
+          <ArrowLeft className='size-4' />
+          Back
         </button>
         <span className='text-muted-foreground'>/</span>
         <span className='text-sm font-semibold text-foreground'>
