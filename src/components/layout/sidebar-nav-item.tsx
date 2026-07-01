@@ -20,7 +20,7 @@ export function SidebarNavItem({ item, onNavigate }: SidebarNavItemProps) {
           'outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40',
           isActive
             ? 'bg-navy-700 text-white'
-            : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
         )
       }
     >

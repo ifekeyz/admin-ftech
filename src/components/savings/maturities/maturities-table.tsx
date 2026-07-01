@@ -7,6 +7,7 @@ interface MaturitiesTableProps {
   rows: MaturityRow[]
   windowTotal: MaturityWindowTotal
   exceptionsOnly: boolean
+  onView: (row: MaturityRow) => void
   className?: string
 }
 
@@ -14,6 +15,7 @@ export function MaturitiesTable({
   rows,
   windowTotal,
   exceptionsOnly,
+  onView,
   className,
 }: MaturitiesTableProps) {
   const navigate = useNavigate()
@@ -26,7 +28,7 @@ export function MaturitiesTable({
     <div className={cn('overflow-x-auto rounded-[12px] bg-card', className)}>
       <table
         className='w-full border-collapse text-sm'
-        style={{ minWidth: 1100 }}
+        style={{ minWidth: 900 }}
       >
         <thead>
           <tr className='bg-brand-100 text-left text-foreground'>
@@ -35,11 +37,8 @@ export function MaturitiesTable({
               'Customer',
               'Product',
               'Principal',
-              'Accrued Interest',
-              'Maturity / Next W/D',
-              'Days Left',
-              'Maturity Action',
-              'Auto-rollover',
+              'Maturity Date',
+              'What Happens',
               'Status',
               'Action',
             ].map((h, i) => (
@@ -48,7 +47,7 @@ export function MaturitiesTable({
                 className={cn(
                   'whitespace-nowrap px-4 py-4 font-bold',
                   i === 0 && 'rounded-l-[8px]',
-                  i === 10 && 'rounded-r-[8px]',
+                  i === 7 && 'rounded-r-[8px]',
                 )}
               >
                 {h}
@@ -68,7 +67,7 @@ export function MaturitiesTable({
               <td className='whitespace-nowrap px-4 py-4 font-medium text-navy-700'>
                 {row.planRef}
               </td>
-              <td className='px-4 py-4'>
+              <td className='min-w-[180px] px-4 py-4'>
                 <button
                   type='button'
                   onClick={() =>
@@ -82,34 +81,26 @@ export function MaturitiesTable({
               <td className='px-4 py-4 text-muted-foreground'>{row.product}</td>
               <td className='whitespace-nowrap px-4 py-4'>{row.principal}</td>
               <td className='whitespace-nowrap px-4 py-4'>
-                {row.accruedInterest}
-              </td>
-              <td className='whitespace-nowrap px-4 py-4'>
-                {row.maturityDate}
-              </td>
-              <td
-                className={cn(
-                  'whitespace-nowrap px-4 py-4 font-semibold',
-                  row.daysLeft <= 0
-                    ? 'text-destructive'
-                    : row.daysLeft <= 7
-                      ? 'text-amber-600'
-                      : 'text-foreground',
-                )}
-              >
-                {row.daysLeft <= 0
-                  ? `${row.daysLeft}d (overdue)`
-                  : `${row.daysLeft}d`}
+                <div className='flex flex-col gap-0.5'>
+                  <span>{row.maturityDate}</span>
+                  <span
+                    className={cn(
+                      'text-xs font-semibold',
+                      row.daysLeft <= 0
+                        ? 'text-destructive'
+                        : row.daysLeft <= 7
+                          ? 'text-amber-600'
+                          : 'text-muted-foreground',
+                    )}
+                  >
+                    {row.daysLeft <= 0
+                      ? `${row.daysLeft}d (overdue)`
+                      : `${row.daysLeft}d left`}
+                  </span>
+                </div>
               </td>
               <td className='px-4 py-4 text-muted-foreground'>
                 {row.maturityAction}
-              </td>
-              <td className='whitespace-nowrap px-4 py-4'>
-                {row.autoRollover === null
-                  ? 'n/a'
-                  : row.autoRollover
-                    ? 'Yes'
-                    : 'No'}
               </td>
               <td className='whitespace-nowrap px-4 py-4'>
                 <PlanStatusBadge status={row.status} />
@@ -117,9 +108,7 @@ export function MaturitiesTable({
               <td className='whitespace-nowrap px-4 py-4'>
                 <button
                   type='button'
-                  onClick={() =>
-                    navigate(`/savings/customers/${row.customerId}`)
-                  }
+                  onClick={() => onView(row)}
                   className='text-sm font-medium text-navy-700 outline-none hover:text-navy-500 focus-visible:text-navy-500'
                 >
                   View
@@ -130,7 +119,7 @@ export function MaturitiesTable({
           {filtered.length === 0 && (
             <tr>
               <td
-                colSpan={11}
+                colSpan={8}
                 className='px-4 py-12 text-center text-muted-foreground'
               >
                 No exceptions found.
@@ -145,8 +134,8 @@ export function MaturitiesTable({
                 Window total · Next {windowTotal.windowDays} days
               </td>
               <td className='px-4 py-4'>{windowTotal.principalTotal}</td>
-              <td className='px-4 py-4'>{windowTotal.accruedInterestTotal}</td>
-              <td colSpan={6} className='px-4 py-4 text-muted-foreground'>
+              <td colSpan={4} className='px-4 py-4 text-muted-foreground'>
+                {windowTotal.accruedInterestTotal} accrued interest ·{' '}
                 {windowTotal.plans} plans
               </td>
             </tr>

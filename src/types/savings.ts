@@ -75,7 +75,6 @@ export interface PortfolioAlert {
   severity: 'warning' | 'error'
 }
 
-// Screen 2 — Upcoming Withdrawals & Maturities
 export interface MaturityRow {
   planRef: string
   customerId: string
@@ -84,10 +83,10 @@ export interface MaturityRow {
   tenor: string
   principal: string
   accruedInterest: string
+  startDate: string
   maturityDate: string
   daysLeft: number
   maturityAction: string
-  autoRollover: boolean | null
   status: PlanStatus
 }
 

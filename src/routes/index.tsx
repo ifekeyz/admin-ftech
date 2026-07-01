@@ -18,7 +18,7 @@ import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
 import SavingsPortfolioPage from '@/pages/savings/SavingsPortfolioPage'
-import SavingsMaturitiesPage from '@/pages/savings/SavingsMaturitiesPage'
+import SavingsUpcomingWithdrawalsPage from '@/pages/savings/SavingsUpcomingWithdrawalsPage'
 import SavingsWithdrawalRequestsPage from '@/pages/savings/SavingsWithdrawalRequestsPage'
 import SavingsProductDrilldownPage from '@/pages/savings/SavingsProductDrilldownPage'
 import SavingsCustomer360Page from '@/pages/savings/SavingsCustomer360Page'
@@ -81,7 +81,10 @@ export const router = createBrowserRouter([
                 element: <Outlet />,
                 children: [
                   { index: true, element: <SavingsPortfolioPage /> },
-                  { path: 'maturities', element: <SavingsMaturitiesPage /> },
+                  {
+                    path: 'upcoming-withdrawals',
+                    element: <SavingsUpcomingWithdrawalsPage />,
+                  },
                   {
                     path: 'withdrawal-requests',
                     element: <SavingsWithdrawalRequestsPage />,

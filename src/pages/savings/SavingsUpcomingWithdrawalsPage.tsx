@@ -1,24 +1,33 @@
 import { useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { usePageHeader } from '@/hooks'
-import { MaturitiesTable } from '@/components/savings'
+import { Checkbox } from '@/components/ui/checkbox'
+import { MaturitiesTable, MaturityDetailDrawer } from '@/components/savings'
 import {
   MATURITY_ROWS,
   MATURITY_WINDOW_TOTAL,
 } from '@/components/savings/savings.data'
+import type { MaturityRow } from '@/types/savings'
 
 const DAY_WINDOWS = [7, 30, 90] as const
 type DayWindow = (typeof DAY_WINDOWS)[number]
 
-export default function SavingsMaturitiesPage() {
+export default function SavingsUpcomingWithdrawalsPage() {
   usePageHeader('Savings', 'Monitor and manage all savings plans')
   const [window, setWindow] = useState<DayWindow>(30)
   const [exceptionsOnly, setExceptionsOnly] = useState(false)
+  const [selected, setSelected] = useState<MaturityRow | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+
+  const handleView = (row: MaturityRow) => {
+    setSelected(row)
+    setDrawerOpen(true)
+  }
 
   return (
     <>
       <Helmet>
-        <title>Maturities · Savings · Dasamonie</title>
+        <title>Upcoming Withdrawals · Savings · Dasamonie</title>
       </Helmet>
 
       <div className='flex flex-1 flex-col gap-5'>
@@ -46,13 +55,11 @@ export default function SavingsMaturitiesPage() {
           </div>
 
           <label className='flex cursor-pointer items-center gap-2 text-sm font-medium'>
-            <input
-              type='checkbox'
+            <Checkbox
               checked={exceptionsOnly}
-              onChange={(e) => setExceptionsOnly(e.target.checked)}
-              className='size-4 accent-navy-700'
+              onCheckedChange={(checked) => setExceptionsOnly(checked === true)}
             />
-            <span>Exceptions only (overdue &amp; unpaid)</span>
+            <span>Show only plans that missed their payout</span>
           </label>
         </div>
 
@@ -60,9 +67,16 @@ export default function SavingsMaturitiesPage() {
           rows={MATURITY_ROWS}
           windowTotal={{ ...MATURITY_WINDOW_TOTAL, windowDays: window }}
           exceptionsOnly={exceptionsOnly}
+          onView={handleView}
           className='flex-1'
         />
       </div>
+
+      <MaturityDetailDrawer
+        row={selected}
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+      />
     </>
   )
 }

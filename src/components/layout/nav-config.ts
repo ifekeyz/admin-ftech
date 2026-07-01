@@ -40,7 +40,7 @@ export const NAV_SECTIONS: NavItem[][] = [
       Icon: SavingsIcon,
       subLinks: [
         { label: 'Portfolio Overview', to: '/savings', end: true },
-        { label: 'Maturities', to: '/savings/maturities' },
+        { label: 'Upcoming Withdrawals', to: '/savings/upcoming-withdrawals' },
         { label: 'Withdrawal Requests', to: '/savings/withdrawal-requests' },
       ],
     },
