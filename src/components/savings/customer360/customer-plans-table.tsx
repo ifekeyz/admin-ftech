@@ -18,7 +18,7 @@ export function CustomerPlansTable({ rows, onViewLedger }: CustomerPlansTablePro
 
   return (
     <div className='overflow-x-auto rounded-[12px] bg-card'>
-      <table className='w-full border-collapse text-sm' style={{ minWidth: 1000 }}>
+      <table className='w-full border-collapse text-sm' style={{ minWidth: 780 }}>
         <thead>
           <tr className='bg-brand-100 text-left text-foreground'>
             {[
@@ -26,21 +26,16 @@ export function CustomerPlansTable({ rows, onViewLedger }: CustomerPlansTablePro
               'Product',
               'Type',
               'Balance',
-              'Principal',
-              'Accrued Interest',
-              'Start Date',
-              'Maturity / Next W/D',
-              'Days Left',
-              'Automation',
+              'Next Date',
               'Status',
-              'Ledger',
+              'Action',
             ].map((h, i) => (
               <th
                 key={h}
                 className={cn(
-                  'px-4 py-4 font-bold',
+                  'whitespace-nowrap px-4 py-4 font-bold',
                   i === 0 && 'rounded-l-[8px]',
-                  i === 11 && 'rounded-r-[8px]',
+                  i === 6 && 'rounded-r-[8px]',
                 )}
               >
                 {h}
@@ -54,47 +49,54 @@ export function CustomerPlansTable({ rows, onViewLedger }: CustomerPlansTablePro
               key={row.planRef}
               className='border-b border-[#F1F1F1] last:border-0'
             >
-              <td className='px-4 py-4 font-medium text-navy-700'>
+              <td className='whitespace-nowrap px-4 py-4 font-medium text-navy-700'>
                 {row.planRef}
               </td>
               <td className='px-4 py-4'>{row.product}</td>
               <td className='px-4 py-4 capitalize text-muted-foreground'>
                 {row.type}
               </td>
-              <td className='px-4 py-4 font-medium'>{row.balance}</td>
-              <td className='px-4 py-4'>{row.principal ?? '—'}</td>
-              <td className='px-4 py-4'>{row.accruedInterest}</td>
-              <td className='px-4 py-4 text-muted-foreground'>{row.startDate}</td>
-              <td className='px-4 py-4'>
-                {row.maturityOrNextWithdrawal ?? (
-                  <span className='text-muted-foreground'>— (anytime)</span>
-                )}
+              <td className='whitespace-nowrap px-4 py-4 font-medium'>
+                {row.balance}
               </td>
-              <td className='px-4 py-4'>
-                {row.daysLeft === null ? (
-                  <span className='text-muted-foreground'>—</span>
-                ) : (
-                  <span
-                    className={cn(
-                      'font-medium',
-                      row.daysLeft <= 0
-                        ? 'text-destructive'
-                        : row.daysLeft <= 7
-                          ? 'text-amber-600'
-                          : 'text-foreground',
+              <td className='whitespace-nowrap px-4 py-4'>
+                {row.type === 'automation' ? (
+                  <div className='flex flex-col gap-0.5'>
+                    <span>Next debit: {row.maturityOrNextWithdrawal}</span>
+                    {row.automation && (
+                      <span className='text-xs text-muted-foreground'>
+                        {row.automation}
+                      </span>
                     )}
-                  >
-                    {row.daysLeft}d
-                  </span>
+                  </div>
+                ) : row.maturityOrNextWithdrawal === null ? (
+                  <span className='text-muted-foreground'>— (anytime)</span>
+                ) : (
+                  <div className='flex flex-col gap-0.5'>
+                    <span>{row.maturityOrNextWithdrawal}</span>
+                    {row.daysLeft !== null && (
+                      <span
+                        className={cn(
+                          'text-xs font-semibold',
+                          row.daysLeft <= 0
+                            ? 'text-destructive'
+                            : row.daysLeft <= 7
+                              ? 'text-amber-600'
+                              : 'text-muted-foreground',
+                        )}
+                      >
+                        {row.daysLeft <= 0
+                          ? `${row.daysLeft}d (overdue)`
+                          : `${row.daysLeft}d left`}
+                      </span>
+                    )}
+                  </div>
                 )}
               </td>
-              <td className='px-4 py-4 text-muted-foreground'>
-                {row.automation ?? '—'}
-              </td>
-              <td className='px-4 py-4'>
+              <td className='whitespace-nowrap px-4 py-4'>
                 <PlanStatusBadge status={row.status} />
               </td>
-              <td className='px-4 py-4'>
+              <td className='whitespace-nowrap px-4 py-4'>
                 <button
                   type='button'
                   onClick={() => onViewLedger(row)}
@@ -115,7 +117,7 @@ export function CustomerPlansTable({ rows, onViewLedger }: CustomerPlansTablePro
               Totals
             </td>
             <td className='px-4 py-4'>{formatNaira(totalBalance)}</td>
-            <td colSpan={8} className='px-4 py-4' />
+            <td colSpan={3} className='px-4 py-4' />
           </tr>
         </tfoot>
       </table>

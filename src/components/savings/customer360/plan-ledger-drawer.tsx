@@ -1,4 +1,4 @@
-import { DetailDrawer, DetailSection } from '@/components/common'
+import { DetailDrawer, DetailSection, InfoCard } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
 import type { CustomerPlanRow, LedgerEntry } from '@/types/savings'
 
@@ -43,48 +43,56 @@ export function PlanLedgerDrawer({
               </button>
             </header>
 
-            <div className='mt-7'>
-              <DetailSection title='Double-entry Ledger'>
-                <div className='overflow-x-auto'>
-                  <table className='w-full border-collapse text-sm' style={{ minWidth: 560 }}>
-                    <thead>
-                      <tr className='bg-brand-100 text-left'>
-                        <th className='rounded-l-[8px] px-4 py-3 font-bold'>Date</th>
-                        <th className='px-4 py-3 font-bold'>Type</th>
-                        <th className='px-4 py-3 font-bold'>Description</th>
-                        <th className='px-4 py-3 font-bold text-right'>Debit</th>
-                        <th className='px-4 py-3 font-bold text-right'>Credit</th>
-                        <th className='rounded-r-[8px] px-4 py-3 font-bold text-right'>
-                          Balance
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {entries.map((entry, i) => (
-                        <tr
-                          key={i}
-                          className='border-b border-[#F1F1F1] last:border-0'
-                        >
-                          <td className='px-4 py-3 text-muted-foreground'>
-                            {entry.date}
-                          </td>
-                          <td className='px-4 py-3'>{entry.type}</td>
-                          <td className='px-4 py-3 text-muted-foreground'>
+            <div className='mt-7 flex flex-col gap-7'>
+              <DetailSection title='Plan Summary'>
+                <InfoCard
+                  rows={[
+                    { label: 'Principal:', value: plan.principal ?? '—' },
+                    { label: 'Accrued Interest:', value: plan.accruedInterest },
+                    { label: 'Start Date:', value: plan.startDate },
+                    {
+                      label: plan.type === 'automation' ? 'Next Debit:' : 'Next Date:',
+                      value: plan.maturityOrNextWithdrawal ?? '— (anytime)',
+                    },
+                    ...(plan.automation
+                      ? [{ label: 'Automation:', value: plan.automation }]
+                      : []),
+                  ]}
+                />
+              </DetailSection>
+
+              <DetailSection title='Transaction History'>
+                <div className='flex flex-col gap-3'>
+                  {entries.map((entry, i) => (
+                    <div
+                      key={i}
+                      className='rounded-[10px] border border-[#F1F1F1] p-4'
+                    >
+                      <div className='flex items-start justify-between gap-4'>
+                        <div>
+                          <p className='text-sm font-semibold text-foreground'>
+                            {entry.type}
+                          </p>
+                          <p className='mt-0.5 text-xs text-muted-foreground'>
                             {entry.description}
-                          </td>
-                          <td className='px-4 py-3 text-right text-destructive'>
-                            {entry.debit ?? '—'}
-                          </td>
-                          <td className='px-4 py-3 text-right text-brand-700'>
-                            {entry.credit ?? '—'}
-                          </td>
-                          <td className='px-4 py-3 text-right font-medium'>
-                            {entry.balance}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                          </p>
+                        </div>
+                        <span
+                          className={
+                            entry.debit
+                              ? 'text-sm font-semibold text-destructive'
+                              : 'text-sm font-semibold text-brand-700'
+                          }
+                        >
+                          {entry.debit ? `- ${entry.debit}` : `+ ${entry.credit}`}
+                        </span>
+                      </div>
+                      <div className='mt-3 flex items-center justify-between text-xs text-muted-foreground'>
+                        <span>{entry.date}</span>
+                        <span>Balance: {entry.balance}</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </DetailSection>
             </div>
