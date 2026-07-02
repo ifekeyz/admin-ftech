@@ -10,7 +10,7 @@ import { PORTFOLIO_KPI, PORTFOLIO_PRODUCTS } from '@/components/savings/savings.
 import type { PortfolioProductRow } from '@/types/savings'
 
 export default function SavingsPortfolioPage() {
-  usePageHeader('Savings', 'Monitor and manage all savings plans')
+  usePageHeader('Savings', 'Track total savings held per product and spot exceptions')
   const [selected, setSelected] = useState<PortfolioProductRow | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
 

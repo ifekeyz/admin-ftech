@@ -15,13 +15,14 @@ import {
 import type { CustomerPlanRow } from '@/types/savings'
 
 export default function SavingsCustomer360Page() {
-  usePageHeader('Savings', 'Monitor and manage all savings plans')
   const { customerId } = useParams<{ customerId: string }>()
   const [selectedPlan, setSelectedPlan] = useState<CustomerPlanRow | null>(null)
   const [ledgerOpen, setLedgerOpen] = useState(false)
 
   const customer = customerId ? CUSTOMER_SUMMARIES[customerId] : undefined
   const plans = customerId ? (CUSTOMER_PLAN_ROWS[customerId] ?? []) : []
+
+  usePageHeader(customer?.name ?? 'Customer', 'All savings plans held by this customer')
 
   if (!customer) return <Navigate to='/savings' replace />
 

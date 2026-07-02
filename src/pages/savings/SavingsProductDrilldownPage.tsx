@@ -10,14 +10,16 @@ import {
 import type { SavingsProductId } from '@/types/savings'
 
 export default function SavingsProductDrilldownPage() {
-  usePageHeader('Savings', 'Monitor and manage all savings plans')
   const { productId } = useParams<{ productId: string }>()
 
   const header = productId ? PRODUCT_DRILLDOWN_HEADERS[productId] : undefined
+  const label = productId
+    ? (PRODUCT_LABEL[productId as SavingsProductId] ?? productId)
+    : ''
+
+  usePageHeader(label || 'Product', 'Customers holding this savings product')
 
   if (!header) return <Navigate to='/savings' replace />
-
-  const label = PRODUCT_LABEL[productId as SavingsProductId] ?? productId
 
   return (
     <>

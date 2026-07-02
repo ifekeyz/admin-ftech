@@ -13,7 +13,7 @@ const DAY_WINDOWS = [7, 30, 90] as const
 type DayWindow = (typeof DAY_WINDOWS)[number]
 
 export default function SavingsUpcomingWithdrawalsPage() {
-  usePageHeader('Savings', 'Monitor and manage all savings plans')
+  usePageHeader('Upcoming Withdrawals', 'See what is maturing or due for payout soon')
   const [window, setWindow] = useState<DayWindow>(30)
   const [exceptionsOnly, setExceptionsOnly] = useState(false)
   const [selected, setSelected] = useState<MaturityRow | null>(null)

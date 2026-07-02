@@ -15,7 +15,7 @@ import type {
 } from '@/types/savings'
 
 export default function SavingsWithdrawalRequestsPage() {
-  usePageHeader('Savings', 'Monitor and manage all savings plans')
+  usePageHeader('Withdrawal Requests', 'Review and approve or reject pending withdrawal requests')
   const [selected, setSelected] = useState<WithdrawalRequestDetail | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
