@@ -1,50 +1,55 @@
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import type { MaturityRow, MaturityWindowTotal } from '@/types/savings'
+import type { PlanRow, MaturityWindowTotal } from '@/types/savings'
 import { PlanStatusBadge } from './plan-status-badge'
 
-interface MaturitiesTableProps {
-  rows: MaturityRow[]
-  windowTotal: MaturityWindowTotal
-  exceptionsOnly: boolean
-  onView: (row: MaturityRow) => void
+interface PlanTableProps {
+  rows: PlanRow[]
+  onView: (row: PlanRow) => void
+  showProduct?: boolean
+  windowTotal?: MaturityWindowTotal
+  exceptionsOnly?: boolean
   className?: string
 }
 
-export function MaturitiesTable({
+export function PlanTable({
   rows,
-  windowTotal,
-  exceptionsOnly,
   onView,
+  showProduct = false,
+  windowTotal,
+  exceptionsOnly = false,
   className,
-}: MaturitiesTableProps) {
+}: PlanTableProps) {
   const navigate = useNavigate()
 
   const filtered = exceptionsOnly
     ? rows.filter((r) => r.daysLeft <= 0 && r.status !== 'completed')
     : rows
 
+  const headers = [
+    'Plan Ref',
+    'Customer',
+    ...(showProduct ? ['Product'] : []),
+    'Principal',
+    'Maturity Date',
+    'What Happens',
+    'Status',
+    'Action',
+  ]
+  const lastIndex = headers.length - 1
+
   return (
     <div className={cn('overflow-x-auto rounded-[12px] bg-card', className)}>
-      <table className='w-full min-w-[900px] border-collapse text-sm'>
+      <table className='w-full min-w-[820px] border-collapse text-sm'>
         <thead>
           <tr className='bg-brand-100 text-left text-foreground'>
-            {[
-              'Plan Ref',
-              'Customer',
-              'Product',
-              'Principal',
-              'Maturity Date',
-              'What Happens',
-              'Status',
-              'Action',
-            ].map((h, i) => (
+            {headers.map((h, i) => (
               <th
                 key={h}
                 className={cn(
                   'whitespace-nowrap px-4 py-4 font-bold',
                   i === 0 && 'rounded-l-[8px]',
-                  i === 7 && 'rounded-r-[8px]',
+                  i === lastIndex && 'rounded-r-[8px]',
                 )}
               >
                 {h}
@@ -75,7 +80,11 @@ export function MaturitiesTable({
                   {row.customerName}
                 </button>
               </td>
-              <td className='px-4 py-4 text-muted-foreground'>{row.product}</td>
+              {showProduct && (
+                <td className='px-4 py-4 text-muted-foreground'>
+                  {row.product}
+                </td>
+              )}
               <td className='whitespace-nowrap px-4 py-4'>{row.principal}</td>
               <td className='whitespace-nowrap px-4 py-4'>
                 <div className='flex flex-col gap-0.5'>
@@ -116,7 +125,7 @@ export function MaturitiesTable({
           {filtered.length === 0 && (
             <tr>
               <td
-                colSpan={8}
+                colSpan={headers.length}
                 className='px-4 py-12 text-center text-muted-foreground'
               >
                 No exceptions found.
@@ -124,10 +133,10 @@ export function MaturitiesTable({
             </tr>
           )}
         </tbody>
-        {!exceptionsOnly && (
+        {windowTotal && !exceptionsOnly && (
           <tfoot>
             <tr className='border-t-2 border-[#D2D2D2] bg-brand-50 font-bold'>
-              <td colSpan={3} className='px-4 py-4'>
+              <td colSpan={showProduct ? 3 : 2} className='px-4 py-4'>
                 Window total · Next {windowTotal.windowDays} days
               </td>
               <td className='px-4 py-4'>{windowTotal.principalTotal}</td>

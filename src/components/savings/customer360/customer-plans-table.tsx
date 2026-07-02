@@ -1,7 +1,7 @@
 import Eye2Icon from '@/assets/svgs/Eye2Icon'
 import { cn, formatNaira } from '@/lib/utils'
 import type { CustomerPlanRow } from '@/types/savings'
-import { PlanStatusBadge } from '../maturities/plan-status-badge'
+import { PlanStatusBadge } from '../plans/plan-status-badge'
 
 interface CustomerPlansTableProps {
   rows: CustomerPlanRow[]

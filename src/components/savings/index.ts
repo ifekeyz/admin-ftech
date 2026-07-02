@@ -1,5 +1,5 @@
 export * from './portfolio'
-export * from './maturities'
+export * from './plans'
 export * from './withdrawal-requests'
 export * from './product-drilldown'
 export * from './customer360'

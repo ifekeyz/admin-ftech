@@ -34,7 +34,7 @@ export default function SavingsCustomer360Page() {
   return (
     <>
       <Helmet>
-        <title>{customer.name} · Savings · Dasamonie</title>
+        <title>{`${customer.name} · Savings · Dasamonie`}</title>
       </Helmet>
 
       <div className='flex flex-col gap-5'>

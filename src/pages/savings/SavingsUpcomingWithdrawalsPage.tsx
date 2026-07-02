@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { usePageHeader } from '@/hooks'
 import { Checkbox } from '@/components/ui/checkbox'
-import { MaturitiesTable, MaturityDetailDrawer } from '@/components/savings'
+import { PlanTable, PlanDetailDrawer } from '@/components/savings'
 import {
   MATURITY_ROWS,
   MATURITY_WINDOW_TOTAL,
 } from '@/components/savings/savings.data'
-import type { MaturityRow } from '@/types/savings'
+import type { PlanRow } from '@/types/savings'
 
 const DAY_WINDOWS = [7, 30, 90] as const
 type DayWindow = (typeof DAY_WINDOWS)[number]
@@ -16,10 +16,10 @@ export default function SavingsUpcomingWithdrawalsPage() {
   usePageHeader('Upcoming Withdrawals', 'See what is maturing or due for payout soon')
   const [window, setWindow] = useState<DayWindow>(30)
   const [exceptionsOnly, setExceptionsOnly] = useState(false)
-  const [selected, setSelected] = useState<MaturityRow | null>(null)
+  const [selected, setSelected] = useState<PlanRow | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const handleView = (row: MaturityRow) => {
+  const handleView = (row: PlanRow) => {
     setSelected(row)
     setDrawerOpen(true)
   }
@@ -63,8 +63,9 @@ export default function SavingsUpcomingWithdrawalsPage() {
           </label>
         </div>
 
-        <MaturitiesTable
+        <PlanTable
           rows={MATURITY_ROWS}
+          showProduct
           windowTotal={{ ...MATURITY_WINDOW_TOTAL, windowDays: window }}
           exceptionsOnly={exceptionsOnly}
           onView={handleView}
@@ -72,7 +73,7 @@ export default function SavingsUpcomingWithdrawalsPage() {
         />
       </div>
 
-      <MaturityDetailDrawer
+      <PlanDetailDrawer
         row={selected}
         open={drawerOpen}
         onOpenChange={setDrawerOpen}

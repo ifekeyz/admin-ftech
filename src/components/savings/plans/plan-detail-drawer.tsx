@@ -1,20 +1,20 @@
 import { useNavigate } from 'react-router-dom'
 import { DetailDrawer, DetailSection, InfoCard } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
-import type { MaturityRow } from '@/types/savings'
+import type { PlanRow } from '@/types/savings'
 import { PlanStatusBadge } from './plan-status-badge'
 
-interface MaturityDetailDrawerProps {
-  row: MaturityRow | null
+interface PlanDetailDrawerProps {
+  row: PlanRow | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export function MaturityDetailDrawer({
+export function PlanDetailDrawer({
   row,
   open,
   onOpenChange,
-}: MaturityDetailDrawerProps) {
+}: PlanDetailDrawerProps) {
   const navigate = useNavigate()
 
   return (
@@ -32,10 +32,14 @@ export function MaturityDetailDrawer({
                   {row.planRef}
                 </h2>
                 <div className='mt-1 flex items-center gap-2'>
-                  <span className='text-sm text-muted-foreground'>
-                    {row.product}
-                  </span>
-                  <span className='text-muted-foreground'>·</span>
+                  {row.product && (
+                    <>
+                      <span className='text-sm text-muted-foreground'>
+                        {row.product}
+                      </span>
+                      <span className='text-muted-foreground'>·</span>
+                    </>
+                  )}
                   <PlanStatusBadge status={row.status} />
                 </div>
               </div>
@@ -56,9 +60,14 @@ export function MaturityDetailDrawer({
                 <InfoCard
                   rows={[
                     { label: 'Customer:', value: row.customerName },
-                    { label: 'Product:', value: row.product },
+                    ...(row.product
+                      ? [{ label: 'Product:', value: row.product }]
+                      : []),
                     { label: 'Tenor:', value: row.tenor },
                     { label: 'Principal:', value: row.principal },
+                    ...(row.currentBalance
+                      ? [{ label: 'Current Balance:', value: row.currentBalance }]
+                      : []),
                     { label: 'Accrued Interest:', value: row.accruedInterest },
                   ]}
                 />

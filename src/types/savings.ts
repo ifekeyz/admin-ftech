@@ -69,13 +69,14 @@ export interface PortfolioKpi {
   maturityExceptions: number
 }
 
-export interface MaturityRow {
+export interface PlanRow {
   planRef: string
   customerId: string
   customerName: string
-  product: string
+  product?: string
   tenor: string
   principal: string
+  currentBalance?: string
   accruedInterest: string
   startDate: string
   maturityDate: string
@@ -91,7 +92,6 @@ export interface MaturityWindowTotal {
   windowDays: number
 }
 
-// Screen 3 — Product Drill-down
 export interface ProductDrilldownHeader {
   productId: SavingsProductId
   label: string
@@ -103,22 +103,6 @@ export interface ProductDrilldownHeader {
   maturingInWindow: number | '—' | 'n/a'
 }
 
-export interface ProductCustomerRow {
-  customerId: string
-  customerName: string
-  planRef: string
-  tenor: string
-  principal: string
-  currentBalance: string
-  accruedInterest: string
-  startDate: string
-  maturityDate: string
-  daysToMaturity: number
-  autoRollover: boolean
-  status: PlanStatus
-}
-
-// Screen 4 — Customer 360
 export interface CustomerSummary {
   id: string
   name: string
@@ -156,7 +140,6 @@ export interface LedgerEntry {
   balance: string
 }
 
-// Screen 5 — Withdrawal Requests Queue
 export interface WithdrawalRequestRow {
   requestId: string
   customerId: string

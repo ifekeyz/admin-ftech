@@ -1,16 +1,23 @@
+import { useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useParams, Navigate } from 'react-router-dom'
 import { usePageHeader } from '@/hooks'
-import { ProductDrilldownHeader, ProductCustomersTable } from '@/components/savings'
+import {
+  ProductDrilldownHeader,
+  PlanTable,
+  PlanDetailDrawer,
+} from '@/components/savings'
 import {
   PRODUCT_DRILLDOWN_HEADERS,
   PRODUCT_CUSTOMER_ROWS,
   PRODUCT_LABEL,
 } from '@/components/savings/savings.data'
-import type { SavingsProductId } from '@/types/savings'
+import type { PlanRow, SavingsProductId } from '@/types/savings'
 
 export default function SavingsProductDrilldownPage() {
   const { productId } = useParams<{ productId: string }>()
+  const [selected, setSelected] = useState<PlanRow | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   const header = productId ? PRODUCT_DRILLDOWN_HEADERS[productId] : undefined
   const label = productId
@@ -21,16 +28,31 @@ export default function SavingsProductDrilldownPage() {
 
   if (!header) return <Navigate to='/savings' replace />
 
+  const handleView = (row: PlanRow) => {
+    setSelected(row)
+    setDrawerOpen(true)
+  }
+
   return (
     <>
       <Helmet>
-        <title>{label} · Savings · Dasamonie</title>
+        <title>{`${label} · Savings · Dasamonie`}</title>
       </Helmet>
 
       <div className='flex flex-1 flex-col gap-5'>
         <ProductDrilldownHeader data={header} />
-        <ProductCustomersTable rows={PRODUCT_CUSTOMER_ROWS} className='flex-1' />
+        <PlanTable
+          rows={PRODUCT_CUSTOMER_ROWS}
+          onView={handleView}
+          className='flex-1'
+        />
       </div>
+
+      <PlanDetailDrawer
+        row={selected}
+        open={drawerOpen}
+        onOpenChange={setDrawerOpen}
+      />
     </>
   )
 }
