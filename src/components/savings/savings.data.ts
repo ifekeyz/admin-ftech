@@ -1,7 +1,6 @@
 import type {
   PortfolioProductRow,
   PortfolioKpi,
-  PortfolioAlert,
   MaturityRow,
   MaturityWindowTotal,
   ProductDrilldownHeader,
@@ -23,19 +22,6 @@ export const PORTFOLIO_KPI: PortfolioKpi = {
   pendingWithdrawalRequests: 4,
   maturityExceptions: 12,
 }
-
-export const PORTFOLIO_ALERTS: PortfolioAlert[] = [
-  {
-    id: 'a1',
-    message: 'Early-break requests up 3× vs 7-day average — 14 open requests.',
-    severity: 'warning',
-  },
-  {
-    id: 'a2',
-    message: '12 maturity payouts failed last night due to PSP downtime.',
-    severity: 'error',
-  },
-]
 
 export const PORTFOLIO_PRODUCTS: PortfolioProductRow[] = [
   {
@@ -493,7 +479,6 @@ export const PRODUCT_CUSTOMER_ROWS: ProductCustomerRow[] = [
   },
 ]
 
-// Screen 4 — Customer 360
 export const CUSTOMER_SUMMARIES: Record<string, CustomerSummary> = {
   'cust-001': {
     id: 'cust-001',
@@ -669,7 +654,6 @@ export const PLAN_LEDGER_ENTRIES: LedgerEntry[] = [
   },
 ]
 
-// Screen 5 — Withdrawal Requests
 export const WITHDRAWAL_REQUEST_ROWS: WithdrawalRequestRow[] = [
   {
     requestId: 'WR-7781',

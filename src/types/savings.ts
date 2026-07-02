@@ -69,12 +69,6 @@ export interface PortfolioKpi {
   maturityExceptions: number
 }
 
-export interface PortfolioAlert {
-  id: string
-  message: string
-  severity: 'warning' | 'error'
-}
-
 export interface MaturityRow {
   planRef: string
   customerId: string

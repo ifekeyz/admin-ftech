@@ -41,7 +41,7 @@ export function PortfolioKpiStrip({ kpi }: PortfolioKpiStripProps) {
         sub='target < 0.7'
       />
       <KpiTile label='Pending Requests' value={kpi.pendingWithdrawalRequests} />
-      <KpiTile label='Maturity Exceptions' value={kpi.maturityExceptions} />
+      <KpiTile label='Missed Payouts' value={kpi.maturityExceptions} />
     </div>
   )
 }
