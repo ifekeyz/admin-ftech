@@ -26,7 +26,7 @@ export function DashboardLayout() {
 
   return (
     <div className='flex h-svh overflow-hidden bg-muted'>
-      <aside className='hidden w-[249px] shrink-0 border-r border-border lg:block'>
+      <aside className='hidden w-[250px] shrink-0 border-r border-border lg:block'>
         <Sidebar />
       </aside>
 
