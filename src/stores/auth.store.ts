@@ -9,10 +9,12 @@ interface AuthState {
   refreshToken: string | null
   admin: Admin | null
   isAuthenticated: boolean
+  lastActiveAt: number | null
 
   setSession: (tokens: AuthTokens, admin: Admin) => void
   setAccessToken: (accessToken: string) => void
   setAdmin: (admin: Admin) => void
+  touchActivity: () => void
   clearSession: () => void
 }
 
@@ -23,6 +25,7 @@ export const useAuthStore = create<AuthState>()(
       refreshToken: null,
       admin: null,
       isAuthenticated: false,
+      lastActiveAt: null,
 
       setSession: (tokens, admin) =>
         set({
@@ -30,6 +33,7 @@ export const useAuthStore = create<AuthState>()(
           refreshToken: tokens.refreshToken,
           admin,
           isAuthenticated: true,
+          lastActiveAt: Date.now(),
         }),
 
       setAccessToken: (accessToken) =>
@@ -37,12 +41,15 @@ export const useAuthStore = create<AuthState>()(
 
       setAdmin: (admin) => set({ admin }),
 
+      touchActivity: () => set({ lastActiveAt: Date.now() }),
+
       clearSession: () =>
         set({
           accessToken: null,
           refreshToken: null,
           admin: null,
           isAuthenticated: false,
+          lastActiveAt: null,
         }),
     }),
     {
@@ -51,6 +58,7 @@ export const useAuthStore = create<AuthState>()(
         accessToken: s.accessToken,
         refreshToken: s.refreshToken,
         admin: s.admin,
+        lastActiveAt: s.lastActiveAt,
       }),
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<AuthState>
@@ -60,6 +68,6 @@ export const useAuthStore = create<AuthState>()(
           isAuthenticated: Boolean(saved.accessToken),
         }
       },
-    }
-  )
+    },
+  ),
 )
