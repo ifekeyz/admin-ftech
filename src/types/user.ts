@@ -28,6 +28,16 @@ export interface UserTransactionalPin {
   count?: number
 }
 
+export interface UserFacialInfo {
+  image?: string
+}
+
+export interface UserReferral {
+  referralCode?: string
+  referredCustomers?: string[]
+  referralBalance?: number
+}
+
 export interface User {
   _id: string
   email: string
@@ -40,6 +50,10 @@ export interface User {
   identityInfo?: UserIdentityInfo
   addressInfo?: UserAddressInfo
   transactionalPin?: UserTransactionalPin
+  facialInfo?: UserFacialInfo
+  referral?: UserReferral
+  isBlockedForTransactions?: boolean
+  fieldAgent?: string
   createdAt?: string
   updatedAt?: string
 }
@@ -103,6 +117,7 @@ export interface UserSummary {
   devices: SummaryDevice[] | null
   transactionHistory: SummaryTransaction[] | null
   revokeAccess?: RevokeAccess | null
+  isBlockedForTransactions?: boolean
 }
 
 export interface SafeHavenAccount {
@@ -134,4 +149,9 @@ export interface RevokeDeviceResult {
 export interface RevokeAccessResult {
   userId: string
   revokeAccess: RevokeAccess
+}
+
+export interface EnablePndResult {
+  userId: string
+  isBlockedForTransactions: boolean
 }

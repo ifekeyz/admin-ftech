@@ -2,6 +2,7 @@ import client from '@/api/client'
 import type { Paginated, PaginationParams } from '@/types/api'
 import type {
   AccountsParams,
+  EnablePndResult,
   RevokeAccess,
   RevokeAccessResult,
   RevokeDeviceResult,
@@ -60,4 +61,9 @@ export const usersApi = {
       `/users/user/${userId}/revoke-access`,
       { revokeAccess }
     ),
+
+  enablePnd: (userId: string, block: boolean) =>
+    client.patch<never, EnablePndResult>(`/users/enable/${userId}/pnd`, {
+      block,
+    }),
 }

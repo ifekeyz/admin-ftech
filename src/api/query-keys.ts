@@ -6,7 +6,9 @@ export const queryKeys = {
     list: (params?: object) => ['admins', 'list', params ?? {}] as const,
   },
   users: {
-    minimal: (params?: object) => ['users', 'minimal', params ?? {}] as const,
+    minimalRoot: () => ['users', 'minimal'] as const,
+    minimal: (params?: object) =>
+      [...queryKeys.users.minimalRoot(), params ?? {}] as const,
     all: (params?: object) => ['users', 'all', params ?? {}] as const,
     detail: (id: string) => ['users', 'detail', id] as const,
     summary: (id: string) => ['users', 'summary', id] as const,

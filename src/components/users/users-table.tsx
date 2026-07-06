@@ -6,9 +6,10 @@ import { type UserRow } from './users.data'
 interface UsersTableProps {
   rows: UserRow[]
   onView: (row: UserRow) => void
+  className?: string
 }
 
-export function UsersTable({ rows, onView }: UsersTableProps) {
+export function UsersTable({ rows, onView, className }: UsersTableProps) {
   return (
     <ResponsiveTable
       columns={USER_COLUMNS}
@@ -16,6 +17,7 @@ export function UsersTable({ rows, onView }: UsersTableProps) {
       getRowKey={(r) => r.id}
       fixedLayout
       minWidth={1100}
+      className={className}
       actionClassName='w-[120px] whitespace-nowrap'
       renderActions={(row) => (
         <button

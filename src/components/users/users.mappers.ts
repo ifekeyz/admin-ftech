@@ -1,5 +1,6 @@
 import {
   DASH,
+  formatDateTime,
   formatDayMonth,
   formatNaira,
   formatRelativeTime,
@@ -10,6 +11,7 @@ import type {
   KycStage,
   SummaryDevice,
   SummaryTransaction,
+  User,
   UserListItem,
   UserSummary,
 } from '@/types/user'
@@ -81,34 +83,54 @@ function mapTransaction(tx: SummaryTransaction) {
   }
 }
 
-export function mapSummaryToDetail(
+function addressTypeLabel(type?: string): string {
+  if (!type) return DASH
+  return type.charAt(0).toUpperCase() + type.slice(1)
+}
+
+export function mapToUserDetail(
   user: UserListItem,
+  fullUser: User | undefined,
   summary: UserSummary
 ): UserDetail {
   const name = displayName(user.fullName, user.email)
   const { personal, kyc, wallet } = summary
   const status = summary.revokeAccess ?? 'none'
+  const pndBlocked =
+    summary.isBlockedForTransactions ??
+    fullUser?.isBlockedForTransactions ??
+    false
   return {
     id: user.id,
     name,
     initials: getInitials(name),
     status,
     locked: status !== 'none',
+    pndBlocked,
     personal: {
       email: personal?.email ?? user.email,
       phone: personal?.phone ?? DASH,
       bvn: maskSensitive(personal?.bvn),
       nin: maskSensitive(personal?.nin),
+      addressType: addressTypeLabel(fullUser?.addressInfo?.type),
+      fieldAgent: fullUser?.fieldAgent ?? DASH,
+      createdAt: formatDateTime(fullUser?.createdAt),
     },
     kyc: {
       tier: tierLabel(kyc?.kycStage ?? user.kycStage),
       completed: kyc?.isCompleted ?? user.isCompleted,
+      verified: fullUser?.isVerified ?? false,
+      photoUrl: fullUser?.facialInfo?.image ?? null,
     },
     wallet: {
       available: formatNaira(wallet?.accountBalance),
       accountName: wallet?.accountName ?? DASH,
       accountNumber: wallet?.accountNumber ?? DASH,
       bankName: wallet?.bankName ?? DASH,
+    },
+    referral: {
+      code: fullUser?.referral?.referralCode ?? DASH,
+      referredCount: fullUser?.referral?.referredCustomers?.length ?? 0,
     },
     devices: (summary.devices ?? []).map(mapDevice),
     transactions: (summary.transactionHistory ?? []).map(mapTransaction),

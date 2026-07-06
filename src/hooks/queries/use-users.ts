@@ -76,7 +76,28 @@ export function useRevokeAccess() {
       queryClient.invalidateQueries({
         queryKey: queryKeys.users.summary(userId),
       })
-      queryClient.invalidateQueries({ queryKey: ['users', 'minimal'] })
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.users.minimalRoot(),
+      })
+    },
+  })
+}
+
+export function useEnablePnd() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ userId, block }: { userId: string; block: boolean }) =>
+      usersApi.enablePnd(userId, block),
+    onSuccess: (_data, { userId }) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.users.summary(userId),
+      })
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.users.detail(userId),
+      })
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.users.minimalRoot(),
+      })
     },
   })
 }
