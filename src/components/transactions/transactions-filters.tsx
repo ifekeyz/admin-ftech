@@ -23,14 +23,12 @@ export interface TxnFilterValues {
   channel: string
 }
 
-const ALL = 'all'
-
 const EMPTY: TxnFilterValues = {
   search: '',
   startDate: undefined,
   endDate: undefined,
-  status: ALL,
-  channel: ALL,
+  status: 'all',
+  channel: 'all',
 }
 
 interface TransactionsFiltersProps {
@@ -103,7 +101,7 @@ export function TransactionsFilters({
           <h2 className='text-lg font-semibold text-foreground'>Status</h2>
           <Select
             value={values.status}
-            onValueChange={(v) => set('status', v ?? ALL)}
+            onValueChange={(v) => set('status', v ?? 'all')}
           >
             <SelectTrigger
               aria-label='Filter by status'
@@ -111,7 +109,7 @@ export function TransactionsFilters({
             >
               <SelectValue placeholder='Select Status'>
                 {(value: string | null) =>
-                  value && value !== ALL
+                  value && value !== 'all'
                     ? TXN_STATUS_FILTER_LABEL[
                         value as keyof typeof TXN_STATUS_FILTER_LABEL
                       ]
@@ -120,7 +118,7 @@ export function TransactionsFilters({
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All Statuses</SelectItem>
+              <SelectItem value='all'>All Statuses</SelectItem>
               {TXN_STATUS_FILTERS.map((status) => (
                 <SelectItem key={status} value={status}>
                   {TXN_STATUS_FILTER_LABEL[status]}
@@ -134,7 +132,7 @@ export function TransactionsFilters({
           <h2 className='text-lg font-semibold text-foreground'>Channel</h2>
           <Select
             value={values.channel}
-            onValueChange={(v) => set('channel', v ?? ALL)}
+            onValueChange={(v) => set('channel', v ?? 'all')}
           >
             <SelectTrigger
               aria-label='Filter by channel'
@@ -142,12 +140,12 @@ export function TransactionsFilters({
             >
               <SelectValue placeholder='Select Channel'>
                 {(value: string | null) =>
-                  value && value !== ALL ? value : 'All Channels'
+                  value && value !== 'all' ? value : 'All Channels'
                 }
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All Channels</SelectItem>
+              <SelectItem value='all'>All Channels</SelectItem>
               {TXN_CHANNELS.map((channel) => (
                 <SelectItem key={channel} value={channel}>
                   {channel}
