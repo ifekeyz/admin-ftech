@@ -6,6 +6,8 @@ import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
 import UsersPage from '@/pages/users/UsersPage'
+import BusinessAccountsPage from '@/pages/users/BusinessAccountsPage'
+import BusinessDetailPage from '@/pages/users/BusinessDetailPage'
 import WalletsPage from '@/pages/wallets/WalletsPage'
 import CardsPage from '@/pages/cards/CardsPage'
 import KycPage from '@/pages/kyc/KycPage'
@@ -27,11 +29,10 @@ import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 import { ProtectedRoute, GuestRoute } from '@/components/auth'
 import { RootLayout } from './root-layout'
 
-const NESTED_PATHS = new Set(['/savings'])
+const NESTED_PATHS = new Set(['/savings', '/users'])
 
 const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
-  '/users': <UsersPage />,
   '/wallets': <WalletsPage />,
   '/cards': <CardsPage />,
   '/kyc': <KycPage />,
@@ -78,6 +79,18 @@ export const router = createBrowserRouter([
                     : { path: item.to, element }
                 },
               ),
+              {
+                path: '/users',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <UsersPage /> },
+                  { path: 'business', element: <BusinessAccountsPage /> },
+                  {
+                    path: 'business/:businessId',
+                    element: <BusinessDetailPage />,
+                  },
+                ],
+              },
               {
                 path: '/savings',
                 element: <Outlet />,

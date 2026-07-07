@@ -30,7 +30,15 @@ export interface NavItem {
 export const NAV_SECTIONS: NavItem[][] = [
   [
     { label: 'Dashboard', to: '/', Icon: DashboardIcon, end: true },
-    { label: 'Users', to: '/users', Icon: UsersIcon },
+    {
+      label: 'Users',
+      to: '/users',
+      Icon: UsersIcon,
+      subLinks: [
+        { label: 'Individual Accounts', to: '/users', end: true },
+        { label: 'Business Accounts', to: '/users/business' },
+      ],
+    },
     { label: 'KYC', to: '/kyc', Icon: KycIcon },
     { label: 'Wallets', to: '/wallets', Icon: WalletsIcon },
     { label: 'Cards', to: '/cards', Icon: CardsIcon },
