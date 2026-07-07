@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import SearchIcon from '@/assets/svgs/SearchIcon'
 import { DatePicker, FilterPanel } from '@/components/common'
+import { Spinner } from '@/components/ui/spinner'
 import {
   Select,
   SelectContent,
@@ -8,7 +9,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { TXN_STATUSES, TXN_CHANNELS } from './transactions.data'
+import {
+  TXN_STATUS_FILTERS,
+  TXN_STATUS_FILTER_LABEL,
+  TXN_CHANNELS,
+} from './transactions.data'
 
 export interface TxnFilterValues {
   search: string
@@ -18,17 +23,20 @@ export interface TxnFilterValues {
   channel: string
 }
 
+const ALL = 'all'
+
 const EMPTY: TxnFilterValues = {
   search: '',
   startDate: undefined,
   endDate: undefined,
-  status: '',
-  channel: '',
+  status: ALL,
+  channel: ALL,
 }
 
 interface TransactionsFiltersProps {
   onApply: (values: TxnFilterValues) => void
   onReset: () => void
+  isApplying?: boolean
 }
 
 const triggerClass =
@@ -37,6 +45,7 @@ const triggerClass =
 export function TransactionsFilters({
   onApply,
   onReset,
+  isApplying = false,
 }: TransactionsFiltersProps) {
   const [values, setValues] = useState<TxnFilterValues>(EMPTY)
 
@@ -64,7 +73,7 @@ export function TransactionsFilters({
             type='search'
             value={values.search}
             onChange={(e) => set('search', e.target.value)}
-            placeholder='Search by User, Amount, Reference'
+            placeholder='Search by user, amount or reference'
             aria-label='Search transactions'
             className='h-13 w-full rounded-[10px] border border-[#E7E7E7] bg-[#F6F6F6] pr-5 pl-13 text-base text-foreground placeholder:text-[#868686] outline-none transition-colors focus:border-brand-500 focus:bg-card focus:ring-2 focus:ring-brand-500/25'
           />
@@ -94,15 +103,27 @@ export function TransactionsFilters({
           <h2 className='text-lg font-semibold text-foreground'>Status</h2>
           <Select
             value={values.status}
-            onValueChange={(v) => set('status', v ?? '')}
+            onValueChange={(v) => set('status', v ?? ALL)}
           >
-            <SelectTrigger aria-label='Filter by status' className={triggerClass}>
-              <SelectValue placeholder='Select Status' />
+            <SelectTrigger
+              aria-label='Filter by status'
+              className={triggerClass}
+            >
+              <SelectValue placeholder='Select Status'>
+                {(value: string | null) =>
+                  value && value !== ALL
+                    ? TXN_STATUS_FILTER_LABEL[
+                        value as keyof typeof TXN_STATUS_FILTER_LABEL
+                      ]
+                    : 'All Statuses'
+                }
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {TXN_STATUSES.map((status) => (
+              <SelectItem value={ALL}>All Statuses</SelectItem>
+              {TXN_STATUS_FILTERS.map((status) => (
                 <SelectItem key={status} value={status}>
-                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                  {TXN_STATUS_FILTER_LABEL[status]}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -113,12 +134,20 @@ export function TransactionsFilters({
           <h2 className='text-lg font-semibold text-foreground'>Channel</h2>
           <Select
             value={values.channel}
-            onValueChange={(v) => set('channel', v ?? '')}
+            onValueChange={(v) => set('channel', v ?? ALL)}
           >
-            <SelectTrigger aria-label='Filter by channel' className={triggerClass}>
-              <SelectValue placeholder='Select Channel' />
+            <SelectTrigger
+              aria-label='Filter by channel'
+              className={triggerClass}
+            >
+              <SelectValue placeholder='Select Channel'>
+                {(value: string | null) =>
+                  value && value !== ALL ? value : 'All Channels'
+                }
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value={ALL}>All Channels</SelectItem>
               {TXN_CHANNELS.map((channel) => (
                 <SelectItem key={channel} value={channel}>
                   {channel}
@@ -133,14 +162,17 @@ export function TransactionsFilters({
         <button
           type='button'
           onClick={() => onApply(values)}
-          className='rounded-full bg-navy-700 px-10 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40'
+          disabled={isApplying}
+          className='inline-flex items-center justify-center gap-2 rounded-full bg-navy-700 px-10 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:opacity-70'
         >
-          Apply Filters
+          {isApplying && <Spinner className='size-4' />}
+          {isApplying ? 'Applying…' : 'Apply Filters'}
         </button>
         <button
           type='button'
           onClick={handleReset}
-          className='rounded-full border border-navy-700 bg-card px-12 py-3.5 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'
+          disabled={isApplying}
+          className='rounded-full border border-navy-700 bg-card px-12 py-3.5 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:opacity-60'
         >
           Reset
         </button>

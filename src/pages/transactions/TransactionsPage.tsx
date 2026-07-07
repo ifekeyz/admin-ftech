@@ -1,8 +1,19 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
+import { useSearchParams } from 'react-router-dom'
+import { format } from 'date-fns'
 import { usePageHeader } from '@/hooks'
-import { useTransactions } from '@/hooks/queries/use-transactions'
-import { Pagination, LoadingState, ErrorState, EmptyState } from '@/components/common'
+import { cn } from '@/lib/utils'
+import {
+  useTransactions,
+  useTransaction,
+} from '@/hooks/queries/use-transactions'
+import {
+  Pagination,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+} from '@/components/common'
 import {
   TransactionsFilters,
   TransactionsTable,
@@ -10,42 +21,97 @@ import {
   TransactionDetailDrawer,
   mapTransactionToRow,
   mapTransactionToDetail,
-  type TransactionDetail,
+  type TxnFilterValues,
 } from '@/components/transactions'
-import type { Transaction } from '@/types/transaction'
+import type { TransactionListParams } from '@/types/transaction'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 100
 
 export default function TransactionsPage() {
   usePageHeader('Transactions', 'Monitor and manage all system transactions')
 
   const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState<TransactionDetail | null>(null)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [filters, setFilters] = useState<TxnFilterValues | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const { data, isLoading, isError, error, refetch } = useTransactions({
-    page,
-    limit: PAGE_SIZE,
-  })
+  const selectedId = searchParams.get('transaction')
+  const drawerOpen = selectedId !== null
 
-  const transactions = useMemo<Transaction[]>(() => data?.items ?? [], [data])
+  const setSelectedId = (id: string | null) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (id) next.set('transaction', id)
+        else next.delete('transaction')
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  const queryParams = useMemo<TransactionListParams>(() => {
+    const params: TransactionListParams = { page, limit: PAGE_SIZE }
+    if (!filters) return params
+
+    const query = filters.search.trim()
+    if (query) {
+      const asAmount = Number(query)
+      if (!Number.isNaN(asAmount)) {
+        params.amount = asAmount
+      } else {
+        params.search = query
+      }
+    }
+
+    if (filters.status && filters.status !== 'all')
+      params.status = filters.status
+    if (filters.channel && filters.channel !== 'all')
+      params.transactionType = filters.channel
+    if (filters.startDate)
+      params.startDate = format(filters.startDate, 'yyyy-MM-dd')
+    if (filters.endDate) params.endDate = format(filters.endDate, 'yyyy-MM-dd')
+    return params
+  }, [page, filters])
+
+  const { data, isLoading, isFetching, isError, error, refetch } =
+    useTransactions(queryParams)
+
+  const hasActiveFilters = Boolean(
+    filters &&
+    (filters.search.trim() ||
+      (filters.status && filters.status !== 'all') ||
+      (filters.channel && filters.channel !== 'all') ||
+      filters.startDate ||
+      filters.endDate),
+  )
+
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1
   const rangeStart = (page - 1) * PAGE_SIZE + 1
   const rangeEnd = Math.min(page * PAGE_SIZE, data?.total ?? 0)
 
-  const rows = useMemo(() => transactions.map(mapTransactionToRow), [transactions])
+  const rows = useMemo(
+    () => (data?.items ?? []).map(mapTransactionToRow),
+    [data],
+  )
 
-  const txnMap = useMemo(
-    () => new Map(transactions.map((t) => [t.transactionId, t])),
-    [transactions],
+  const txnQuery = useTransaction(selectedId)
+  const detail = useMemo(
+    () => (txnQuery.data ? mapTransactionToDetail(txnQuery.data) : null),
+    [txnQuery.data],
   )
 
   const handleView = (row: { id: string }) => {
-    const raw = txnMap.get(row.id)
-    if (raw) {
-      setSelected(mapTransactionToDetail(raw))
-      setDrawerOpen(true)
-    }
+    setSelectedId(row.id)
+  }
+
+  const handleApply = (values: TxnFilterValues) => {
+    setFilters(values)
+    setPage(1)
+  }
+
+  const handleReset = () => {
+    setFilters(null)
+    setPage(1)
   }
 
   return (
@@ -56,8 +122,9 @@ export default function TransactionsPage() {
 
       <div className='flex flex-1 flex-col gap-5'>
         <TransactionsFilters
-          onApply={() => setPage(1)}
-          onReset={() => setPage(1)}
+          onApply={handleApply}
+          onReset={handleReset}
+          isApplying={isFetching}
         />
 
         <div className='flex flex-1 flex-col gap-6 rounded-[16px] bg-card p-5 sm:p-6'>
@@ -66,19 +133,35 @@ export default function TransactionsPage() {
               All Transactions
             </h2>
             <ExportMenu
-              onExport={(format) => console.log('[txn-action]', 'export', format)}
+              onExport={(exportFormat) =>
+                console.log('[txn-action]', 'export', exportFormat)
+              }
             />
           </div>
 
           {isLoading ? (
-            <LoadingState />
+            <LoadingState label='Loading transactions…' />
           ) : isError ? (
             <ErrorState error={error} onRetry={() => refetch()} />
           ) : rows.length === 0 ? (
-            <EmptyState title='No transactions found.' />
+            <EmptyState
+              title='No transactions found.'
+              description={
+                hasActiveFilters
+                  ? 'No transactions match your filters. Try adjusting or resetting them.'
+                  : 'There are no transactions to display yet.'
+              }
+            />
           ) : (
             <div className='flex flex-1 flex-col'>
-              <TransactionsTable rows={rows} onView={handleView} />
+              <TransactionsTable
+                rows={rows}
+                onView={handleView}
+                className={cn(
+                  'transition-opacity',
+                  isFetching && 'pointer-events-none opacity-50',
+                )}
+              />
               <div className='mt-auto pt-6'>
                 <Pagination
                   page={page}
@@ -93,9 +176,15 @@ export default function TransactionsPage() {
       </div>
 
       <TransactionDetailDrawer
-        transaction={selected}
+        transaction={detail}
         open={drawerOpen}
-        onOpenChange={setDrawerOpen}
+        onOpenChange={(open) => {
+          if (!open) setSelectedId(null)
+        }}
+        isLoading={txnQuery.isLoading}
+        isError={txnQuery.isError}
+        error={txnQuery.error}
+        onRetry={() => txnQuery.refetch()}
       />
     </>
   )
