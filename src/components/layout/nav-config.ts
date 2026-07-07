@@ -3,6 +3,7 @@ import DashboardIcon from '@/assets/svgs/DashboardIcon'
 import UsersIcon from '@/assets/svgs/UsersIcon'
 import KycIcon from '@/assets/svgs/KycIcon'
 import WalletsIcon from '@/assets/svgs/WalletsIcon'
+import CardsIcon from '@/assets/svgs/CardsIcon'
 import TransactionsIcon from '@/assets/svgs/TransactionsIcon'
 import LoansIcon from '@/assets/svgs/LoansIcon'
 import ComplianceIcon from '@/assets/svgs/ComplianceIcon'
@@ -32,6 +33,7 @@ export const NAV_SECTIONS: NavItem[][] = [
     { label: 'Users', to: '/users', Icon: UsersIcon },
     { label: 'KYC', to: '/kyc', Icon: KycIcon },
     { label: 'Wallets', to: '/wallets', Icon: WalletsIcon },
+    { label: 'Cards', to: '/cards', Icon: CardsIcon },
     { label: 'Transactions', to: '/transactions', Icon: TransactionsIcon },
     { label: 'Loans', to: '/loans', Icon: LoansIcon },
     {

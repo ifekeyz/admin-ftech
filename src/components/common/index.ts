@@ -2,6 +2,7 @@ export { DetailSection } from './detail-section'
 export { InfoCard, type InfoRow } from './info-card'
 export { Pagination } from './pagination'
 export { ActionSuccessDialog } from './action-success-dialog'
+export { ConfirmActionDialog } from './confirm-action-dialog'
 export { SuccessModal } from './success-modal'
 export { InlineError } from './inline-error'
 export { LoadingState } from './loading-state'
@@ -16,3 +17,4 @@ export {
   type ResponsiveColumn,
 } from './responsive-table'
 export { DetailDrawer } from './detail-drawer'
+export { AmountInput } from './amount-input'

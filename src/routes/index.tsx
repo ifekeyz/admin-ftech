@@ -7,6 +7,7 @@ import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
 import UsersPage from '@/pages/users/UsersPage'
 import WalletsPage from '@/pages/wallets/WalletsPage'
+import CardsPage from '@/pages/cards/CardsPage'
 import KycPage from '@/pages/kyc/KycPage'
 import LoansPage from '@/pages/loans/LoansPage'
 import CompliancePage from '@/pages/compliance/CompliancePage'
@@ -32,6 +33,7 @@ const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
   '/users': <UsersPage />,
   '/wallets': <WalletsPage />,
+  '/cards': <CardsPage />,
   '/kyc': <KycPage />,
   '/loans': <LoansPage />,
   '/compliance': <CompliancePage />,

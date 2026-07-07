@@ -13,6 +13,7 @@ import {
   ErrorState,
   InlineError,
   ActionSuccessDialog,
+  ConfirmActionDialog,
 } from '@/components/common'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { LinkedDevices } from './linked-devices'
@@ -23,7 +24,6 @@ import { AccountLockedBanner } from './account-locked-banner'
 import { AccountStatusChips } from './account-status-chips'
 import { KycPhotoReveal } from './kyc-photo-reveal'
 import { UpdateContactDialog } from './update-contact-dialog'
-import { ConfirmActionDialog } from './confirm-action-dialog'
 
 interface UserDetailDrawerProps {
   user: UserDetail | null
