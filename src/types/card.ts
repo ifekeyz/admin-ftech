@@ -50,8 +50,6 @@ export interface CardRow {
 export interface CardDetail extends CardRow {
   owner: CardOwner
   limits: CardLimits
-  tokenized: boolean
-  tokenizationChannels: string[]
 }
 
 export type CardActivityResult = 'approved' | 'declined' | 'success' | 'applied'

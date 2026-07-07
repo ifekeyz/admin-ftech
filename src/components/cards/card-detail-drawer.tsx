@@ -195,17 +195,11 @@ export function CardDetailDrawer({
                 />
               </DetailSection>
 
-              <DetailSection title='Issuance & Tokenization'>
+              <DetailSection title='Issuance'>
                 <InfoCard
                   rows={[
                     { label: 'Issued:', value: card.issuedAt },
                     { label: 'Expiry:', value: card.expiry },
-                    {
-                      label: 'Tokenized:',
-                      value: card.tokenized
-                        ? card.tokenizationChannels.join(', ')
-                        : 'Not tokenized',
-                    },
                   ]}
                 />
               </DetailSection>

@@ -133,9 +133,6 @@ export function getCardDetail(row: CardRow): CardDetail {
       monthly: row.currency === 'naira' ? '₦3,000,000' : '$15,000',
       channels: { atm: true, pos: true, web: true, international: false },
     },
-    tokenized: row.form === 'virtual',
-    tokenizationChannels:
-      row.form === 'virtual' ? ['Apple Pay', 'Google Pay'] : [],
   }
 }
 
