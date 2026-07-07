@@ -1,9 +1,9 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { transactionsApi } from '@/api/endpoints/transactions'
 import { queryKeys } from '@/api/query-keys'
-import type { PaginationParams } from '@/types/api'
+import type { TransactionListParams } from '@/types/transaction'
 
-export function useTransactions(params?: PaginationParams) {
+export function useTransactions(params?: TransactionListParams) {
   return useQuery({
     queryKey: queryKeys.transactions.list(params),
     queryFn: () => transactionsApi.getAll(params),

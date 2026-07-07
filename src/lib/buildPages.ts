@@ -18,14 +18,12 @@ export const buildPages = (
 
   const items: PageItem[] = [1]
   if (showLeftEllipsis) items.push('ellipsis')
-  else if (left === 2) items.push(2)
 
   for (let p = Math.max(left, 2); p <= Math.min(right, totalPages - 1); p++) {
     items.push(p)
   }
 
   if (showRightEllipsis) items.push('ellipsis')
-  else if (right === totalPages - 1) items.push(totalPages - 1)
 
   items.push(totalPages)
   return items

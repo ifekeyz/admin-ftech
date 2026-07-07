@@ -1,10 +1,12 @@
 import client from '@/api/client'
-import type { Paginated, PaginationParams } from '@/types/api'
-import type { Transaction } from '@/types/transaction'
+import type { Paginated } from '@/types/api'
+import type { Transaction, TransactionListParams } from '@/types/transaction'
 
 export const transactionsApi = {
-  getAll: (params?: PaginationParams) =>
-    client.get<never, Paginated<Transaction>>('/users/transactions', { params }),
+  getAll: (params?: TransactionListParams) =>
+    client.get<never, Paginated<Transaction>>('/users/transactions', {
+      params,
+    }),
 
   getOne: (transactionId: string) =>
     client.get<never, Transaction>(`/users/transactions/${transactionId}`),

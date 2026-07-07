@@ -33,21 +33,31 @@ export interface UserDetail {
   initials: string
   status: RevokeAccess
   locked: boolean
+  pndBlocked: boolean
   personal: {
     email: string
     phone: string
     bvn: string
     nin: string
+    addressType: string
+    fieldAgent: string
+    createdAt: string
   }
   kyc: {
     tier: KycTier
     completed: boolean
+    verified: boolean
+    photoUrl: string | null
   }
   wallet: {
     available: string
     accountName: string
     accountNumber: string
     bankName: string
+  }
+  referral: {
+    code: string
+    referredCount: number
   }
   devices: LinkedDevice[]
   transactions: UserTransaction[]

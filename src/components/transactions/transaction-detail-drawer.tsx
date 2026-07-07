@@ -4,6 +4,8 @@ import {
   InfoCard,
   ActionSuccessDialog,
   NoteDialog,
+  LoadingState,
+  ErrorState,
 } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
 import { useState } from 'react'
@@ -15,6 +17,10 @@ interface TransactionDetailDrawerProps {
   transaction: TransactionDetail | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  isLoading?: boolean
+  isError?: boolean
+  error?: unknown
+  onRetry?: () => void
 }
 
 type ActiveModal = 'flag' | 'reverse' | 'retry' | null
@@ -28,6 +34,10 @@ export function TransactionDetailDrawer({
   transaction,
   open,
   onOpenChange,
+  isLoading = false,
+  isError = false,
+  error,
+  onRetry,
 }: TransactionDetailDrawerProps) {
   const [modal, setModal] = useState<ActiveModal>(null)
   const [success, setSuccess] = useState<SuccessState | null>(null)
@@ -61,7 +71,15 @@ export function TransactionDetailDrawer({
             : 'Transaction details'
         }
       >
-        {transaction && (
+        {isError ? (
+          <div className='p-6 sm:py-8'>
+            <ErrorState error={error} onRetry={onRetry} />
+          </div>
+        ) : isLoading || !transaction ? (
+          <div className='p-6 sm:py-8'>
+            <LoadingState label='Loading transaction…' />
+          </div>
+        ) : (
           <div className='flex h-full flex-col'>
             <div className='flex-1 overflow-y-auto p-6 sm:py-8'>
               <header className='flex items-start justify-between gap-4'>

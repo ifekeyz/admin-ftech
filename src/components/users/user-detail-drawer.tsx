@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import CloseIcon from '@/assets/svgs/CloseIcon'
 import { getInitials } from '@/lib/utils'
-import { useRevokeAccess, useRevokeDevice } from '@/hooks'
+import { useRevokeAccess, useRevokeDevice, useEnablePnd } from '@/hooks'
 import type { RevokeAccess } from '@/types/user'
 import { type UserDetail } from './users.data'
 import { type UpdateContactValues } from './users.schemas'
@@ -14,10 +14,14 @@ import {
   InlineError,
   ActionSuccessDialog,
 } from '@/components/common'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { LinkedDevices } from './linked-devices'
 import { TransactionHistory } from './transaction-history'
-import { AccountActions, type AccountAction } from './account-actions'
+import { AccountActionsGrid } from './account-actions-grid'
+import type { AccountAction } from './account-actions.data'
 import { AccountLockedBanner } from './account-locked-banner'
+import { AccountStatusChips } from './account-status-chips'
+import { KycPhotoReveal } from './kyc-photo-reveal'
 import { UpdateContactDialog } from './update-contact-dialog'
 import { ConfirmActionDialog } from './confirm-action-dialog'
 
@@ -87,6 +91,19 @@ const ACTION_CONFIRM: Record<
       'Are you sure you want to unlock this account? This clears any access restriction.',
     confirmLabel: 'Unlock',
   },
+  'enable-pnd': {
+    title: 'Enable PND',
+    description:
+      'Are you sure you want to block this account from transactions? This applies a Post-No-Debit restriction.',
+    confirmLabel: 'Block',
+    destructive: true,
+  },
+  'disable-pnd': {
+    title: 'Disable PND',
+    description:
+      'Are you sure you want to remove the transaction block on this account?',
+    confirmLabel: 'Unblock',
+  },
   'revoke-devices': {
     title: 'Revoke Device Access',
     description:
@@ -116,6 +133,14 @@ const ACTION_SUCCESS: Record<
     title: 'Account Unlocked',
     description: 'This account has been unlocked successfully.',
   },
+  'enable-pnd': {
+    title: 'PND Enabled',
+    description: 'This account has been blocked from transactions.',
+  },
+  'disable-pnd': {
+    title: 'PND Disabled',
+    description: 'The transaction block on this account has been removed.',
+  },
   'revoke-devices': {
     title: 'Device Access Revoked',
     description: 'Access for all linked devices has been revoked.',
@@ -139,6 +164,7 @@ export function UserDetailDrawer({
 
   const revokeAccess = useRevokeAccess()
   const revokeDevice = useRevokeDevice()
+  const enablePnd = useEnablePnd()
 
   const runConfirmed = (state: ConfirmState) => {
     setConfirm({ ...state })
@@ -179,6 +205,17 @@ export function UserDetailDrawer({
                   })
                 )
               ),
+            ACTION_SUCCESS[action]
+          )
+          return
+        }
+        if (action === 'enable-pnd' || action === 'disable-pnd') {
+          void runMutation(
+            () =>
+              enablePnd.mutateAsync({
+                userId: user.id,
+                block: action === 'enable-pnd',
+              }),
             ACTION_SUCCESS[action]
           )
           return
@@ -241,9 +278,17 @@ export function UserDetailDrawer({
               <span className='grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-base font-bold text-black'>
                 {initials}
               </span>
-              <h2 className='truncate text-xl font-bold text-foreground sm:text-2xl'>
-                {user?.name ?? name}
-              </h2>
+              <div className='min-w-0'>
+                <h2 className='truncate text-xl font-bold text-foreground sm:text-2xl'>
+                  {user?.name ?? name}
+                </h2>
+                {user && (
+                  <p className='text-sm text-muted-foreground'>
+                    {user.kyc.tier}
+                    {user.kyc.completed ? ' · Verified' : ''}
+                  </p>
+                )}
+              </div>
             </div>
             <button
               type='button'
@@ -265,84 +310,136 @@ export function UserDetailDrawer({
             <div className='mt-6 flex flex-col gap-6'>
               <InlineError error={actionError} />
 
+              <AccountStatusChips
+                status={user.status}
+                pndBlocked={user.pndBlocked}
+              />
+
               {user.locked && <AccountLockedBanner onUnlock={handleUnlock} />}
 
-              <DetailSection title='Personal Information'>
-                <InfoCard
-                  rows={[
-                    { label: 'Email:', value: user.personal.email },
-                    { label: 'Phone:', value: user.personal.phone },
-                    { label: 'BVN:', value: user.personal.bvn },
-                    { label: 'NIN:', value: user.personal.nin },
-                  ]}
-                />
-              </DetailSection>
+              <Tabs defaultValue='overview'>
+                <TabsList variant='line' className='w-full'>
+                  <TabsTrigger value='overview'>Overview</TabsTrigger>
+                  <TabsTrigger value='devices'>Devices</TabsTrigger>
+                  <TabsTrigger value='transactions'>Transactions</TabsTrigger>
+                </TabsList>
 
-              <DetailSection title='KYC Status'>
-                <InfoCard
-                  rows={[
-                    {
-                      label: 'Completed:',
-                      value: user.kyc.completed ? 'Yes' : 'No',
-                      valueClassName: user.kyc.completed
-                        ? 'text-[#2F9E44]'
-                        : 'text-[#E08A3C]',
-                    },
-                    { label: 'Tier:', value: user.kyc.tier },
-                  ]}
-                />
-              </DetailSection>
+                <TabsContent value='overview' className='mt-6'>
+                  <div className='flex flex-col gap-6'>
+                    <DetailSection title='Personal Information'>
+                      <InfoCard
+                        rows={[
+                          { label: 'Email:', value: user.personal.email },
+                          { label: 'Phone:', value: user.personal.phone },
+                          { label: 'BVN:', value: user.personal.bvn },
+                          { label: 'NIN:', value: user.personal.nin },
+                          {
+                            label: 'Address type:',
+                            value: user.personal.addressType,
+                          },
+                          {
+                            label: 'Field agent:',
+                            value: user.personal.fieldAgent,
+                          },
+                          {
+                            label: 'Created at:',
+                            value: user.personal.createdAt,
+                          },
+                        ]}
+                      />
+                    </DetailSection>
 
-              <DetailSection title='Wallet'>
-                <InfoCard
-                  rows={[
-                    {
-                      label: 'Available Balance:',
-                      value: user.wallet.available,
-                    },
-                    {
-                      label: 'Account Name:',
-                      value: user.wallet.accountName,
-                    },
-                    {
-                      label: 'Account Number:',
-                      value: user.wallet.accountNumber,
-                    },
-                    { label: 'Bank:', value: user.wallet.bankName },
-                  ]}
-                />
-              </DetailSection>
+                    <DetailSection title='KYC & Identity'>
+                      <InfoCard
+                        rows={[
+                          {
+                            label: 'Completed:',
+                            value: user.kyc.completed ? 'Yes' : 'No',
+                            valueClassName: user.kyc.completed
+                              ? 'text-[#2F9E44]'
+                              : 'text-[#E08A3C]',
+                          },
+                          { label: 'Tier:', value: user.kyc.tier },
+                          {
+                            label: 'Verified:',
+                            value: user.kyc.verified ? 'Yes' : 'No',
+                            valueClassName: user.kyc.verified
+                              ? 'text-[#2F9E44]'
+                              : 'text-[#E08A3C]',
+                          },
+                        ]}
+                      />
+                      <div className='mt-3 rounded-[12px] bg-[#F6F6F6] px-4'>
+                        <KycPhotoReveal photoUrl={user.kyc.photoUrl} />
+                      </div>
+                    </DetailSection>
 
-              <DetailSection title='Linked Devices'>
-                {user.devices.length > 0 ? (
-                  <LinkedDevices
-                    devices={user.devices}
-                    onRevoke={(device) => handleRevokeDevice(device.id)}
-                  />
-                ) : (
-                  <p className='rounded-[12px] bg-[#F6F6F6] p-4 text-sm text-muted-foreground'>
-                    No linked devices.
-                  </p>
-                )}
-              </DetailSection>
+                    <DetailSection title='Wallet'>
+                      <InfoCard
+                        rows={[
+                          {
+                            label: 'Available Balance:',
+                            value: user.wallet.available,
+                          },
+                          {
+                            label: 'Account Name:',
+                            value: user.wallet.accountName,
+                          },
+                          {
+                            label: 'Account Number:',
+                            value: user.wallet.accountNumber,
+                          },
+                          { label: 'Bank:', value: user.wallet.bankName },
+                        ]}
+                      />
+                    </DetailSection>
 
-              <DetailSection title='Transaction History'>
-                {user.transactions.length > 0 ? (
-                  <TransactionHistory transactions={user.transactions} />
-                ) : (
-                  <p className='rounded-[12px] bg-[#F6F6F6] p-4 text-sm text-muted-foreground'>
-                    No transactions yet.
-                  </p>
-                )}
-              </DetailSection>
+                    <DetailSection title='Referral'>
+                      <InfoCard
+                        rows={[
+                          { label: 'Code:', value: user.referral.code },
+                          {
+                            label: 'Referred users:',
+                            value: user.referral.referredCount,
+                          },
+                        ]}
+                      />
+                    </DetailSection>
 
-              <DetailSection title='Account Actions'>
-                <AccountActions
-                  status={user.status}
-                  hasDevices={user.devices.length > 0}
-                  onAction={handleAction}
-                />
-              </DetailSection>
+                    <DetailSection title='Account Actions'>
+                      <AccountActionsGrid
+                        status={user.status}
+                        pndBlocked={user.pndBlocked}
+                        hasDevices={user.devices.length > 0}
+                        onAction={handleAction}
+                      />
+                    </DetailSection>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value='devices' className='mt-6'>
+                  {user.devices.length > 0 ? (
+                    <LinkedDevices
+                      devices={user.devices}
+                      onRevoke={(device) => handleRevokeDevice(device.id)}
+                    />
+                  ) : (
+                    <p className='rounded-[12px] bg-[#F6F6F6] p-4 text-sm text-muted-foreground'>
+                      No linked devices.
+                    </p>
+                  )}
+                </TabsContent>
+
+                <TabsContent value='transactions' className='mt-6'>
+                  {user.transactions.length > 0 ? (
+                    <TransactionHistory transactions={user.transactions} />
+                  ) : (
+                    <p className='rounded-[12px] bg-[#F6F6F6] p-4 text-sm text-muted-foreground'>
+                      No transactions yet.
+                    </p>
+                  )}
+                </TabsContent>
+              </Tabs>
             </div>
           )}
         </div>
@@ -362,7 +459,9 @@ export function UserDetailDrawer({
         description={confirm?.description ?? ''}
         confirmLabel={confirm?.confirmLabel ?? 'Confirm'}
         destructive={confirm?.destructive}
-        isPending={revokeAccess.isPending || revokeDevice.isPending}
+        isPending={
+          revokeAccess.isPending || revokeDevice.isPending || enablePnd.isPending
+        }
         onConfirm={() => confirm?.onConfirm()}
       />
 

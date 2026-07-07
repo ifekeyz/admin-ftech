@@ -6,15 +6,23 @@ import { type TransactionRow } from './transactions.data'
 interface TransactionsTableProps {
   rows: TransactionRow[]
   onView: (row: TransactionRow) => void
+  className?: string
 }
 
-export function TransactionsTable({ rows, onView }: TransactionsTableProps) {
+export function TransactionsTable({
+  rows,
+  onView,
+  className,
+}: TransactionsTableProps) {
   return (
     <ResponsiveTable
       columns={TRANSACTION_COLUMNS}
       rows={rows}
       getRowKey={(r) => r.id}
-      minWidth={860}
+      fixedLayout
+      minWidth={1000}
+      className={className}
+      actionClassName='w-[100px] whitespace-nowrap'
       renderActions={(row) => (
         <button
           type='button'

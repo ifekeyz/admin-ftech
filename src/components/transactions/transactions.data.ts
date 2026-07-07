@@ -10,6 +10,7 @@ export interface TransactionRow {
   channel: string
   status: TxnStatus
   date: string
+  time: string
 }
 
 export interface TransactionDetail {
@@ -24,11 +25,25 @@ export interface TransactionDetail {
   description: string
 }
 
-export const TXN_STATUSES = ['successful', 'failed', 'pending'] as const
+export const TXN_STATUS_FILTERS = ['completed', 'failed', 'pending'] as const
+
+export const TXN_STATUS_FILTER_LABEL: Record<
+  (typeof TXN_STATUS_FILTERS)[number],
+  string
+> = {
+  completed: 'Completed',
+  failed: 'Failed',
+  pending: 'Pending',
+}
+
 export const TXN_CHANNELS = [
   'Bank Transfer',
+  'Wallet Funding',
+  'Wallet Debit',
   'Airtime Purchase',
-  'BVN Printing',
   'Bill Payment',
+  'BVN Printing',
+  'VAT',
 ] as const
+
 export const EXPORT_FORMATS = ['CSV', 'Excel', 'PDF'] as const

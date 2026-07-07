@@ -1,7 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useSearchParams } from 'react-router-dom'
-import { usePageHeader, useUsers, useUserSummary, useDebounce } from '@/hooks'
+import {
+  usePageHeader,
+  useUsers,
+  useUser,
+  useUserSummary,
+  useDebounce,
+} from '@/hooks'
 import {
   Pagination,
   LoadingState,
@@ -13,11 +19,12 @@ import {
   UsersTable,
   UserDetailDrawer,
   mapUserToRow,
-  mapSummaryToDetail,
+  mapToUserDetail,
   type UserRow,
 } from '@/components/users'
 import type { UserListItem } from '@/types/user'
 import UsersIcon from '@/assets/svgs/UsersIcon'
+import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 20
 
@@ -49,11 +56,13 @@ export default function UsersPage() {
     setPage(1)
   }
 
-  const { data, isLoading, isError, error, refetch } = useUsers({
+  const { data, isLoading, isFetching, isError, error, refetch } = useUsers({
     page,
     limit: PAGE_SIZE,
     search: debouncedSearch || undefined,
   })
+
+  const searchPending = search.trim() !== debouncedSearch || isFetching
 
   const users = useMemo(() => data?.items ?? [], [data])
   const total = data?.total ?? 0
@@ -63,6 +72,7 @@ export default function UsersPage() {
   const rows = useMemo(() => users.map(mapUserToRow), [users])
 
   const summaryQuery = useUserSummary(selectedId)
+  const userQuery = useUser(selectedId)
 
   const selectedUser = useMemo<UserListItem | null>(() => {
     const fromList = users.find((u) => u.id === selectedId)
@@ -82,8 +92,8 @@ export default function UsersPage() {
 
   const detail = useMemo(() => {
     if (!selectedUser || !summaryQuery.data) return null
-    return mapSummaryToDetail(selectedUser, summaryQuery.data)
-  }, [selectedUser, summaryQuery.data])
+    return mapToUserDetail(selectedUser, userQuery.data, summaryQuery.data)
+  }, [selectedUser, userQuery.data, summaryQuery.data])
 
   const handleView = (row: UserRow) => {
     setSelectedId(row.id)
@@ -99,7 +109,11 @@ export default function UsersPage() {
       </Helmet>
 
       <div className='flex flex-1 flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
-        <UsersSearch value={search} onChange={handleSearchChange} />
+        <UsersSearch
+          value={search}
+          onChange={handleSearchChange}
+          loading={searchPending}
+        />
 
         {isError ? (
           <ErrorState error={error} onRetry={() => refetch()} />
@@ -116,7 +130,14 @@ export default function UsersPage() {
             }
           />
         ) : (
-          <UsersTable rows={rows} onView={handleView} />
+          <UsersTable
+            rows={rows}
+            onView={handleView}
+            className={cn(
+              'transition-opacity',
+              searchPending && 'opacity-50 pointer-events-none'
+            )}
+          />
         )}
 
         {!isError && !isLoading && total > 0 && (
@@ -138,10 +159,13 @@ export default function UsersPage() {
         onOpenChange={(open) => {
           if (!open) setSelectedId(null)
         }}
-        isLoading={summaryQuery.isLoading}
-        isError={summaryQuery.isError}
-        error={summaryQuery.error}
-        onRetry={() => summaryQuery.refetch()}
+        isLoading={summaryQuery.isLoading || userQuery.isLoading}
+        isError={summaryQuery.isError || userQuery.isError}
+        error={summaryQuery.error ?? userQuery.error}
+        onRetry={() => {
+          summaryQuery.refetch()
+          userQuery.refetch()
+        }}
       />
     </>
   )

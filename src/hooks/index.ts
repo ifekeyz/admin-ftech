@@ -21,6 +21,7 @@ export {
   useAccounts,
   useRevokeDevice,
   useRevokeAccess,
+  useEnablePnd,
 } from './queries/use-users';
 export { useTransactions, useTransaction } from './queries/use-transactions';
 export {

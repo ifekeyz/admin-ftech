@@ -19,11 +19,24 @@ export interface Transaction {
   userId: string
   user: TransactionUser
   transactionType: string
-  status: TxnStatus
+  status: string
   amount: number
   reference?: string
   description?: string
+  narration?: string
   dateOfTransaction: string
   flagIssue: boolean
   dispute: { note: string }
+}
+
+export interface TransactionListParams {
+  page?: number
+  limit?: number
+  status?: string
+  transactionType?: string
+  search?: string
+  reference?: string
+  amount?: number
+  startDate?: string
+  endDate?: string
 }

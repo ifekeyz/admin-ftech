@@ -1,10 +1,10 @@
 import { cn } from '@/lib/utils'
 import { type TxnStatus } from './transactions.data'
 
-const STATUS_COLOR: Record<TxnStatus, string> = {
-  successful: 'text-[#2F9E44]',
-  failed: 'text-[#E03131]',
-  pending: 'text-[#E08A3C]',
+const STATUS_STYLE: Record<TxnStatus, string> = {
+  successful: 'bg-[#34C7591F] text-[#2F9E44]',
+  failed: 'bg-[#E031311F] text-[#E03131]',
+  pending: 'bg-[#FF8D281F] text-[#E08A3C]',
 }
 
 const STATUS_LABEL: Record<TxnStatus, string> = {
@@ -20,7 +20,13 @@ interface TxnStatusTextProps {
 
 export function TxnStatusText({ status, className }: TxnStatusTextProps) {
   return (
-    <span className={cn('font-medium', STATUS_COLOR[status], className)}>
+    <span
+      className={cn(
+        'inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-semibold',
+        STATUS_STYLE[status],
+        className,
+      )}
+    >
       {STATUS_LABEL[status]}
     </span>
   )
