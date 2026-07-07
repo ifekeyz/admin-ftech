@@ -28,6 +28,8 @@ export default function BusinessDetailPage() {
 
   const business = businessId ? getBusinessById(businessId) : null
 
+  const handleTabChange = (next: Tab) => setTab(next)
+
   usePageHeader(
     business?.businessName ?? 'Business',
     'Business details, KYC, directors, wallets and transactions',
@@ -45,7 +47,7 @@ export default function BusinessDetailPage() {
         <Business360Header business={business} />
 
         <div className='flex flex-col gap-6 rounded-[16px] bg-card p-5 sm:p-6'>
-          <SegmentedTabs tabs={TABS} active={tab} onChange={setTab} />
+          <SegmentedTabs tabs={TABS} active={tab} onChange={handleTabChange} />
 
           {tab === 'Overview' && (
             <BusinessOverviewTab details={business.details} />

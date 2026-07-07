@@ -1,11 +1,11 @@
 import type {
   BusinessAccountRow,
   BusinessDetail,
-  BusinessTransactionRow,
   Director,
   KycChecklistItem,
   WalletBalance,
 } from '@/types/business'
+import type { Transaction, TransactionUser } from '@/types/transaction'
 
 export const BUSINESS_ACCOUNTS: BusinessAccountRow[] = [
   {
@@ -58,7 +58,45 @@ interface BusinessExtras {
   kycChecklist: KycChecklistItem[]
   directors: Director[]
   wallets: WalletBalance[]
-  transactions: BusinessTransactionRow[]
+  transactions: Transaction[]
+}
+
+function businessUser(
+  id: string,
+  businessName: string,
+  email: string,
+): TransactionUser {
+  return {
+    _id: id,
+    email,
+    kycStage: 'tier3',
+    isVerified: true,
+    isCompleted: true,
+    phoneNumber: '—',
+    fullName: businessName,
+  }
+}
+
+function txn(
+  user: TransactionUser,
+  fields: Pick<
+    Transaction,
+    | 'transactionId'
+    | 'transactionType'
+    | 'status'
+    | 'amount'
+    | 'dateOfTransaction'
+    | 'reference'
+    | 'description'
+  >,
+): Transaction {
+  return {
+    ...fields,
+    userId: user._id,
+    user,
+    flagIssue: fields.status === 'failed',
+    dispute: { note: '' },
+  }
 }
 
 const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
@@ -117,6 +155,8 @@ const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
         availableBalance: '₦4,120,000',
         holdsLien: '—',
         pndStatus: 'none',
+        accountStatus: 'active',
+        hasHold: false,
         lastMovement: '29 Jun 14:02',
       },
       {
@@ -125,51 +165,56 @@ const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
         ledgerBalance: '$8,600',
         holdsLien: '—',
         pndStatus: 'none',
+        accountStatus: 'active',
+        hasHold: false,
         lastMovement: '28 Jun 09:10',
       },
     ],
-    transactions: [
-      {
-        id: 'TX-90211',
-        dateTime: '29 Jun 14:02',
-        type: 'debit',
-        channel: 'Card POS',
-        amount: '12,500',
-        currency: 'NGN',
-        counterparty: 'ShopRite Lekki',
-        status: 'success',
-      },
-      {
-        id: 'TX-90209',
-        dateTime: '29 Jun 11:15',
-        type: 'vas',
-        channel: 'Airtime',
-        amount: '5,000',
-        currency: 'NGN',
-        counterparty: 'MTN 080•••',
-        status: 'success',
-      },
-      {
-        id: 'TX-90208',
-        dateTime: '29 Jun 10:03',
-        type: 'vas',
-        channel: 'Electricity',
-        amount: '20,000',
-        currency: 'NGN',
-        counterparty: 'IKEDC',
-        status: 'failed',
-      },
-      {
-        id: 'TX-90206',
-        dateTime: '28 Jun 09:10',
-        type: 'debit',
-        channel: 'Card (intl)',
-        amount: '120',
-        currency: 'USD',
-        counterparty: 'AWS',
-        status: 'success',
-      },
-    ],
+    transactions: (() => {
+      const user = businessUser(
+        'BIZ-1001',
+        'GreenMart Retail Ltd',
+        'ops@greenmart.com',
+      )
+      return [
+        txn(user, {
+          transactionId: 'TX-90211',
+          transactionType: 'Card POS',
+          status: 'success',
+          amount: 12500,
+          dateOfTransaction: '2026-06-29T14:02:00Z',
+          reference: 'TX-90211',
+          description: 'POS purchase at ShopRite Lekki',
+        }),
+        txn(user, {
+          transactionId: 'TX-90209',
+          transactionType: 'Airtime Purchase',
+          status: 'success',
+          amount: 5000,
+          dateOfTransaction: '2026-06-29T11:15:00Z',
+          reference: 'TX-90209',
+          description: 'Airtime — MTN 080•••',
+        }),
+        txn(user, {
+          transactionId: 'TX-90208',
+          transactionType: 'Electricity Bill',
+          status: 'failed',
+          amount: 20000,
+          dateOfTransaction: '2026-06-29T10:03:00Z',
+          reference: 'TX-90208',
+          description: 'Electricity — IKEDC (biller returned no token)',
+        }),
+        txn(user, {
+          transactionId: 'TX-90206',
+          transactionType: 'Card (International)',
+          status: 'success',
+          amount: 120,
+          dateOfTransaction: '2026-06-28T09:10:00Z',
+          reference: 'TX-90206',
+          description: 'Card purchase — AWS',
+        }),
+      ]
+    })(),
   },
   'BIZ-1002': {
     details: {
@@ -210,21 +255,29 @@ const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
         availableBalance: '₦620,000',
         holdsLien: '—',
         pndStatus: 'none',
+        accountStatus: 'active',
+        hasHold: false,
         lastMovement: '27 Jun 08:15',
       },
     ],
-    transactions: [
-      {
-        id: 'TX-88410',
-        dateTime: '27 Jun 08:15',
-        type: 'credit',
-        channel: 'Transfer in',
-        amount: '620,000',
-        currency: 'NGN',
-        counterparty: 'GTBank',
-        status: 'success',
-      },
-    ],
+    transactions: (() => {
+      const user = businessUser(
+        'BIZ-1002',
+        'Bright Foods Ent.',
+        'accounts@brightfoods.com',
+      )
+      return [
+        txn(user, {
+          transactionId: 'TX-88410',
+          transactionType: 'Transfer In',
+          status: 'success',
+          amount: 620000,
+          dateOfTransaction: '2026-06-27T08:15:00Z',
+          reference: 'TX-88410',
+          description: 'Inbound transfer from GTBank',
+        }),
+      ]
+    })(),
   },
   'BIZ-1003': {
     details: {
@@ -289,6 +342,8 @@ const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
         availableBalance: '₦16,240,000',
         holdsLien: '₦2,000,000 lien',
         pndStatus: 'partial',
+        accountStatus: 'active',
+        hasHold: false,
         lastMovement: '29 Jun 13:10',
       },
       {
@@ -297,6 +352,8 @@ const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
         availableBalance: '$42,000',
         holdsLien: '—',
         pndStatus: 'none',
+        accountStatus: 'active',
+        hasHold: false,
         lastMovement: '29 Jun 08:00',
       },
       {
@@ -305,6 +362,8 @@ const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
         availableBalance: '£9,500',
         holdsLien: '—',
         pndStatus: 'none',
+        accountStatus: 'active',
+        hasHold: false,
         lastMovement: '27 Jun 2026',
       },
       {
@@ -313,31 +372,38 @@ const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
         availableBalance: '€6,200',
         holdsLien: '—',
         pndStatus: 'none',
+        accountStatus: 'active',
+        hasHold: false,
         lastMovement: '26 Jun 2026',
       },
     ],
-    transactions: [
-      {
-        id: 'TX-90210',
-        dateTime: '29 Jun 12:40',
-        type: 'credit',
-        channel: 'Transfer in',
-        amount: '2,000,000',
-        currency: 'NGN',
-        counterparty: 'Sahara Logistics',
-        status: 'success',
-      },
-      {
-        id: 'TX-90207',
-        dateTime: '28 Jun 16:22',
-        type: 'other',
-        channel: 'FX NGN→USD',
-        amount: '500',
-        currency: 'USD',
-        counterparty: 'Internal FX',
-        status: 'success',
-      },
-    ],
+    transactions: (() => {
+      const user = businessUser(
+        'BIZ-1003',
+        'Sahara Logistics Ltd',
+        'finance@saharalogistics.com',
+      )
+      return [
+        txn(user, {
+          transactionId: 'TX-90210',
+          transactionType: 'Transfer In',
+          status: 'success',
+          amount: 2000000,
+          dateOfTransaction: '2026-06-29T12:40:00Z',
+          reference: 'TX-90210',
+          description: 'Inbound transfer',
+        }),
+        txn(user, {
+          transactionId: 'TX-90207',
+          transactionType: 'FX Conversion',
+          status: 'success',
+          amount: 500,
+          dateOfTransaction: '2026-06-28T16:22:00Z',
+          reference: 'TX-90207',
+          description: 'Internal FX — NGN to USD',
+        }),
+      ]
+    })(),
   },
   'BIZ-1004': {
     details: {
@@ -380,6 +446,8 @@ const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
         availableBalance: '₦0',
         holdsLien: '₦1,450,000 lien',
         pndStatus: 'full',
+        accountStatus: 'active',
+        hasHold: false,
         lastMovement: '29 Jun 14:03',
       },
       {
@@ -388,21 +456,29 @@ const BUSINESS_EXTRAS: Record<string, BusinessExtras> = {
         availableBalance: '$2,100',
         holdsLien: '—',
         pndStatus: 'none',
+        accountStatus: 'active',
+        hasHold: false,
         lastMovement: '25 Jun 10:00',
       },
     ],
-    transactions: [
-      {
-        id: 'TX-90333',
-        dateTime: '29 Jun 14:03',
-        type: 'vas',
-        channel: 'Airtime',
-        amount: '1,000',
-        currency: 'NGN',
-        counterparty: 'MTN 0803•••',
-        status: 'failed',
-      },
-    ],
+    transactions: (() => {
+      const user = businessUser(
+        'BIZ-1004',
+        'Kola Ventures',
+        'kola@kolaventures.com',
+      )
+      return [
+        txn(user, {
+          transactionId: 'TX-90333',
+          transactionType: 'Airtime Purchase',
+          status: 'failed',
+          amount: 1000,
+          dateOfTransaction: '2026-06-29T14:03:00Z',
+          reference: 'TX-90333',
+          description: 'Airtime — MTN 0803••• (flagged, velocity)',
+        }),
+      ]
+    })(),
   },
 }
 

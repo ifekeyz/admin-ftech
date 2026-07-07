@@ -148,7 +148,12 @@ export function PlacePndDialog({
                       aria-label='PND reason'
                       className='h-13! w-full rounded-[10px] border-[#E7E7E7] bg-[#F6F6F6] px-4 text-sm'
                     >
-                      <SelectValue />
+                      <SelectValue>
+                        {(value: string | null) =>
+                          PND_REASON_OPTIONS.find((o) => o.value === value)
+                            ?.label ?? 'Select reason'
+                        }
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {PND_REASON_OPTIONS.map((option) => (

@@ -13,9 +13,22 @@ const COLUMNS: ResponsiveColumn<Director>[] = [
     header: 'BVN / NIN',
     collapsible: true,
     render: (d) =>
-      [d.bvn && `BVN ${d.bvn}`, d.nin && `NIN ${d.nin}`]
-        .filter(Boolean)
-        .join(' · ') || '—',
+      d.bvn || d.nin ? (
+        <div className='flex flex-col gap-0.5'>
+          {d.bvn && (
+            <span>
+              <span className='text-muted-foreground'>BVN:</span> {d.bvn}
+            </span>
+          )}
+          {d.nin && (
+            <span>
+              <span className='text-muted-foreground'>NIN:</span> {d.nin}
+            </span>
+          )}
+        </div>
+      ) : (
+        '—'
+      ),
   },
   {
     key: 'shareholding',

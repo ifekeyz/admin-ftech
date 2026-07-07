@@ -1,11 +1,12 @@
 import type {
   BusinessStatus,
-  BusinessTxnStatus,
-  BusinessTxnType,
   PndReason,
   PndStatus,
   RegType,
   RiskLevel,
+  WalletAccountStatus,
+  WalletAction,
+  WalletBalance,
   WalletCurrency,
 } from '@/types/business'
 
@@ -85,21 +86,53 @@ export const PND_REASON_OPTIONS: {
   },
 ]
 
-export const BUSINESS_TXN_TYPE_LABELS: Record<BusinessTxnType, string> = {
-  credit: 'Credit',
-  debit: 'Debit',
-  vas: 'VAS',
-  other: 'Other',
+export const WALLET_ACCOUNT_STATUS_LABELS: Record<WalletAccountStatus, string> =
+  {
+    active: 'Active',
+    frozen: 'Frozen',
+    closed: 'Closed',
+  }
+
+export const WALLET_ACCOUNT_STATUS_STYLES: Record<WalletAccountStatus, string> =
+  {
+    active: 'text-green-700',
+    frozen: 'text-amber-600',
+    closed: 'text-destructive',
+  }
+
+export const WALLET_ACTION_LABELS: Record<WalletAction, string> = {
+  'place-pnd': 'Place PND',
+  'lift-pnd': 'Lift PND',
+  freeze: 'Freeze account',
+  unfreeze: 'Unfreeze account',
+  'place-hold': 'Place lien / hold',
+  'release-hold': 'Release lien / hold',
+  'manual-credit': 'Manual credit',
+  'manual-debit': 'Manual debit',
+  'close-account': 'Close account',
 }
 
-export const BUSINESS_TXN_STATUS_LABELS: Record<BusinessTxnStatus, string> = {
-  success: 'Success',
-  failed: 'Failed',
-  pending: 'Pending',
-}
+export const MAKER_CHECKER_WALLET_ACTIONS = new Set<WalletAction>([
+  'place-pnd',
+  'lift-pnd',
+  'place-hold',
+  'release-hold',
+  'manual-credit',
+  'manual-debit',
+  'close-account',
+])
 
-export const BUSINESS_TXN_STATUS_STYLES: Record<BusinessTxnStatus, string> = {
-  success: 'text-green-700',
-  failed: 'text-destructive',
-  pending: 'text-amber-600',
+export const DESTRUCTIVE_WALLET_ACTIONS = new Set<WalletAction>([
+  'close-account',
+])
+
+export function availableWalletActions(wallet: WalletBalance): WalletAction[] {
+  if (wallet.accountStatus === 'closed') return []
+
+  const actions: WalletAction[] = []
+  actions.push(wallet.pndStatus === 'none' ? 'place-pnd' : 'lift-pnd')
+  actions.push(wallet.accountStatus === 'frozen' ? 'unfreeze' : 'freeze')
+  actions.push(wallet.hasHold ? 'release-hold' : 'place-hold')
+  actions.push('manual-credit', 'manual-debit', 'close-account')
+  return actions
 }
