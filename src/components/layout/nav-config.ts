@@ -49,6 +49,7 @@ export const NAV_SECTIONS: NavItem[][] = [
       subLinks: [
         { label: 'All Transactions', to: '/transactions', end: true },
         { label: 'Value-Added Services', to: '/transactions/vas' },
+        { label: 'Refunds Queue', to: '/transactions/refunds' },
       ],
     },
     { label: 'Loans', to: '/loans', Icon: LoansIcon },

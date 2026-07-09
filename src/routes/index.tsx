@@ -17,6 +17,7 @@ import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
 import VasMonitorPage from '@/pages/transactions/VasMonitorPage'
+import RefundsPage from '@/pages/transactions/RefundsPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
 import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
@@ -97,6 +98,7 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <TransactionsPage /> },
                   { path: 'vas', element: <VasMonitorPage /> },
+                  { path: 'refunds', element: <RefundsPage /> },
                 ],
               },
               {
