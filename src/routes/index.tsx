@@ -16,6 +16,7 @@ import CompliancePage from '@/pages/compliance/CompliancePage'
 import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
+import VasMonitorPage from '@/pages/transactions/VasMonitorPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
 import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
@@ -29,7 +30,7 @@ import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 import { ProtectedRoute, GuestRoute } from '@/components/auth'
 import { RootLayout } from './root-layout'
 
-const NESTED_PATHS = new Set(['/savings', '/users'])
+const NESTED_PATHS = new Set(['/savings', '/users', '/transactions'])
 
 const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
@@ -40,7 +41,6 @@ const PAGES: Record<string, ReactNode> = {
   '/compliance': <CompliancePage />,
   '/admin-users': <AdminUsersPage />,
   '/audit-logs': <AuditLogsPage />,
-  '/transactions': <TransactionsPage />,
   '/settings': <SettingsPage />,
   '/reports': <ReportsPage />,
 }
@@ -89,6 +89,14 @@ export const router = createBrowserRouter([
                     path: 'business/:businessId',
                     element: <BusinessDetailPage />,
                   },
+                ],
+              },
+              {
+                path: '/transactions',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <TransactionsPage /> },
+                  { path: 'vas', element: <VasMonitorPage /> },
                 ],
               },
               {
