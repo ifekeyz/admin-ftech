@@ -23,7 +23,7 @@ interface TransactionDetailDrawerProps {
   onRetry?: () => void
 }
 
-type ActiveModal = 'flag' | 'reverse' | 'retry' | null
+type ActiveModal = 'flag' | 'reverse' | 'retry' | 'refund' | null
 
 interface SuccessState {
   title: string
@@ -57,6 +57,16 @@ export function TransactionDetailDrawer({
     setSuccess({
       title: 'Transaction Reversed',
       description: 'A reversal has been initiated for this transaction.',
+    })
+  }
+
+  const handleRefund = (reason: string) => {
+    console.log('[txn-action]', 'refund', transaction?.id, reason)
+    setModal(null)
+    setSuccess({
+      title: 'Refund Requested',
+      description:
+        'This refund has been submitted to the Refunds Queue for review.',
     })
   }
 
@@ -152,6 +162,19 @@ export function TransactionDetailDrawer({
               >
                 Reverse Transaction
               </button>
+              {transaction.flagIssue ? (
+                <p className='rounded-[8px] bg-destructive/10 p-3 text-center text-xs font-medium text-destructive'>
+                  Refunds are disabled for fraud-flagged transactions.
+                </p>
+              ) : (
+                <button
+                  type='button'
+                  onClick={() => setModal('refund')}
+                  className='rounded-full border border-navy-700 bg-card py-3.5 text-sm font-semibold text-navy-700 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'
+                >
+                  Initiate Refund
+                </button>
+              )}
             </footer>
           </div>
         )}
@@ -173,6 +196,15 @@ export function TransactionDetailDrawer({
         label='Reason:'
         confirmLabel='Reverse'
         onSubmit={handleReverse}
+      />
+
+      <NoteDialog
+        open={modal === 'refund'}
+        onOpenChange={(value) => !value && setModal(null)}
+        title='Initiate Refund'
+        label='Reason for refund:'
+        confirmLabel='Submit for Review'
+        onSubmit={handleRefund}
       />
 
       <RetryTransactionDialog

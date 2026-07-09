@@ -46,5 +46,6 @@ export function mapTransactionToDetail(t: Transaction): TransactionDetail {
     status: normalizeStatus(t.status),
     timestamp: formatDateTime(t.dateOfTransaction),
     description: t.description ?? t.narration ?? DASH,
+    flagIssue: t.flagIssue,
   }
 }

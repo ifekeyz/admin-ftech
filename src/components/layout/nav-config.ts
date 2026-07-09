@@ -42,7 +42,16 @@ export const NAV_SECTIONS: NavItem[][] = [
     { label: 'KYC', to: '/kyc', Icon: KycIcon },
     { label: 'Wallets', to: '/wallets', Icon: WalletsIcon },
     { label: 'Cards', to: '/cards', Icon: CardsIcon },
-    { label: 'Transactions', to: '/transactions', Icon: TransactionsIcon },
+    {
+      label: 'Transactions',
+      to: '/transactions',
+      Icon: TransactionsIcon,
+      subLinks: [
+        { label: 'All Transactions', to: '/transactions', end: true },
+        { label: 'Value-Added Services', to: '/transactions/vas' },
+        { label: 'Refunds Queue', to: '/transactions/refunds' },
+      ],
+    },
     { label: 'Loans', to: '/loans', Icon: LoansIcon },
     {
       label: 'Savings',

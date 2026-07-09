@@ -23,6 +23,7 @@ export interface TransactionDetail {
   status: TxnStatus
   timestamp: string
   description: string
+  flagIssue: boolean
 }
 
 export const TXN_STATUS_FILTERS = ['completed', 'failed', 'pending'] as const
