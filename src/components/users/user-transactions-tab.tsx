@@ -57,7 +57,7 @@ export function UserTransactionsTab({ email }: UserTransactionsTabProps) {
           description='This user has no transactions yet.'
         />
       ) : (
-        <div className='flex flex-col gap-4'>
+        <div className='flex flex-1 flex-col'>
           <TransactionsTable
             rows={rows}
             onView={handleView}
@@ -67,12 +67,14 @@ export function UserTransactionsTab({ email }: UserTransactionsTabProps) {
               isFetching && 'pointer-events-none opacity-50'
             )}
           />
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${total}`}
-            onPageChange={setPage}
-          />
+          <div className='mt-auto pt-6'>
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${total}`}
+              onPageChange={setPage}
+            />
+          </div>
         </div>
       )}
 

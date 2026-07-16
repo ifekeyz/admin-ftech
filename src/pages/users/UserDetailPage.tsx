@@ -327,10 +327,10 @@ export default function UserDetailPage() {
       ) : isLoading || !detail ? (
         <LoadingState label='Loading user…' />
       ) : (
-        <div className='flex flex-col gap-5'>
+        <div className='flex flex-1 flex-col gap-5'>
           <User360Header user={detail} />
 
-          <div className='flex flex-col gap-6 rounded-[16px] bg-card p-5 sm:p-6'>
+          <div className='flex flex-1 flex-col gap-6 rounded-[16px] bg-card p-5 sm:p-6'>
             <InlineError error={actionError} />
 
             {detail.locked && <AccountLockedBanner onUnlock={handleUnlock} />}

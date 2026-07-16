@@ -2,7 +2,6 @@ import type { ComponentType } from 'react'
 import DashboardIcon from '@/assets/svgs/DashboardIcon'
 import UsersIcon from '@/assets/svgs/UsersIcon'
 import KycIcon from '@/assets/svgs/KycIcon'
-import WalletsIcon from '@/assets/svgs/WalletsIcon'
 import CardsIcon from '@/assets/svgs/CardsIcon'
 import TransactionsIcon from '@/assets/svgs/TransactionsIcon'
 import LoansIcon from '@/assets/svgs/LoansIcon'
@@ -40,7 +39,6 @@ export const NAV_SECTIONS: NavItem[][] = [
       ],
     },
     { label: 'KYC', to: '/kyc', Icon: KycIcon },
-    { label: 'Wallets', to: '/wallets', Icon: WalletsIcon },
     { label: 'Cards', to: '/cards', Icon: CardsIcon },
     {
       label: 'Transactions',
@@ -72,7 +70,17 @@ export const NAV_SECTIONS: NavItem[][] = [
   [
     { label: 'Admin User', to: '/admin-users', Icon: AdminUserIcon },
     { label: 'Audit Logs', to: '/audit-logs', Icon: AuditLogsIcon },
-    { label: 'Settings', to: '/settings', Icon: SettingsIcon },
+    {
+      label: 'Settings',
+      to: '/settings',
+      Icon: SettingsIcon,
+      subLinks: [
+        { label: 'Fee Configuration', to: '/settings', end: true },
+        { label: 'Feature Flags', to: '/settings/feature-flags' },
+        { label: 'System Configuration', to: '/settings/system-configuration' },
+        { label: 'Email Settings', to: '/settings/email' },
+      ],
+    },
   ],
 ]
 

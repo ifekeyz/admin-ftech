@@ -1,11 +1,3 @@
-export const SETTINGS_SECTIONS = [
-  'Fee Configuration',
-  'Feature Flags',
-  'System Configuration',
-] as const
-
-export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
-
 export interface FeeRow {
   id: string
   transactionType: string

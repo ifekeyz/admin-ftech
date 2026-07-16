@@ -25,4 +25,9 @@ export const queryKeys = {
   wallets: {
     byEmail: (email: string) => ['wallets', 'by-email', email] as const,
   },
+  adminNotifications: {
+    list: (params?: object) =>
+      ['admin-notifications', 'list', params ?? {}] as const,
+    detail: (id: string) => ['admin-notifications', 'detail', id] as const,
+  },
 } as const
