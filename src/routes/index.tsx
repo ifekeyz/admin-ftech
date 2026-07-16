@@ -6,6 +6,7 @@ import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
 import UsersPage from '@/pages/users/UsersPage'
+import UserDetailPage from '@/pages/users/UserDetailPage'
 import BusinessAccountsPage from '@/pages/users/BusinessAccountsPage'
 import BusinessDetailPage from '@/pages/users/BusinessDetailPage'
 import WalletsPage from '@/pages/wallets/WalletsPage'
@@ -90,6 +91,7 @@ export const router = createBrowserRouter([
                     path: 'business/:businessId',
                     element: <BusinessDetailPage />,
                   },
+                  { path: ':userId', element: <UserDetailPage /> },
                 ],
               },
               {

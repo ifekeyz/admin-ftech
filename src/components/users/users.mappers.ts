@@ -22,7 +22,6 @@ import type {
   UserRow,
 } from './users.data'
 
-
 const TIER_LABEL: Record<KycStage, KycTier> = {
   none: 'None',
   tier1: 'Tier 1',
@@ -50,6 +49,21 @@ function txStatus(status: string): TransactionStatus {
 function platformLabel(platform: string): string {
   if (!platform) return 'Device'
   return platform.charAt(0).toUpperCase() + platform.slice(1)
+}
+
+export function fallbackListItem(
+  userId: string,
+  summary?: UserSummary,
+): UserListItem {
+  return {
+    id: userId,
+    email: summary?.personal?.email ?? '',
+    fullName: null,
+    phoneNumber: summary?.personal?.phone ?? null,
+    ngnAccountBalance: 0,
+    isCompleted: summary?.kyc?.isCompleted ?? false,
+    kycStage: summary?.kyc?.kycStage ?? 'none',
+  }
 }
 
 export function mapUserToRow(user: UserListItem): UserRow {
@@ -91,7 +105,7 @@ function addressTypeLabel(type?: string): string {
 export function mapToUserDetail(
   user: UserListItem,
   fullUser: User | undefined,
-  summary: UserSummary
+  summary: UserSummary,
 ): UserDetail {
   const name = displayName(user.fullName, user.email)
   const { personal, kyc, wallet } = summary

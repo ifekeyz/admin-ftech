@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router-dom'
 import {
   usePageHeader,
   useUsers,
-  useUser,
   useUserSummary,
   useDebounce,
 } from '@/hooks'
@@ -20,6 +19,7 @@ import {
   UserDetailDrawer,
   mapUserToRow,
   mapToUserDetail,
+  fallbackListItem,
   type UserRow,
 } from '@/components/users'
 import type { UserListItem } from '@/types/user'
@@ -72,28 +72,18 @@ export default function UsersPage() {
   const rows = useMemo(() => users.map(mapUserToRow), [users])
 
   const summaryQuery = useUserSummary(selectedId)
-  const userQuery = useUser(selectedId)
 
   const selectedUser = useMemo<UserListItem | null>(() => {
     const fromList = users.find((u) => u.id === selectedId)
     if (fromList) return fromList
-    const summary = summaryQuery.data
-    if (!selectedId || !summary) return null
-    return {
-      id: selectedId,
-      email: summary.personal?.email ?? '',
-      fullName: null,
-      phoneNumber: summary.personal?.phone ?? null,
-      ngnAccountBalance: 0,
-      isCompleted: summary.kyc?.isCompleted ?? false,
-      kycStage: summary.kyc?.kycStage ?? 'none',
-    }
+    if (!selectedId || !summaryQuery.data) return null
+    return fallbackListItem(selectedId, summaryQuery.data)
   }, [users, selectedId, summaryQuery.data])
 
   const detail = useMemo(() => {
     if (!selectedUser || !summaryQuery.data) return null
-    return mapToUserDetail(selectedUser, userQuery.data, summaryQuery.data)
-  }, [selectedUser, userQuery.data, summaryQuery.data])
+    return mapToUserDetail(selectedUser, undefined, summaryQuery.data)
+  }, [selectedUser, summaryQuery.data])
 
   const handleView = (row: UserRow) => {
     setSelectedId(row.id)
@@ -159,13 +149,10 @@ export default function UsersPage() {
         onOpenChange={(open) => {
           if (!open) setSelectedId(null)
         }}
-        isLoading={summaryQuery.isLoading || userQuery.isLoading}
-        isError={summaryQuery.isError || userQuery.isError}
-        error={summaryQuery.error ?? userQuery.error}
-        onRetry={() => {
-          summaryQuery.refetch()
-          userQuery.refetch()
-        }}
+        isLoading={summaryQuery.isLoading}
+        isError={summaryQuery.isError}
+        error={summaryQuery.error}
+        onRetry={() => summaryQuery.refetch()}
       />
     </>
   )
