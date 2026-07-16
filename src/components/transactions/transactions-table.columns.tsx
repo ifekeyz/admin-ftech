@@ -5,12 +5,12 @@ import { type TransactionRow } from './transactions.data'
 
 export const TRANSACTION_COLUMNS: ResponsiveColumn<TransactionRow>[] = [
   {
-    key: 'id',
+    key: 'transactionCode',
     header: 'Transaction ID',
     collapsible: true,
     headerClassName: 'w-[150px]',
     cellClassName: 'truncate',
-    render: (r) => <TruncateTooltip value={r.id} />,
+    render: (r) => <TruncateTooltip value={r.transactionCode} />,
   },
   {
     key: 'user',
@@ -55,3 +55,8 @@ export const TRANSACTION_COLUMNS: ResponsiveColumn<TransactionRow>[] = [
     ),
   },
 ]
+
+export const USER_SCOPED_TRANSACTION_COLUMNS: ResponsiveColumn<TransactionRow>[] =
+  TRANSACTION_COLUMNS.filter((col) => col.key !== 'user').map((col) =>
+    col.key === 'transactionCode' ? { ...col, primary: true } : col,
+  )

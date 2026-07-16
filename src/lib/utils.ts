@@ -59,6 +59,25 @@ export function formatNaira(value?: number | null): string {
   })}`
 }
 
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  NGN: '₦',
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+}
+
+export function formatCurrency(
+  value: number | null | undefined,
+  currency: string
+): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return DASH
+  const symbol = CURRENCY_SYMBOLS[currency] ?? `${currency} `
+  return `${symbol}${value.toLocaleString('en-NG', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`
+}
+
 export function formatDayMonth(value?: string | null): string {
   if (!value) return DASH
   const date = new Date(value)

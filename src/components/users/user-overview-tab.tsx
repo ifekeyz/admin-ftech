@@ -28,6 +28,7 @@ export function UserOverviewTab({ user }: UserOverviewTabProps) {
               label: 'Referred users:',
               value: user.referral.referredCount,
             },
+            { label: 'Referral balance:', value: user.referral.balance },
           ]}
         />
       </DetailSection>

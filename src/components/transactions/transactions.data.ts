@@ -3,6 +3,7 @@ import type { TxnStatus } from '@/types/transaction'
 
 export interface TransactionRow {
   id: string
+  transactionCode: string
   reference: string
   user: string
   userEmail: string

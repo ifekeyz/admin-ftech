@@ -1,7 +1,6 @@
 import {
   DASH,
   formatDateTime,
-  formatDayMonth,
   formatNaira,
   formatRelativeTime,
   getInitials,
@@ -10,17 +9,11 @@ import {
 import type {
   KycStage,
   SummaryDevice,
-  SummaryTransaction,
   User,
   UserListItem,
   UserSummary,
 } from '@/types/user'
-import type {
-  KycTier,
-  TransactionStatus,
-  UserDetail,
-  UserRow,
-} from './users.data'
+import type { KycTier, UserDetail, UserRow } from './users.data'
 
 const TIER_LABEL: Record<KycStage, KycTier> = {
   none: 'None',
@@ -37,13 +30,11 @@ function displayName(name: string | null, email: string): string {
   return name?.trim() || email.split('@')[0]
 }
 
-function txStatus(status: string): TransactionStatus {
-  const s = status.toLowerCase()
-  if (s === 'completed' || s === 'success' || s === 'successful') {
-    return 'Successful'
-  }
-  if (s === 'failed' || s === 'declined' || s === 'reversed') return 'Failed'
-  return 'Pending'
+function fullNameFromBasicInfo(fullUser?: User): string | null {
+  const parts = [fullUser?.basicInfo?.firstName, fullUser?.basicInfo?.lastName].filter(
+    Boolean
+  )
+  return parts.length > 0 ? parts.join(' ') : null
 }
 
 function platformLabel(platform: string): string {
@@ -51,9 +42,24 @@ function platformLabel(platform: string): string {
   return platform.charAt(0).toUpperCase() + platform.slice(1)
 }
 
+const ACRONYM_WORDS = new Set(['nin', 'bvn', 'id'])
+
+function documentTypeLabel(type?: string): string {
+  if (!type) return DASH
+  return type
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) =>
+      ACRONYM_WORDS.has(word.toLowerCase())
+        ? word.toUpperCase()
+        : word.charAt(0).toUpperCase() + word.slice(1)
+    )
+    .join(' ')
+}
+
 export function fallbackListItem(
   userId: string,
-  summary?: UserSummary,
+  summary?: UserSummary
 ): UserListItem {
   return {
     id: userId,
@@ -87,16 +93,6 @@ function mapDevice(device: SummaryDevice) {
   }
 }
 
-function mapTransaction(tx: SummaryTransaction) {
-  return {
-    id: tx._id,
-    date: formatDayMonth(tx.dateOfTransaction),
-    type: tx.transactionType,
-    amount: formatNaira(tx.amount),
-    status: txStatus(tx.status),
-  }
-}
-
 function addressTypeLabel(type?: string): string {
   if (!type) return DASH
   return type.charAt(0).toUpperCase() + type.slice(1)
@@ -105,10 +101,13 @@ function addressTypeLabel(type?: string): string {
 export function mapToUserDetail(
   user: UserListItem,
   fullUser: User | undefined,
-  summary: UserSummary,
+  summary: UserSummary
 ): UserDetail {
-  const name = displayName(user.fullName, user.email)
   const { personal, kyc, wallet } = summary
+  const name = displayName(
+    fullNameFromBasicInfo(fullUser) ?? user.fullName,
+    personal?.email ?? user.email
+  )
   const status = summary.revokeAccess ?? 'none'
   const pndBlocked =
     summary.isBlockedForTransactions ??
@@ -135,6 +134,8 @@ export function mapToUserDetail(
       completed: kyc?.isCompleted ?? user.isCompleted,
       verified: fullUser?.isVerified ?? false,
       photoUrl: fullUser?.facialInfo?.image ?? null,
+      documentType: documentTypeLabel(fullUser?.kycDocument?.documentType),
+      documentVerified: fullUser?.kycDocument?.verified ?? false,
     },
     wallet: {
       available: formatNaira(wallet?.accountBalance),
@@ -145,8 +146,8 @@ export function mapToUserDetail(
     referral: {
       code: fullUser?.referral?.referralCode ?? DASH,
       referredCount: fullUser?.referral?.referredCustomers?.length ?? 0,
+      balance: formatNaira(fullUser?.referral?.referralBalance),
     },
     devices: (summary.devices ?? []).map(mapDevice),
-    transactions: (summary.transactionHistory ?? []).map(mapTransaction),
   }
 }

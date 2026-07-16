@@ -17,16 +17,6 @@ export interface LinkedDevice {
   lastSeen: string
 }
 
-export type TransactionStatus = 'Successful' | 'Failed' | 'Pending'
-
-export interface UserTransaction {
-  id: string
-  date: string
-  type: string
-  amount: string
-  status: TransactionStatus
-}
-
 export interface UserDetail {
   id: string
   name: string
@@ -48,6 +38,8 @@ export interface UserDetail {
     completed: boolean
     verified: boolean
     photoUrl: string | null
+    documentType: string
+    documentVerified: boolean
   }
   wallet: {
     available: string
@@ -58,7 +50,7 @@ export interface UserDetail {
   referral: {
     code: string
     referredCount: number
+    balance: string
   }
   devices: LinkedDevice[]
-  transactions: UserTransaction[]
 }

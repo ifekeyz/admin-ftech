@@ -1,0 +1,21 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { walletsApi } from '@/api/endpoints/wallets'
+import { queryKeys } from '@/api/query-keys'
+
+export function useWalletByEmail(email: string | null) {
+  return useQuery({
+    queryKey: queryKeys.wallets.byEmail(email ?? ''),
+    queryFn: () => walletsApi.searchByEmail(email as string),
+    enabled: Boolean(email),
+  })
+}
+
+export function useFundWallet() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: walletsApi.fund,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['wallets'] })
+    },
+  })
+}

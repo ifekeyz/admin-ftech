@@ -8,6 +8,8 @@ import {
   useRevokeAccess,
   useRevokeDevice,
   useEnablePnd,
+  useWalletByEmail,
+  useFundWallet,
 } from '@/hooks'
 import {
   SegmentedTabs,
@@ -24,7 +26,7 @@ import {
   UserKycTab,
   UserWalletTab,
   LinkedDevices,
-  TransactionHistory,
+  UserTransactionsTab,
   AccountActionsGrid,
   AccountLockedBanner,
   UpdateContactDialog,
@@ -33,6 +35,7 @@ import {
   type AccountAction,
   type UpdateContactValues,
 } from '@/components/users'
+import { FundWalletDialog, type FundWalletValues } from '@/components/wallets'
 import type { RevokeAccess } from '@/types/user'
 
 const TABS = ['Overview', 'KYC', 'Wallet', 'Devices', 'Transactions'] as const
@@ -154,6 +157,7 @@ export default function UserDetailPage() {
   const [tab, setTab] = useState<Tab>('Overview')
   const handleTabChange = (next: Tab) => setTab(next)
   const [contactOpen, setContactOpen] = useState(false)
+  const [fundOpen, setFundOpen] = useState(false)
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
   const [success, setSuccess] = useState<SuccessState | null>(null)
   const [actionError, setActionError] = useState<unknown>(null)
@@ -173,6 +177,13 @@ export default function UserDetailPage() {
       summaryQuery.data,
     )
   }, [userId, userQuery.data, summaryQuery.data])
+
+  const walletQuery = useWalletByEmail(
+    tab === 'Wallet' ? (detail?.personal.email ?? null) : null,
+  )
+  const fundWallet = useFundWallet()
+  const ngnAccount =
+    walletQuery.data?.account.find((a) => a.currency === 'NGN') ?? null
 
   usePageHeader(
     detail?.name ?? 'User',
@@ -279,6 +290,26 @@ export default function UserDetailPage() {
     })
   }
 
+  const handleFund = async (values: FundWalletValues) => {
+    if (!ngnAccount) return
+    setActionError(null)
+    try {
+      await fundWallet.mutateAsync({
+        accountNumber: ngnAccount.accountNumber,
+        debitAccountNumber: values.debitAccountNumber,
+        amount: Number(values.amount.replace(/[,\s]/g, '')),
+        reason: values.reason,
+      })
+      setFundOpen(false)
+      setSuccess({
+        title: 'Wallet Funded',
+        description: 'This wallet has been credited successfully.',
+      })
+    } catch (err) {
+      setActionError(err)
+    }
+  }
+
   return (
     <>
       <Helmet>
@@ -324,7 +355,16 @@ export default function UserDetailPage() {
               </>
             )}
             {tab === 'KYC' && <UserKycTab user={detail} />}
-            {tab === 'Wallet' && <UserWalletTab user={detail} />}
+            {tab === 'Wallet' && (
+              <UserWalletTab
+                accounts={walletQuery.data?.account}
+                isLoading={walletQuery.isLoading}
+                isError={walletQuery.isError}
+                error={walletQuery.error}
+                onRetry={() => walletQuery.refetch()}
+                onFund={() => setFundOpen(true)}
+              />
+            )}
             {tab === 'Devices' &&
               (detail.devices.length > 0 ? (
                 <LinkedDevices
@@ -336,14 +376,9 @@ export default function UserDetailPage() {
                   No linked devices.
                 </p>
               ))}
-            {tab === 'Transactions' &&
-              (detail.transactions.length > 0 ? (
-                <TransactionHistory transactions={detail.transactions} />
-              ) : (
-                <p className='rounded-[12px] bg-[#F6F6F6] p-4 text-sm text-muted-foreground'>
-                  No transactions yet.
-                </p>
-              ))}
+            {tab === 'Transactions' && (
+              <UserTransactionsTab email={detail.personal.email} />
+            )}
           </div>
         </div>
       )}
@@ -353,6 +388,15 @@ export default function UserDetailPage() {
         onOpenChange={setContactOpen}
         onSubmit={handleUpdateContact}
         onSendOtp={(email) => console.log('[user-action]', 'send-otp', email)}
+      />
+
+      <FundWalletDialog
+        open={fundOpen}
+        onOpenChange={setFundOpen}
+        accountNumber={ngnAccount?.accountNumber ?? ''}
+        accountName={ngnAccount?.accountName ?? ''}
+        onSubmit={handleFund}
+        isSubmitting={fundWallet.isPending}
       />
 
       <ConfirmActionDialog

@@ -40,7 +40,8 @@ function normalizeStatus(status: string): TxnStatus {
 
 export function mapTransactionToRow(t: Transaction): TransactionRow {
   return {
-    id: t.transactionId,
+    id: t.transactionObjectId ?? t.transactionId,
+    transactionCode: t.transactionId,
     reference: t.reference ?? DASH,
     user: t.user.fullName,
     userEmail: t.user.email,
@@ -54,7 +55,7 @@ export function mapTransactionToRow(t: Transaction): TransactionRow {
 
 export function mapTransactionToDetail(t: Transaction): TransactionDetail {
   return {
-    id: t.transactionId,
+    id: t.transactionObjectId ?? t.transactionId,
     reference: t.reference ?? DASH,
     user: t.user.fullName,
     userEmail: t.user.email,

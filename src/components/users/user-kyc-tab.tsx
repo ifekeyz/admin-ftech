@@ -28,6 +28,14 @@ export function UserKycTab({ user }: UserKycTabProps) {
           },
           { label: 'BVN:', value: user.personal.bvn },
           { label: 'NIN:', value: user.personal.nin },
+          { label: 'Document type:', value: user.kyc.documentType },
+          {
+            label: 'Document verified:',
+            value: user.kyc.documentVerified ? 'Yes' : 'No',
+            valueClassName: user.kyc.documentVerified
+              ? 'text-[#2F9E44]'
+              : 'text-[#E08A3C]',
+          },
         ]}
       />
       <div className='mt-3 rounded-[12px] bg-[#F6F6F6] px-4'>
