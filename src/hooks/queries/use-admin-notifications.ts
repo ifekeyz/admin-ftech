@@ -16,7 +16,9 @@ export function useCreateAdminNotification() {
   return useMutation({
     mutationFn: adminNotificationsApi.create,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-notifications'] })
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.adminNotifications.root(),
+      })
     },
   })
 }
@@ -32,7 +34,9 @@ export function useUpdateAdminNotification() {
       payload: UpdateAdminNotificationPayload
     }) => adminNotificationsApi.update(id, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-notifications'] })
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.adminNotifications.root(),
+      })
     },
   })
 }
@@ -42,7 +46,9 @@ export function useDeleteAdminNotification() {
   return useMutation({
     mutationFn: (id: string) => adminNotificationsApi.remove(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-notifications'] })
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.adminNotifications.root(),
+      })
     },
   })
 }

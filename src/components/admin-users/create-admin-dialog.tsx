@@ -2,6 +2,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { cn } from '@/lib/utils'
+import { InlineError } from '@/components/common'
 import {
   Select,
   SelectContent,
@@ -9,13 +10,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ADMIN_ROLES, ADMIN_STATUSES } from './admin-users.data'
-import { createAdminSchema, type CreateAdminValues } from './admin-users.schemas'
+import { ADMIN_ROLE_OPTIONS } from './admin-users.data'
+import {
+  createAdminSchema,
+  type CreateAdminValues,
+} from './admin-users.schemas'
 
 interface CreateAdminDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: CreateAdminValues) => void
+  isSubmitting?: boolean
+  error?: unknown
 }
 
 const inputClass =
@@ -23,29 +29,43 @@ const inputClass =
 const triggerClass =
   'h-12! w-full rounded-[8px] border-[#E7E7E7] bg-[#F6F6F6] px-4 text-sm'
 
+const DEFAULT_VALUES: CreateAdminValues = {
+  fullName: '',
+  email: '',
+  password: '',
+  role: '',
+}
+
 export function CreateAdminDialog({
   open,
   onOpenChange,
   onSubmit,
+  isSubmitting = false,
+  error,
 }: CreateAdminDialogProps) {
   const {
     register,
     control,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<CreateAdminValues>({
     resolver: zodResolver(createAdminSchema),
-    defaultValues: { fullName: '', email: '', role: '', status: 'Active' },
+    defaultValues: DEFAULT_VALUES,
   })
 
   const submit = (values: CreateAdminValues) => {
     onSubmit(values)
-    reset()
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) reset(DEFAULT_VALUES)
+        onOpenChange(next)
+      }}
+    >
       <Dialog.Portal>
         <Dialog.Backdrop className='fixed inset-0 z-60 bg-black/40 backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0' />
         <Dialog.Popup
@@ -64,8 +84,13 @@ export function CreateAdminDialog({
             className='mt-7 flex flex-col gap-5'
             noValidate
           >
+            <InlineError error={error} />
+
             <div className='flex flex-col gap-2'>
-              <label htmlFor='admin-name' className='text-sm font-semibold text-foreground'>
+              <label
+                htmlFor='admin-name'
+                className='text-sm font-semibold text-foreground'
+              >
                 Full Name:
               </label>
               <input
@@ -76,12 +101,17 @@ export function CreateAdminDialog({
                 {...register('fullName')}
               />
               {errors.fullName && (
-                <p className='text-xs text-destructive'>{errors.fullName.message}</p>
+                <p className='text-xs text-destructive'>
+                  {errors.fullName.message}
+                </p>
               )}
             </div>
 
             <div className='flex flex-col gap-2'>
-              <label htmlFor='admin-email' className='text-sm font-semibold text-foreground'>
+              <label
+                htmlFor='admin-email'
+                className='text-sm font-semibold text-foreground'
+              >
                 Email Address:
               </label>
               <input
@@ -93,24 +123,53 @@ export function CreateAdminDialog({
                 {...register('email')}
               />
               {errors.email && (
-                <p className='text-xs text-destructive'>{errors.email.message}</p>
+                <p className='text-xs text-destructive'>
+                  {errors.email.message}
+                </p>
               )}
             </div>
 
             <div className='flex flex-col gap-2'>
-              <label className='text-sm font-semibold text-foreground'>Role:</label>
+              <label
+                htmlFor='admin-password'
+                className='text-sm font-semibold text-foreground'
+              >
+                Password:
+              </label>
+              <input
+                id='admin-password'
+                type='password'
+                placeholder='Enter a temporary password'
+                aria-invalid={!!errors.password}
+                className={inputClass}
+                {...register('password')}
+              />
+              {errors.password && (
+                <p className='text-xs text-destructive'>
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            <div className='flex flex-col gap-2'>
+              <label className='text-sm font-semibold text-foreground'>
+                Role:
+              </label>
               <Controller
                 control={control}
                 name='role'
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger aria-invalid={!!errors.role} className={triggerClass}>
+                    <SelectTrigger
+                      aria-invalid={!!errors.role}
+                      className={triggerClass}
+                    >
                       <SelectValue placeholder='Select Role' />
                     </SelectTrigger>
                     <SelectContent>
-                      {ADMIN_ROLES.map((role) => (
-                        <SelectItem key={role} value={role}>
-                          {role}
+                      {ADMIN_ROLE_OPTIONS.map((role) => (
+                        <SelectItem key={role.value} value={role.value}>
+                          {role.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -118,30 +177,10 @@ export function CreateAdminDialog({
                 )}
               />
               {errors.role && (
-                <p className='text-xs text-destructive'>{errors.role.message}</p>
+                <p className='text-xs text-destructive'>
+                  {errors.role.message}
+                </p>
               )}
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              <label className='text-sm font-semibold text-foreground'>Status:</label>
-              <Controller
-                control={control}
-                name='status'
-                render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger className={triggerClass}>
-                      <SelectValue placeholder='Select Status' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ADMIN_STATUSES.map((status) => (
-                        <SelectItem key={status} value={status}>
-                          {status}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
             </div>
 
             <div className='mt-2 grid grid-cols-2 gap-4'>
@@ -153,7 +192,7 @@ export function CreateAdminDialog({
                 disabled={isSubmitting}
                 className='rounded-full bg-navy-700 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:opacity-60'
               >
-                Create Admin
+                {isSubmitting ? 'Creating…' : 'Create Admin'}
               </button>
             </div>
           </form>

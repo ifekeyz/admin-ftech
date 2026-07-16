@@ -6,8 +6,8 @@ export const createAdminSchema = z.object({
     .string()
     .min(1, 'Email address is required')
     .pipe(z.email('Enter a valid email address')),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
   role: z.string().min(1, 'Select a role'),
-  status: z.string().min(1, 'Select a status'),
 })
 
 export type CreateAdminValues = z.infer<typeof createAdminSchema>

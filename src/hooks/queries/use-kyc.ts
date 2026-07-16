@@ -29,7 +29,7 @@ export function useReviewKyc() {
       body: ReviewKycBody
     }) => kycApi.review(documentId, body),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['kyc'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.kyc.root() })
     },
   })
 }

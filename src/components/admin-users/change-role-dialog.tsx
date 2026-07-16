@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ADMIN_ROLES } from './admin-users.data'
+import { ADMIN_ROLE_OPTIONS } from './admin-users.data'
 
 interface ChangeRoleDialogProps {
   open: boolean
@@ -66,9 +66,9 @@ export function ChangeRoleDialog({
                 <SelectValue placeholder='Select Role' />
               </SelectTrigger>
               <SelectContent>
-                {ADMIN_ROLES.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {r}
+                {ADMIN_ROLE_OPTIONS.map((r) => (
+                  <SelectItem key={r.value} value={r.value}>
+                    {r.label}
                   </SelectItem>
                 ))}
               </SelectContent>
