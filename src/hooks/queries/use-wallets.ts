@@ -15,7 +15,7 @@ export function useFundWallet() {
   return useMutation({
     mutationFn: walletsApi.fund,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['wallets'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.wallets.root() })
     },
   })
 }

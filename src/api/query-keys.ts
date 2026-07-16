@@ -3,7 +3,9 @@ export const queryKeys = {
     me: () => ['auth', 'me'] as const,
   },
   admins: {
-    list: (params?: object) => ['admins', 'list', params ?? {}] as const,
+    root: () => ['admins'] as const,
+    list: (params?: object) =>
+      [...queryKeys.admins.root(), 'list', params ?? {}] as const,
   },
   users: {
     minimalRoot: () => ['users', 'minimal'] as const,
@@ -19,15 +21,33 @@ export const queryKeys = {
     detail: (id: string) => ['transactions', 'detail', id] as const,
   },
   kyc: {
-    list: (params?: object) => ['kyc', 'list', params ?? {}] as const,
-    detail: (id: string) => ['kyc', 'detail', id] as const,
+    root: () => ['kyc'] as const,
+    list: (params?: object) =>
+      [...queryKeys.kyc.root(), 'list', params ?? {}] as const,
+    detail: (id: string) => [...queryKeys.kyc.root(), 'detail', id] as const,
   },
   wallets: {
-    byEmail: (email: string) => ['wallets', 'by-email', email] as const,
+    root: () => ['wallets'] as const,
+    byEmail: (email: string) =>
+      [...queryKeys.wallets.root(), 'by-email', email] as const,
   },
   adminNotifications: {
+    root: () => ['admin-notifications'] as const,
     list: (params?: object) =>
-      ['admin-notifications', 'list', params ?? {}] as const,
-    detail: (id: string) => ['admin-notifications', 'detail', id] as const,
+      [...queryKeys.adminNotifications.root(), 'list', params ?? {}] as const,
+    detail: (id: string) =>
+      [...queryKeys.adminNotifications.root(), 'detail', id] as const,
+  },
+  fieldAgents: {
+    root: () => ['field-agents'] as const,
+    report: (params?: object) =>
+      [...queryKeys.fieldAgents.root(), 'report', params ?? {}] as const,
+    staffUsers: (staffId: string, params?: object) =>
+      [
+        ...queryKeys.fieldAgents.root(),
+        'staff-users',
+        staffId,
+        params ?? {},
+      ] as const,
   },
 } as const

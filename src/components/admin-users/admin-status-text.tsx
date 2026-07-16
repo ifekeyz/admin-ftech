@@ -1,10 +1,6 @@
 import { cn } from '@/lib/utils'
-import { type AdminStatus } from './admin-users.data'
-
-const STATUS_COLOR: Record<AdminStatus, string> = {
-  Active: 'text-[#2F9E44]',
-  Inactive: 'text-[#3A3A3A]',
-}
+import type { AdminStatus } from '@/types/admin'
+import { ADMIN_STATUS_COLOR, ADMIN_STATUS_LABEL } from './admin-users.data'
 
 interface AdminStatusTextProps {
   status: AdminStatus
@@ -13,8 +9,8 @@ interface AdminStatusTextProps {
 
 export function AdminStatusText({ status, className }: AdminStatusTextProps) {
   return (
-    <span className={cn('font-medium', STATUS_COLOR[status], className)}>
-      {status}
+    <span className={cn('font-medium', ADMIN_STATUS_COLOR[status], className)}>
+      {ADMIN_STATUS_LABEL[status]}
     </span>
   )
 }

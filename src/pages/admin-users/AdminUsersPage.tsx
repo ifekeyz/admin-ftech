@@ -1,40 +1,84 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { usePageHeader } from '@/hooks'
-import { ActionSuccessDialog } from '@/components/common'
+import { usePageHeader, useAdmins, useCreateAdmin, useDebounce } from '@/hooks'
+import {
+  ActionSuccessDialog,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+  Pagination,
+} from '@/components/common'
 import SearchIcon from '@/assets/svgs/SearchIcon'
 import {
   AdminUsersTable,
   CreateAdminDialog,
   AdminDetailDrawer,
-  ADMINS,
-  getAdminDetail,
+  mapAdminToRow,
+  mapAdminToDetail,
   type AdminRow,
   type AdminDetail,
 } from '@/components/admin-users'
+import type { CreateAdminValues } from '@/components/admin-users/admin-users.schemas'
+import type { Admin } from '@/types/admin'
+
+const PAGE_SIZE = 20
 
 export default function AdminUsersPage() {
   usePageHeader('Admin Users', 'Manage system users and access permissions')
 
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const [createOpen, setCreateOpen] = useState(false)
-  const [selected, setSelected] = useState<AdminDetail | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [created, setCreated] = useState(false)
 
-  const rows = useMemo(() => {
-    const term = search.trim().toLowerCase()
-    if (!term) return ADMINS
-    return ADMINS.filter(
-      (a) =>
-        a.name.toLowerCase().includes(term) ||
-        a.email.toLowerCase().includes(term),
-    )
-  }, [search])
+  const debouncedSearch = useDebounce(search.trim(), 400)
+  const handleSearchChange = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
+
+  const { data, isLoading, isFetching, isError, error, refetch } = useAdmins({
+    page,
+    limit: PAGE_SIZE,
+    search: debouncedSearch || undefined,
+  })
+
+  const createAdmin = useCreateAdmin()
+
+  const admins = useMemo<Admin[]>(() => data?.items ?? [], [data])
+  const total = data?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const searching = debouncedSearch.length > 0
+  const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
+  const rangeEnd = (page - 1) * PAGE_SIZE + admins.length
+
+  const rows = useMemo(() => admins.map(mapAdminToRow), [admins])
+
+  const selected = useMemo<AdminDetail | null>(() => {
+    const raw = selectedId ? admins.find((a) => a._id === selectedId) : undefined
+    return raw ? mapAdminToDetail(raw) : null
+  }, [selectedId, admins])
 
   const handleView = (row: AdminRow) => {
-    setSelected(getAdminDetail(row))
+    setSelectedId(row.id)
     setDrawerOpen(true)
+  }
+
+  const handleCreate = async (values: CreateAdminValues) => {
+    try {
+      await createAdmin.mutateAsync({
+        fullName: values.fullName,
+        email: values.email,
+        password: values.password,
+        role: values.role as Admin['role'],
+      })
+      setCreateOpen(false)
+      setCreated(true)
+    } catch {
+      // surfaced via createAdmin.error / InlineError in the dialog
+    }
   }
 
   return (
@@ -43,7 +87,7 @@ export default function AdminUsersPage() {
         <title>Admin Users · Dasamonie</title>
       </Helmet>
 
-      <div className='flex flex-col gap-5'>
+      <div className='flex flex-1 flex-col gap-5'>
         <div className='flex flex-col gap-5 rounded-[16px] bg-card p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6'>
           <div className='flex flex-1 flex-col gap-3'>
             <h2 className='text-lg font-semibold text-foreground'>Search</h2>
@@ -56,7 +100,7 @@ export default function AdminUsersPage() {
               <input
                 type='search'
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder='Search by admin name, email'
                 aria-label='Search admins'
                 className='h-13 w-full rounded-[10px] border border-[#E7E7E7] bg-[#F6F6F6] pr-5 pl-13 text-base text-foreground placeholder:text-[#868686] outline-none transition-colors focus:border-brand-500 focus:bg-card focus:ring-2 focus:ring-brand-500/25'
@@ -72,19 +116,47 @@ export default function AdminUsersPage() {
           </button>
         </div>
 
-        <div className='rounded-[16px] bg-card p-5 sm:p-6'>
-          <AdminUsersTable rows={rows} onView={handleView} />
+        <div className='flex flex-1 flex-col rounded-[16px] bg-card p-5 sm:p-6'>
+          {isError ? (
+            <ErrorState error={error} onRetry={() => refetch()} />
+          ) : isLoading ? (
+            <LoadingState label='Loading admins…' />
+          ) : rows.length === 0 ? (
+            <EmptyState
+              title='No admins found'
+              description={
+                searching
+                  ? 'No admins match your search.'
+                  : 'There are no admins to display yet.'
+              }
+            />
+          ) : (
+            <div
+              className={`flex flex-1 flex-col ${isFetching ? 'pointer-events-none opacity-50 transition-opacity' : 'transition-opacity'}`}
+            >
+              <AdminUsersTable rows={rows} onView={handleView} />
+              <div className='mt-auto pt-6'>
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${total}`}
+                  onPageChange={setPage}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
       <CreateAdminDialog
         open={createOpen}
-        onOpenChange={setCreateOpen}
-        onSubmit={(values) => {
-          console.log('[admin-action]', 'create', values)
-          setCreateOpen(false)
-          setCreated(true)
+        onOpenChange={(open) => {
+          setCreateOpen(open)
+          if (!open) createAdmin.reset()
         }}
+        onSubmit={handleCreate}
+        isSubmitting={createAdmin.isPending}
+        error={createAdmin.error}
       />
 
       <AdminDetailDrawer

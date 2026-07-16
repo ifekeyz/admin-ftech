@@ -1,16 +1,28 @@
-export type AdminStatus = 'Active' | 'Inactive'
+import type { AdminRole, AdminStatus } from '@/types/admin'
 
-export const ADMIN_ROLES = [
-  'Super Admin',
-  'Operations',
-  'Compliance',
-  'Customer Support',
-  'Finance',
-] as const
+export const ADMIN_ROLE_LABEL: Record<AdminRole, string> = {
+  super_admin: 'Super Admin',
+  support_admin: 'Support Admin',
+  admin: 'Admin',
+}
 
-export type AdminRole = (typeof ADMIN_ROLES)[number]
+export const ADMIN_ROLE_OPTIONS: { value: AdminRole; label: string }[] = [
+  { value: 'super_admin', label: ADMIN_ROLE_LABEL.super_admin },
+  { value: 'support_admin', label: ADMIN_ROLE_LABEL.support_admin },
+  { value: 'admin', label: ADMIN_ROLE_LABEL.admin },
+]
 
-export const ADMIN_STATUSES = ['Active', 'Inactive'] as const
+export const ADMIN_STATUS_LABEL: Record<AdminStatus, string> = {
+  invited: 'Invited',
+  active: 'Active',
+  suspended: 'Suspended',
+}
+
+export const ADMIN_STATUS_COLOR: Record<AdminStatus, string> = {
+  invited: 'text-[#F08C00]',
+  active: 'text-[#2F9E44]',
+  suspended: 'text-[#3A3A3A]',
+}
 
 export interface AdminRow {
   id: string
@@ -26,52 +38,6 @@ export interface AdminDetail {
   email: string
   role: AdminRole
   status: AdminStatus
-}
-
-export const ADMINS: AdminRow[] = [
-  {
-    id: '1',
-    name: 'John Admin',
-    email: 'john@company.com',
-    role: 'Super Admin',
-    status: 'Active',
-  },
-  {
-    id: '2',
-    name: 'Aisha Ops',
-    email: 'aisha@company.com',
-    role: 'Operations',
-    status: 'Active',
-  },
-  {
-    id: '3',
-    name: 'Musa Comp',
-    email: 'musa@company.com',
-    role: 'Compliance',
-    status: 'Inactive',
-  },
-  {
-    id: '4',
-    name: 'Aisha Ops',
-    email: 'aisha@company.com',
-    role: 'Customer Support',
-    status: 'Active',
-  },
-  {
-    id: '5',
-    name: 'Aisha Ops',
-    email: 'aisha@company.com',
-    role: 'Finance',
-    status: 'Active',
-  },
-]
-
-export function getAdminDetail(row: AdminRow): AdminDetail {
-  return {
-    id: row.id,
-    name: row.name,
-    email: 'john@dasamonie.com',
-    role: row.role,
-    status: row.status,
-  }
+  lastLoginAt: string | null
+  createdAt: string | null
 }

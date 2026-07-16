@@ -14,6 +14,8 @@ import KycPage from '@/pages/kyc/KycPage'
 import LoansPage from '@/pages/loans/LoansPage'
 import CompliancePage from '@/pages/compliance/CompliancePage'
 import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
+import FieldAgentsPage from '@/pages/field-agents/FieldAgentsPage'
+import FieldAgentDetailPage from '@/pages/field-agents/FieldAgentDetailPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
 import FailedPendingTransactionsPage from '@/pages/transactions/FailedPendingTransactionsPage'
@@ -40,6 +42,7 @@ const NESTED_PATHS = new Set([
   '/users',
   '/transactions',
   '/settings',
+  '/field-agents',
 ])
 
 const PAGES: Record<string, ReactNode> = {
@@ -147,6 +150,14 @@ export const router = createBrowserRouter([
                     element: <SystemConfigurationPage />,
                   },
                   { path: 'email', element: <EmailSettingsPage /> },
+                ],
+              },
+              {
+                path: '/field-agents',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <FieldAgentsPage /> },
+                  { path: ':staffId', element: <FieldAgentDetailPage /> },
                 ],
               },
               { path: '/profile', element: <ProfilePage /> },

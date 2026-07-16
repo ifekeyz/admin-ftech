@@ -12,7 +12,7 @@ export {
   useRequestPasswordChangeOtp,
   useChangePassword,
 } from './queries/use-auth';
-export { useAdmins } from './queries/use-admins';
+export { useAdmins, useCreateAdmin } from './queries/use-admins';
 export {
   useUsers,
   useAllUsers,
@@ -36,4 +36,8 @@ export {
   useUpdateAdminNotification,
   useDeleteAdminNotification,
 } from './queries/use-admin-notifications';
+export {
+  useFieldAgentReport,
+  useFieldAgentStaffUsers,
+} from './queries/use-field-agents';
 export { useLogout } from './use-logout';
