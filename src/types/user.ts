@@ -9,6 +9,7 @@ export interface UserBasicInfo {
   phoneNumber?: string
   dob?: string
   bvn?: string
+  nin?: string
 }
 
 export interface UserIdentityInfo {
@@ -38,6 +39,13 @@ export interface UserReferral {
   referralBalance?: number
 }
 
+export interface UserKycDocument {
+  submitted?: boolean
+  verified?: boolean
+  documentId?: string
+  documentType?: string
+}
+
 export interface User {
   _id: string
   email: string
@@ -45,7 +53,17 @@ export interface User {
   isVerified: boolean
   isCompleted: boolean
   addedCard?: boolean
+  sudoCardAdded?: boolean
+  isSetPin?: boolean
+  isSetBiometric?: boolean
+  isTransactionPinSet?: boolean
+  isNGNVirtualAccountSet?: boolean
+  isUSDVirtualAccountSet?: boolean
+  isEURVirtualAccountSet?: boolean
+  isGBPVirtualAccountSet?: boolean
+  enableNotification?: boolean
   kycStage?: KycStage
+  kycDocument?: UserKycDocument
   basicInfo?: UserBasicInfo
   identityInfo?: UserIdentityInfo
   addressInfo?: UserAddressInfo

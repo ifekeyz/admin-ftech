@@ -1,3 +1,4 @@
+import { format, subDays } from 'date-fns'
 import {
   DASH,
   formatNaira,
@@ -5,12 +6,28 @@ import {
   formatDateTime,
   formatTime,
 } from '@/lib/utils'
-import type { Transaction } from '@/types/transaction'
+import type { Transaction, TransactionListParams } from '@/types/transaction'
 import type {
   TransactionRow,
   TransactionDetail,
   TxnStatus,
+  DateRangePreset,
 } from './transactions.data'
+
+export function dateRangeForPreset(
+  preset: DateRangePreset
+): Pick<TransactionListParams, 'startDate' | 'endDate'> {
+  if (preset === 'all') return {}
+  const today = new Date()
+  if (preset === 'today') {
+    return { startDate: format(today, 'yyyy-MM-dd'), endDate: format(today, 'yyyy-MM-dd') }
+  }
+  const daysAgo = preset === 'last7' ? 7 : 30
+  return {
+    startDate: format(subDays(today, daysAgo), 'yyyy-MM-dd'),
+    endDate: format(today, 'yyyy-MM-dd'),
+  }
+}
 
 function normalizeStatus(status: string): TxnStatus {
   const s = status.toLowerCase()
@@ -23,7 +40,8 @@ function normalizeStatus(status: string): TxnStatus {
 
 export function mapTransactionToRow(t: Transaction): TransactionRow {
   return {
-    id: t.transactionId,
+    id: t.transactionObjectId ?? t.transactionId,
+    transactionCode: t.transactionId,
     reference: t.reference ?? DASH,
     user: t.user.fullName,
     userEmail: t.user.email,
@@ -37,7 +55,7 @@ export function mapTransactionToRow(t: Transaction): TransactionRow {
 
 export function mapTransactionToDetail(t: Transaction): TransactionDetail {
   return {
-    id: t.transactionId,
+    id: t.transactionObjectId ?? t.transactionId,
     reference: t.reference ?? DASH,
     user: t.user.fullName,
     userEmail: t.user.email,

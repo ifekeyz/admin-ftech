@@ -1,0 +1,139 @@
+import { cn, formatCurrency } from '@/lib/utils'
+import { LoadingState, ErrorState, EmptyState } from '@/components/common'
+import { accountStatusLabel, isFundable } from '@/components/wallets'
+import type { WalletAccountEntry } from '@/types/wallet'
+
+interface UserWalletTabProps {
+  accounts: WalletAccountEntry[] | null | undefined
+  isLoading?: boolean
+  isError?: boolean
+  error?: unknown
+  onRetry?: () => void
+  onFund: () => void
+}
+
+export function UserWalletTab({
+  accounts,
+  isLoading = false,
+  isError = false,
+  error,
+  onRetry,
+  onFund,
+}: UserWalletTabProps) {
+  if (isError) {
+    return <ErrorState error={error} onRetry={onRetry} />
+  }
+
+  if (isLoading) {
+    return <LoadingState label='Loading wallet…' />
+  }
+
+  if (!accounts || accounts.length === 0) {
+    return (
+      <EmptyState
+        title='No wallet found.'
+        description='This user has no virtual accounts on record for this email.'
+      />
+    )
+  }
+
+  const sorted = [...accounts].sort((a) => (a.currency === 'NGN' ? -1 : 1))
+
+  return (
+    <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+      {sorted.map((account) => {
+        const isNgn = account.currency === 'NGN'
+        const fundable = isNgn && isFundable(account)
+        const status = accountStatusLabel(account)
+        const healthy = isFundable(account)
+
+        return (
+          <div
+            key={account._id}
+            className={cn(
+              'flex flex-col gap-3 rounded-[12px] border bg-card p-5',
+              isNgn ? 'border-brand-500' : 'border-[#F1F1F1]'
+            )}
+          >
+            <div className='flex items-center justify-between'>
+              <div className='flex items-center gap-2'>
+                <span className='text-lg font-bold text-foreground'>
+                  {account.currency}
+                </span>
+                {isNgn && (
+                  <span className='rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-700'>
+                    Fundable
+                  </span>
+                )}
+              </div>
+              <span
+                className={cn(
+                  'text-xs font-semibold',
+                  healthy ? 'text-[#2F9E44]' : 'text-destructive'
+                )}
+              >
+                {status}
+              </span>
+            </div>
+
+            <div>
+              <p className='text-2xl font-bold text-foreground'>
+                {formatCurrency(account.accountBalance, account.currency)}
+              </p>
+              <p className='text-xs text-muted-foreground'>
+                Available balance
+              </p>
+            </div>
+
+            <dl className='flex flex-col gap-1.5 text-sm'>
+              <div className='flex items-center justify-between'>
+                <dt className='text-muted-foreground'>Held balance</dt>
+                <dd className='font-medium text-foreground'>
+                  {formatCurrency(account.heldBalance, account.currency)}
+                </dd>
+              </div>
+              <div className='flex items-center justify-between gap-4'>
+                <dt className='shrink-0 text-muted-foreground'>
+                  Account name
+                </dt>
+                <dd className='truncate font-medium text-foreground'>
+                  {account.accountName}
+                </dd>
+              </div>
+              <div className='flex items-center justify-between'>
+                <dt className='text-muted-foreground'>Account number</dt>
+                <dd className='font-medium text-foreground'>
+                  {account.accountNumber}
+                </dd>
+              </div>
+              <div className='flex items-center justify-between'>
+                <dt className='text-muted-foreground'>Bank</dt>
+                <dd className='font-medium text-foreground'>
+                  {account.bankName}
+                </dd>
+              </div>
+            </dl>
+
+            {isNgn && (
+              <>
+                {!fundable && (
+                  <p className='text-xs text-destructive'>
+                    Can't fund this account while it's {status.toLowerCase()}.
+                  </p>
+                )}
+                <button
+                  type='button'
+                  onClick={onFund}
+                  disabled={!fundable}
+                  className='mt-1 w-full rounded-full bg-navy-700 py-2.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:opacity-50'
+                >
+                  Fund {account.currency} Wallet
+                </button>
+              </>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}

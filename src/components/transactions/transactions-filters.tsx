@@ -49,7 +49,7 @@ export function TransactionsFilters({
 
   const set = <K extends keyof TxnFilterValues>(
     key: K,
-    value: TxnFilterValues[K],
+    value: TxnFilterValues[K]
   ) => setValues((prev) => ({ ...prev, [key]: value }))
 
   const handleReset = () => {

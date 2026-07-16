@@ -16,6 +16,7 @@ export interface TransactionUser {
 
 export interface Transaction {
   transactionId: string
+  transactionObjectId?: string
   userId: string
   user: TransactionUser
   transactionType: string

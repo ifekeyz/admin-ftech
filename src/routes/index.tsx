@@ -6,9 +6,9 @@ import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
 import UsersPage from '@/pages/users/UsersPage'
+import UserDetailPage from '@/pages/users/UserDetailPage'
 import BusinessAccountsPage from '@/pages/users/BusinessAccountsPage'
 import BusinessDetailPage from '@/pages/users/BusinessDetailPage'
-import WalletsPage from '@/pages/wallets/WalletsPage'
 import CardsPage from '@/pages/cards/CardsPage'
 import KycPage from '@/pages/kyc/KycPage'
 import LoansPage from '@/pages/loans/LoansPage'
@@ -16,9 +16,13 @@ import CompliancePage from '@/pages/compliance/CompliancePage'
 import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
+import FailedPendingTransactionsPage from '@/pages/transactions/FailedPendingTransactionsPage'
 import VasMonitorPage from '@/pages/transactions/VasMonitorPage'
 import RefundsPage from '@/pages/transactions/RefundsPage'
-import SettingsPage from '@/pages/settings/SettingsPage'
+import FeeConfigurationPage from '@/pages/settings/FeeConfigurationPage'
+import FeatureFlagsPage from '@/pages/settings/FeatureFlagsPage'
+import SystemConfigurationPage from '@/pages/settings/SystemConfigurationPage'
+import EmailSettingsPage from '@/pages/settings/EmailSettingsPage'
 import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
@@ -31,18 +35,21 @@ import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 import { ProtectedRoute, GuestRoute } from '@/components/auth'
 import { RootLayout } from './root-layout'
 
-const NESTED_PATHS = new Set(['/savings', '/users', '/transactions'])
+const NESTED_PATHS = new Set([
+  '/savings',
+  '/users',
+  '/transactions',
+  '/settings',
+])
 
 const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
-  '/wallets': <WalletsPage />,
   '/cards': <CardsPage />,
   '/kyc': <KycPage />,
   '/loans': <LoansPage />,
   '/compliance': <CompliancePage />,
   '/admin-users': <AdminUsersPage />,
   '/audit-logs': <AuditLogsPage />,
-  '/settings': <SettingsPage />,
   '/reports': <ReportsPage />,
 }
 
@@ -90,6 +97,7 @@ export const router = createBrowserRouter([
                     path: 'business/:businessId',
                     element: <BusinessDetailPage />,
                   },
+                  { path: ':userId', element: <UserDetailPage /> },
                 ],
               },
               {
@@ -97,6 +105,10 @@ export const router = createBrowserRouter([
                 element: <Outlet />,
                 children: [
                   { index: true, element: <TransactionsPage /> },
+                  {
+                    path: 'failed-pending',
+                    element: <FailedPendingTransactionsPage />,
+                  },
                   { path: 'vas', element: <VasMonitorPage /> },
                   { path: 'refunds', element: <RefundsPage /> },
                 ],
@@ -122,6 +134,19 @@ export const router = createBrowserRouter([
                     path: 'customers/:customerId',
                     element: <SavingsCustomer360Page />,
                   },
+                ],
+              },
+              {
+                path: '/settings',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <FeeConfigurationPage /> },
+                  { path: 'feature-flags', element: <FeatureFlagsPage /> },
+                  {
+                    path: 'system-configuration',
+                    element: <SystemConfigurationPage />,
+                  },
+                  { path: 'email', element: <EmailSettingsPage /> },
                 ],
               },
               { path: '/profile', element: <ProfilePage /> },

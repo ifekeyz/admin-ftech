@@ -23,7 +23,7 @@ interface TransactionDetailDrawerProps {
   onRetry?: () => void
 }
 
-type ActiveModal = 'flag' | 'reverse' | 'retry' | 'refund' | null
+type ActiveModal = 'flag' | 'reverse' | 'retry' | null
 
 interface SuccessState {
   title: string
@@ -60,16 +60,6 @@ export function TransactionDetailDrawer({
     })
   }
 
-  const handleRefund = (reason: string) => {
-    console.log('[txn-action]', 'refund', transaction?.id, reason)
-    setModal(null)
-    setSuccess({
-      title: 'Refund Requested',
-      description:
-        'This refund has been submitted to the Refunds Queue for review.',
-    })
-  }
-
   return (
     <>
       <DetailDrawer
@@ -93,11 +83,11 @@ export function TransactionDetailDrawer({
           <div className='flex h-full flex-col'>
             <div className='flex-1 overflow-y-auto p-6 sm:py-8'>
               <header className='flex items-start justify-between gap-4'>
-                <div>
+                <div className='min-w-0'>
                   <h2 className='text-xl font-bold text-foreground sm:text-2xl'>
                     Transaction Details
                   </h2>
-                  <p className='mt-1 text-sm text-muted-foreground'>
+                  <p className='mt-1 text-sm break-all text-muted-foreground'>
                     Reference: {transaction.reference}
                   </p>
                 </div>
@@ -162,19 +152,6 @@ export function TransactionDetailDrawer({
               >
                 Reverse Transaction
               </button>
-              {transaction.flagIssue ? (
-                <p className='rounded-[8px] bg-destructive/10 p-3 text-center text-xs font-medium text-destructive'>
-                  Refunds are disabled for fraud-flagged transactions.
-                </p>
-              ) : (
-                <button
-                  type='button'
-                  onClick={() => setModal('refund')}
-                  className='rounded-full border border-navy-700 bg-card py-3.5 text-sm font-semibold text-navy-700 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'
-                >
-                  Initiate Refund
-                </button>
-              )}
             </footer>
           </div>
         )}
@@ -196,15 +173,6 @@ export function TransactionDetailDrawer({
         label='Reason:'
         confirmLabel='Reverse'
         onSubmit={handleReverse}
-      />
-
-      <NoteDialog
-        open={modal === 'refund'}
-        onOpenChange={(value) => !value && setModal(null)}
-        title='Initiate Refund'
-        label='Reason for refund:'
-        confirmLabel='Submit for Review'
-        onSubmit={handleRefund}
       />
 
       <RetryTransactionDialog

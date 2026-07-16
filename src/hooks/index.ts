@@ -29,4 +29,11 @@ export {
   useKycDocument,
   useReviewKyc,
 } from './queries/use-kyc';
+export { useWalletByEmail, useFundWallet } from './queries/use-wallets';
+export {
+  useAdminNotifications,
+  useCreateAdminNotification,
+  useUpdateAdminNotification,
+  useDeleteAdminNotification,
+} from './queries/use-admin-notifications';
 export { useLogout } from './use-logout';
