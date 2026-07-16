@@ -5,12 +5,12 @@ import { type TransactionRow } from './transactions.data'
 
 export const TRANSACTION_COLUMNS: ResponsiveColumn<TransactionRow>[] = [
   {
-    key: 'reference',
-    header: 'Reference',
+    key: 'id',
+    header: 'Transaction ID',
     collapsible: true,
     headerClassName: 'w-[150px]',
     cellClassName: 'truncate',
-    render: (r) => <TruncateTooltip value={r.reference} />,
+    render: (r) => <TruncateTooltip value={r.id} />,
   },
   {
     key: 'user',

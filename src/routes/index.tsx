@@ -17,6 +17,7 @@ import CompliancePage from '@/pages/compliance/CompliancePage'
 import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
+import FailedPendingTransactionsPage from '@/pages/transactions/FailedPendingTransactionsPage'
 import VasMonitorPage from '@/pages/transactions/VasMonitorPage'
 import RefundsPage from '@/pages/transactions/RefundsPage'
 import SettingsPage from '@/pages/settings/SettingsPage'
@@ -99,6 +100,10 @@ export const router = createBrowserRouter([
                 element: <Outlet />,
                 children: [
                   { index: true, element: <TransactionsPage /> },
+                  {
+                    path: 'failed-pending',
+                    element: <FailedPendingTransactionsPage />,
+                  },
                   { path: 'vas', element: <VasMonitorPage /> },
                   { path: 'refunds', element: <RefundsPage /> },
                 ],
