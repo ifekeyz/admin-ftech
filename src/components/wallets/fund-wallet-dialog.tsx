@@ -49,11 +49,16 @@ export function FundWalletDialog({
 
   const submit = (values: FundWalletValues) => {
     onSubmit(values)
-    reset(DEFAULT_VALUES)
   }
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) reset(DEFAULT_VALUES)
+        onOpenChange(next)
+      }}
+    >
       <Dialog.Portal>
         <Dialog.Backdrop className='fixed inset-0 z-60 bg-black/40 backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0' />
         <Dialog.Popup
