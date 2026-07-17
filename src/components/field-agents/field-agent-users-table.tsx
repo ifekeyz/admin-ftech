@@ -13,6 +13,8 @@ export function FieldAgentUsersTable({ rows, className }: FieldAgentUsersTablePr
       columns={FIELD_AGENT_USER_COLUMNS}
       rows={rows}
       getRowKey={(r) => r.id}
+      fixedLayout
+      minWidth={1100}
       className={className}
     />
   )

@@ -8,13 +8,20 @@ interface FieldAgentsTableProps {
   className?: string
 }
 
-export function FieldAgentsTable({ rows, onView, className }: FieldAgentsTableProps) {
+export function FieldAgentsTable({
+  rows,
+  onView,
+  className,
+}: FieldAgentsTableProps) {
   return (
     <ResponsiveTable
       columns={FIELD_AGENT_COLUMNS}
       rows={rows}
       getRowKey={(r) => r.id}
+      fixedLayout
+      minWidth={1090}
       className={className}
+      actionClassName='w-[90px] whitespace-nowrap'
       renderActions={(row) => (
         <button
           type='button'

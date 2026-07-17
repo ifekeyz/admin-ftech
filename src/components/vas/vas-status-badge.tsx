@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils'
-import type { VasTxnStatus } from '@/types/vas'
-import { VAS_STATUS_BADGE_STYLES, VAS_STATUS_LABELS } from './vas-labels.data'
+import type { VasTransactionStatus } from '@/types/vas'
+import { VAS_STATUS_BADGE_STYLES, VAS_STATUS_LABEL } from './vas.data'
 
 interface VasStatusBadgeProps {
-  status: VasTxnStatus
+  status: VasTransactionStatus
   className?: string
 }
 
@@ -13,10 +13,10 @@ export function VasStatusBadge({ status, className }: VasStatusBadgeProps) {
       className={cn(
         'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
         VAS_STATUS_BADGE_STYLES[status],
-        className,
+        className
       )}
     >
-      {VAS_STATUS_LABELS[status]}
+      {VAS_STATUS_LABEL[status]}
     </span>
   )
 }

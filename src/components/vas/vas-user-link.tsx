@@ -1,16 +1,28 @@
 import { useNavigate } from 'react-router-dom'
-import type { VasTransaction } from '@/types/vas'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import type { VasTransactionRow } from './vas.data'
 
-export function VasUserLink({ txn }: { txn: VasTransaction }) {
+export function VasUserLink({ row }: { row: VasTransactionRow }) {
   const navigate = useNavigate()
 
   return (
-    <button
-      type='button'
-      onClick={() => navigate(`/users?user=${txn.userId}`)}
-      className='text-left font-medium text-navy-700 underline-offset-2 outline-none hover:underline focus-visible:underline'
-    >
-      {txn.userName}
-    </button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type='button'
+            onClick={() => navigate(`/users?user=${row.userId}`)}
+            className='block max-w-full truncate text-left font-medium text-navy-700 underline-offset-2 outline-none hover:underline focus-visible:underline'
+          />
+        }
+      >
+        {row.userName}
+      </TooltipTrigger>
+      <TooltipContent>{row.userName}</TooltipContent>
+    </Tooltip>
   )
 }

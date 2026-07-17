@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { buildPages } from '@/lib/buildPages'
 import { cn } from '@/lib/utils'
 
@@ -17,15 +18,25 @@ export function Pagination({
   siblingCount = 1,
 }: PaginationProps) {
   const items = buildPages(page, totalPages, siblingCount)
+  const anchorRef = useRef<HTMLDivElement>(null)
+
+  const goToPage = (next: number) => {
+    onPageChange(next)
+    const scrollParent = anchorRef.current?.closest('.overflow-y-auto')
+    scrollParent?.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   return (
-    <div className='flex flex-col items-center justify-between gap-4 sm:flex-row'>
+    <div
+      ref={anchorRef}
+      className='flex flex-col items-center justify-between gap-4 sm:flex-row'
+    >
       <p className='text-sm text-[#3A3A3A]'>{rangeLabel}</p>
 
       <div className='flex items-center gap-2'>
         <button
           type='button'
-          onClick={() => onPageChange(page - 1)}
+          onClick={() => goToPage(page - 1)}
           disabled={page <= 1}
           className='min-h-11 rounded-[8px] border border-[#D2D2D2] bg-card px-4 py-2 text-sm font-medium text-[#3A3A3A] outline-none transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-3'
         >
@@ -50,7 +61,7 @@ export function Pagination({
               <button
                 key={item}
                 type='button'
-                onClick={() => onPageChange(item)}
+                onClick={() => goToPage(item)}
                 aria-current={item === page ? 'page' : undefined}
                 className={cn(
                   'size-9 rounded-lg border text-sm font-medium outline-none transition-colors',
@@ -67,7 +78,7 @@ export function Pagination({
 
         <button
           type='button'
-          onClick={() => onPageChange(page + 1)}
+          onClick={() => goToPage(page + 1)}
           disabled={page >= totalPages}
           className='min-h-11 rounded-[8px] border border-[#D2D2D2] bg-card px-4 py-2 text-sm font-medium text-[#3A3A3A] outline-none transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-0 sm:px-3'
         >

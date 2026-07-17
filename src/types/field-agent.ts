@@ -36,3 +36,28 @@ export interface FieldAgentSummary {
   state: string
   accountManagerIdentity: string
 }
+
+export interface FieldAgentUserStats {
+  totalUsers: number
+  completedUsers: number
+  pendingUsers: number
+  kycVerifiedUsers: number
+  safeHavenUsers: number
+  conversionRate: string
+  accountTypes: {
+    individual: number
+    business: number
+  }
+  kycBreakdown: {
+    none: number
+    tier1: number
+    tier2: number
+    tier3: number
+  }
+  virtualAccounts: {
+    ngn: number
+    usd: number
+    eur: number
+    gbp: number
+  }
+}

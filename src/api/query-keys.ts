@@ -38,6 +38,11 @@ export const queryKeys = {
     detail: (id: string) =>
       [...queryKeys.adminNotifications.root(), 'detail', id] as const,
   },
+  vasTransactions: {
+    root: () => ['vas-transactions'] as const,
+    list: (params?: object) =>
+      [...queryKeys.vasTransactions.root(), 'list', params ?? {}] as const,
+  },
   fieldAgents: {
     root: () => ['field-agents'] as const,
     report: (params?: object) =>

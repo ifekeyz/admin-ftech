@@ -1,11 +1,11 @@
 import Eye2Icon from '@/assets/svgs/Eye2Icon'
 import { ResponsiveTable } from '@/components/common'
 import { VAS_STREAM_COLUMNS } from './vas-stream-table.columns'
-import type { VasTransaction } from '@/types/vas'
+import type { VasTransactionRow } from './vas.data'
 
 interface VasStreamTableProps {
-  rows: VasTransaction[]
-  onReview: (row: VasTransaction) => void
+  rows: VasTransactionRow[]
+  onReview: (row: VasTransactionRow) => void
   className?: string
 }
 
@@ -20,7 +20,9 @@ export function VasStreamTable({
       columns={VAS_STREAM_COLUMNS}
       rows={rows}
       getRowKey={(r) => r.id}
-      minWidth={880}
+      fixedLayout
+      minWidth={1000}
+      actionClassName='w-[110px] whitespace-nowrap'
       renderActions={(row) => (
         <button
           type='button'
