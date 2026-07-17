@@ -1,39 +1,46 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useSearchParams } from 'react-router-dom'
-import { usePageHeader } from '@/hooks'
-import { EmptyState, Pagination } from '@/components/common'
+import { usePageHeader, useVasTransactions } from '@/hooks'
 import {
-  VasFilters,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+  Pagination,
+} from '@/components/common'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { TransactionDetailDrawer } from '@/components/transactions'
+import {
+  VasBreakdownSummary,
   VasStreamTable,
-  FraudRulesDrawer,
-  FraudActionDrawer,
-  VAS_STREAM,
-  VAS_TOTAL,
-  VAS_PAGE_SIZE,
-  FRAUD_RULES,
-  type VasFilterValues,
+  VAS_STATUS_LABEL,
+  VAS_STATUS_OPTIONS,
+  mapVasTransactionToRow,
+  mapVasTransactionToTransactionDetail,
+  type VasTransactionRow,
 } from '@/components/vas'
-import type { FraudRule, VasTransaction } from '@/types/vas'
+import type { VasTransactionItem, VasTransactionStatus } from '@/types/vas'
+
+const PAGE_SIZE = 20
 
 export default function VasMonitorPage() {
   usePageHeader(
     'Value-Added Services',
-    'Monitor VAS transactions and manage fraud rules',
+    'Monitor airtime, data, cable and electricity transactions'
   )
 
   const [page, setPage] = useState(1)
-  const [filters, setFilters] = useState<VasFilterValues | null>(null)
-  const [rules, setRules] = useState<FraudRule[]>(FRAUD_RULES)
+  const [status, setStatus] = useState<VasTransactionStatus | 'all'>('all')
   const [searchParams, setSearchParams] = useSearchParams()
 
   const selectedTxnId = searchParams.get('txn')
   const drawerOpen = selectedTxnId !== null
-  const selected = selectedTxnId
-    ? (VAS_STREAM.find((t) => t.id === selectedTxnId) ?? null)
-    : null
-
-  const rulesDrawerOpen = searchParams.get('rules') === 'open'
 
   const setSelectedTxnId = (id: string | null) => {
     setSearchParams(
@@ -43,64 +50,38 @@ export default function VasMonitorPage() {
         else next.delete('txn')
         return next
       },
-      { replace: true },
+      { replace: true }
     )
   }
 
-  const setRulesDrawerOpen = (open: boolean) => {
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (open) next.set('rules', 'open')
-        else next.delete('rules')
-        return next
-      },
-      { replace: true },
-    )
-  }
-
-  const rows = useMemo(() => {
-    if (!filters) return VAS_STREAM
-
-    const term = filters.search.trim().toLowerCase()
-
-    return VAS_STREAM.filter((row) => {
-      if (term) {
-        const haystack = `${row.id} ${row.userName} ${row.biller}`.toLowerCase()
-        if (!haystack.includes(term)) return false
-      }
-      if (filters.service !== 'all' && row.service !== filters.service)
-        return false
-      if (filters.status !== 'all' && row.status !== filters.status)
-        return false
-      if (filters.flaggedOnly && !row.flag) return false
-      return true
+  const { data, isLoading, isFetching, isError, error, refetch } =
+    useVasTransactions({
+      page,
+      limit: PAGE_SIZE,
+      status: status === 'all' ? undefined : status,
     })
-  }, [filters])
 
-  const hasActiveFilters = Boolean(
-    filters &&
-    (filters.search.trim() ||
-      filters.service !== 'all' ||
-      filters.status !== 'all' ||
-      filters.flaggedOnly),
-  )
+  const items = useMemo<VasTransactionItem[]>(() => data?.items ?? [], [data])
+  const total = data?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
+  const rangeEnd = (page - 1) * PAGE_SIZE + items.length
 
-  const totalPages = Math.ceil(VAS_TOTAL / VAS_PAGE_SIZE)
-  const rangeStart = (page - 1) * VAS_PAGE_SIZE + 1
-  const rangeEnd = rangeStart + Math.min(VAS_PAGE_SIZE, rows.length) - 1
+  const rows = useMemo(() => items.map(mapVasTransactionToRow), [items])
 
-  const handleReview = (row: VasTransaction) => {
+  const selected = useMemo(() => {
+    const raw = selectedTxnId
+      ? items.find((i) => i.transactionObjectId === selectedTxnId)
+      : undefined
+    return raw ? mapVasTransactionToTransactionDetail(raw) : null
+  }, [selectedTxnId, items])
+
+  const handleReview = (row: VasTransactionRow) => {
     setSelectedTxnId(row.id)
   }
 
-  const handleApply = (values: VasFilterValues) => {
-    setFilters(values)
-    setPage(1)
-  }
-
-  const handleReset = () => {
-    setFilters(null)
+  const handleStatusChange = (value: VasTransactionStatus | 'all') => {
+    setStatus(value)
     setPage(1)
   }
 
@@ -111,39 +92,65 @@ export default function VasMonitorPage() {
       </Helmet>
 
       <div className='flex flex-1 flex-col gap-5'>
-        <VasFilters onApply={handleApply} onReset={handleReset} />
+        {data && <VasBreakdownSummary breakdown={data.breakdown} />}
 
         <div className='flex flex-1 flex-col gap-6 rounded-[16px] bg-card p-5 sm:p-6'>
-          <div className='flex items-center justify-between gap-4'>
+          <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
             <h2 className='text-lg font-bold text-foreground sm:text-xl'>
               VAS Transaction Stream
             </h2>
-            <button
-              type='button'
-              onClick={() => setRulesDrawerOpen(true)}
-              className='shrink-0 rounded-full border border-navy-700 px-5 py-2.5 text-sm font-semibold text-navy-700 outline-none transition-colors hover:bg-navy-700/5 focus-visible:ring-2 focus-visible:ring-navy-700/40'
+            <Select
+              value={status}
+              onValueChange={(v) =>
+                handleStatusChange((v ?? 'all') as VasTransactionStatus | 'all')
+              }
             >
-              Fraud Rule Configuration
-            </button>
+              <SelectTrigger
+                aria-label='Filter by status'
+                className='h-11! w-full rounded-[8px] border-[#E7E7E7] bg-[#F6F6F6] px-4 text-sm sm:w-[200px]'
+              >
+                <SelectValue placeholder='All Statuses'>
+                  {(value: string | null) =>
+                    value && value !== 'all'
+                      ? VAS_STATUS_LABEL[value as VasTransactionStatus]
+                      : 'All Statuses'
+                  }
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='all'>All Statuses</SelectItem>
+                {VAS_STATUS_OPTIONS.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {VAS_STATUS_LABEL[s]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
-          {rows.length === 0 ? (
+          {isError ? (
+            <ErrorState error={error} onRetry={() => refetch()} />
+          ) : isLoading ? (
+            <LoadingState label='Loading VAS transactions…' />
+          ) : rows.length === 0 ? (
             <EmptyState
-              title='No transactions found.'
+              title='No transactions found'
               description={
-                hasActiveFilters
-                  ? 'No transactions match your filters. Try adjusting or resetting them.'
+                status !== 'all'
+                  ? 'No transactions match this status filter.'
                   : 'There are no VAS transactions to display yet.'
               }
             />
           ) : (
-            <div className='flex flex-1 flex-col'>
+            <div
+              className={`flex flex-1 flex-col ${isFetching ? 'pointer-events-none opacity-50 transition-opacity' : 'transition-opacity'}`}
+            >
               <VasStreamTable rows={rows} onReview={handleReview} />
               <div className='mt-auto pt-6'>
                 <Pagination
                   page={page}
                   totalPages={totalPages}
-                  rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${VAS_TOTAL}`}
+                  rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${total}`}
                   onPageChange={setPage}
                 />
               </div>
@@ -152,20 +159,11 @@ export default function VasMonitorPage() {
         </div>
       </div>
 
-      <FraudActionDrawer
-        txn={selected}
+      <TransactionDetailDrawer
+        transaction={selected}
         open={drawerOpen}
         onOpenChange={(open) => {
           if (!open) setSelectedTxnId(null)
-        }}
-      />
-
-      <FraudRulesDrawer
-        rules={rules}
-        onChange={setRules}
-        open={rulesDrawerOpen}
-        onOpenChange={(open) => {
-          if (!open) setRulesDrawerOpen(false)
         }}
       />
     </>

@@ -20,7 +20,7 @@ export function UserKycTab({ user }: UserKycTabProps) {
           },
           { label: 'Tier:', value: user.kyc.tier },
           {
-            label: 'Verified:',
+            label: 'Account Verified:',
             value: user.kyc.verified ? 'Yes' : 'No',
             valueClassName: user.kyc.verified
               ? 'text-[#2F9E44]'
