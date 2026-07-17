@@ -59,6 +59,14 @@ export function formatNaira(value?: number | null): string {
   })}`
 }
 
+export function formatNairaCompact(value?: number | null): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return DASH
+  return `₦${new Intl.NumberFormat('en-NG', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value)}`
+}
+
 const CURRENCY_SYMBOLS: Record<string, string> = {
   NGN: '₦',
   USD: '$',

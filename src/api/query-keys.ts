@@ -43,6 +43,15 @@ export const queryKeys = {
     list: (params?: object) =>
       [...queryKeys.vasTransactions.root(), 'list', params ?? {}] as const,
   },
+  dashboard: {
+    root: () => ['dashboard'] as const,
+    transactionVolume: (params?: object) =>
+      [
+        ...queryKeys.dashboard.root(),
+        'transaction-volume',
+        params ?? {},
+      ] as const,
+  },
   fieldAgents: {
     root: () => ['field-agents'] as const,
     report: (params?: object) =>

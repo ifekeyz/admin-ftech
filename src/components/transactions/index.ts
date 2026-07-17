@@ -4,7 +4,11 @@ export {
 } from './transactions-filters'
 export { FailedPendingFilters } from './failed-pending-filters'
 export { TransactionsTable } from './transactions-table'
-export { USER_SCOPED_TRANSACTION_COLUMNS } from './transactions-table.columns'
+export { TxnStatusText } from './txn-status-text'
+export {
+  TRANSACTION_COLUMNS,
+  USER_SCOPED_TRANSACTION_COLUMNS,
+} from './transactions-table.columns'
 export { ExportMenu } from './export-menu'
 export { TransactionDetailDrawer } from './transaction-detail-drawer'
 export {

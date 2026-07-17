@@ -1,80 +1,49 @@
-import KycIcon from '@/assets/svgs/KycIcon'
+import type {
+  TransactionVolumeCategory,
+  TransactionVolumePeriod,
+} from '@/types/dashboard'
 
-export interface StatCardData {
+export const TRANSACTION_VOLUME_PERIOD_OPTIONS: {
+  value: TransactionVolumePeriod
   label: string
-  value: string
-  icon?: React.ReactNode
-}
-
-export const STATS: StatCardData[] = [
-  { label: 'Transaction Volume', value: '₦ 250,000.00' },
-  {
-    label: 'KYC Queue',
-    value: '348',
-    icon: (
-      <span className='size-8'>
-        <KycIcon />
-      </span>
-    ),
-  },
-  { label: 'Pending Approvals', value: '56' },
+}[] = [
+  { value: 'today', label: 'Today' },
+  { value: '7days', label: '7 Days' },
+  { value: 'all_time', label: 'All Time' },
+  { value: 'enter_date', label: 'Date' },
+  { value: 'enter_year', label: 'Year' },
 ]
 
-export type LoanStatus = 'At Risk' | 'Overdue'
-
-export interface LoanRow {
-  id: string
-  loanId: string
-  user: string
-  amount: string
-  dueDate: string
-  status: LoanStatus
+export const TRANSACTION_VOLUME_CATEGORY_LABEL: Record<
+  TransactionVolumeCategory,
+  string
+> = {
+  transfer: 'Transfer',
+  vas: 'VAS',
+  conversion: 'Conversion',
+  card: 'Card',
+  printing: 'Printing',
+  other: 'Other',
 }
 
-export const LOAN_SUMMARY = { atRisk: 20, overdue: 16 }
+export const TRANSACTION_VOLUME_CATEGORY_COLOR: Record<
+  TransactionVolumeCategory,
+  string
+> = {
+  transfer: '#0B2545',
+  card: '#4E6E96',
+  vas: '#A1CF70',
+  conversion: '#6B8A4B',
+  printing: '#D2D2D2',
+  other: '#ADADAD',
+}
 
-export const LOANS: LoanRow[] = [
-  {
-    id: '1',
-    loanId: 'LN001',
-    user: 'John Doe',
-    amount: '₦20,000',
-    dueDate: '1 Mar',
-    status: 'At Risk',
-  },
-  {
-    id: '2',
-    loanId: 'LN001',
-    user: 'John Doe',
-    amount: '₦10,000',
-    dueDate: '1 Apr',
-    status: 'Overdue',
-  },
-  {
-    id: '3',
-    loanId: 'LN001',
-    user: 'John Doe',
-    amount: '₦6,000',
-    dueDate: '1 Mar',
-    status: 'At Risk',
-  },
-  {
-    id: '4',
-    loanId: 'LN001',
-    user: 'John Doe',
-    amount: '₦8,000',
-    dueDate: '1 Apr',
-    status: 'Overdue',
-  },
-  {
-    id: '5',
-    loanId: 'LN001',
-    user: 'John Doe',
-    amount: '₦8,000',
-    dueDate: '1 Apr',
-    status: 'Overdue',
-  },
-]
+const CURRENT_YEAR = new Date().getFullYear()
+
+export const TRANSACTION_VOLUME_YEAR_OPTIONS = Array.from(
+  { length: 6 },
+  (_, i) => String(CURRENT_YEAR - i),
+)
 
 export type FlagStatus = 'Under Review' | 'Flagged' | 'Investigating'
 

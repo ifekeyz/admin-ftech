@@ -41,4 +41,5 @@ export {
   useFieldAgentReport,
   useFieldAgentStaffUsers,
 } from './queries/use-field-agents';
+export { useTransactionVolume } from './queries/use-dashboard';
 export { useLogout } from './use-logout';
