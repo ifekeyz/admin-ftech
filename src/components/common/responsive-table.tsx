@@ -27,6 +27,7 @@ interface ResponsiveTableProps<T> {
   headerClassName?: string
   className?: string
   fixedLayout?: boolean
+  onRowClick?: (row: T) => void
 }
 
 export function ResponsiveTable<T>({
@@ -42,13 +43,14 @@ export function ResponsiveTable<T>({
   headerClassName = 'font-bold',
   className,
   fixedLayout = false,
+  onRowClick,
 }: ResponsiveTableProps<T>) {
   const primary = columns.find((c) => c.primary)
   const basicColumns = columns.filter(
-    (c) => !c.primary && !c.hideOnMobile && !c.collapsible
+    (c) => !c.primary && !c.hideOnMobile && !c.collapsible,
   )
   const collapsibleColumns = columns.filter(
-    (c) => !c.primary && !c.hideOnMobile && c.collapsible
+    (c) => !c.primary && !c.hideOnMobile && c.collapsible,
   )
 
   return (
@@ -59,7 +61,7 @@ export function ResponsiveTable<T>({
           className={cn(
             'w-full border-collapse',
             fixedLayout && 'table-fixed',
-            tableTextClassName
+            tableTextClassName,
           )}
           style={{ minWidth }}
         >
@@ -75,7 +77,7 @@ export function ResponsiveTable<T>({
                     !renderActions &&
                       index === columns.length - 1 &&
                       'rounded-r-[8px]',
-                    col.headerClassName
+                    col.headerClassName,
                   )}
                 >
                   {col.header}
@@ -87,7 +89,7 @@ export function ResponsiveTable<T>({
                     cellPadding,
                     'rounded-r-[8px]',
                     headerClassName,
-                    actionClassName
+                    actionClassName,
                   )}
                 >
                   {actionHeader}
@@ -99,7 +101,11 @@ export function ResponsiveTable<T>({
             {rows.map((row) => (
               <tr
                 key={getRowKey(row)}
-                className='border-b border-[#F1F1F1] last:border-0'
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                className={cn(
+                  'border-b border-[#F1F1F1] last:border-0',
+                  onRowClick && 'cursor-pointer hover:bg-muted/60',
+                )}
               >
                 {columns.map((col) => (
                   <td
@@ -107,7 +113,7 @@ export function ResponsiveTable<T>({
                     className={cn(
                       cellPadding,
                       'text-foreground',
-                      col.cellClassName
+                      col.cellClassName,
                     )}
                   >
                     {col.render(row)}
@@ -134,6 +140,7 @@ export function ResponsiveTable<T>({
             basicColumns={basicColumns}
             collapsibleColumns={collapsibleColumns}
             renderActions={renderActions}
+            onRowClick={onRowClick}
           />
         ))}
       </div>
@@ -147,6 +154,7 @@ interface MobileCardProps<T> {
   basicColumns: ResponsiveColumn<T>[]
   collapsibleColumns: ResponsiveColumn<T>[]
   renderActions?: (row: T) => ReactNode
+  onRowClick?: (row: T) => void
 }
 
 function MobileRow<T>({ col, row }: { col: ResponsiveColumn<T>; row: T }) {
@@ -168,12 +176,19 @@ function MobileCard<T>({
   basicColumns,
   collapsibleColumns,
   renderActions,
+  onRowClick,
 }: MobileCardProps<T>) {
   const [expanded, setExpanded] = useState(false)
   const hasMore = collapsibleColumns.length > 0
 
   return (
-    <div className='flex flex-col gap-3 rounded-[12px] border border-[#F1F1F1] p-4'>
+    <div
+      onClick={onRowClick ? () => onRowClick(row) : undefined}
+      className={cn(
+        'flex flex-col gap-3 rounded-[12px] border border-[#F1F1F1] p-4',
+        onRowClick && 'cursor-pointer',
+      )}
+    >
       {primary && (
         <div className='text-base font-bold text-foreground'>
           {primary.render(row)}
@@ -193,7 +208,10 @@ function MobileCard<T>({
       {hasMore && (
         <button
           type='button'
-          onClick={() => setExpanded((v) => !v)}
+          onClick={(e) => {
+            e.stopPropagation()
+            setExpanded((v) => !v)
+          }}
           aria-expanded={expanded}
           className='flex items-center gap-1 self-start text-sm font-medium text-brand-600 outline-none'
         >
@@ -201,14 +219,17 @@ function MobileCard<T>({
           <ChevronDown
             className={cn(
               'size-4 transition-transform',
-              expanded && 'rotate-180'
+              expanded && 'rotate-180',
             )}
           />
         </button>
       )}
 
       {renderActions && (
-        <div className='mt-1 border-t border-[#F1F1F1] pt-3 [&>button]:min-h-11 [&>button]:w-full [&>button]:justify-center'>
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className='mt-1 border-t border-[#F1F1F1] pt-3 [&>button]:min-h-11 [&>button]:w-full [&>button]:justify-center'
+        >
           {renderActions(row)}
         </div>
       )}
