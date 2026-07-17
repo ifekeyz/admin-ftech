@@ -1,6 +1,5 @@
-import { type ResponsiveColumn } from '@/components/common'
+import { type ResponsiveColumn, TruncateTooltip } from '@/components/common'
 import { TxnStatusText } from './txn-status-text'
-import { TruncateTooltip } from './truncate-tooltip'
 import { type TransactionRow } from './transactions.data'
 
 export const TRANSACTION_COLUMNS: ResponsiveColumn<TransactionRow>[] = [

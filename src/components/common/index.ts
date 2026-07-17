@@ -18,3 +18,4 @@ export {
 } from './responsive-table'
 export { DetailDrawer } from './detail-drawer'
 export { AmountInput } from './amount-input'
+export { TruncateTooltip } from './truncate-tooltip'

@@ -1,26 +1,42 @@
-import { type ResponsiveColumn } from '@/components/common'
+import { type ResponsiveColumn, TruncateTooltip } from '@/components/common'
 import { cn } from '@/lib/utils'
 import { type OnboardedUserRow } from './field-agents.data'
 
 export const FIELD_AGENT_USER_COLUMNS: ResponsiveColumn<OnboardedUserRow>[] = [
-  { key: 'name', header: 'Name', primary: true, render: (r) => r.name },
+  {
+    key: 'name',
+    header: 'Name',
+    primary: true,
+    headerClassName: 'w-[200px]',
+    cellClassName: 'truncate',
+    render: (r) => <TruncateTooltip value={r.name} />,
+  },
   {
     key: 'email',
     header: 'Email',
     collapsible: true,
-    cellClassName: 'text-muted-foreground',
+    headerClassName: 'w-[260px]',
+    cellClassName: 'truncate text-muted-foreground',
     render: (r) => r.email,
   },
   {
     key: 'phoneNumber',
     header: 'Phone',
     collapsible: true,
+    headerClassName: 'w-[160px] whitespace-nowrap',
+    cellClassName: 'truncate',
     render: (r) => r.phoneNumber,
   },
-  { key: 'kycTier', header: 'KYC Tier', render: (r) => r.kycTier },
+  {
+    key: 'kycTier',
+    header: 'KYC Tier',
+    headerClassName: 'w-[110px] whitespace-nowrap',
+    render: (r) => r.kycTier,
+  },
   {
     key: 'isCompleted',
     header: 'Onboarding',
+    headerClassName: 'w-[130px] whitespace-nowrap',
     render: (r) => (
       <span
         className={cn(
@@ -35,6 +51,7 @@ export const FIELD_AGENT_USER_COLUMNS: ResponsiveColumn<OnboardedUserRow>[] = [
   {
     key: 'hasSafeHavenAccount',
     header: 'SafeHaven',
+    headerClassName: 'w-[110px] whitespace-nowrap',
     render: (r) => (
       <span
         className={cn(
@@ -50,6 +67,8 @@ export const FIELD_AGENT_USER_COLUMNS: ResponsiveColumn<OnboardedUserRow>[] = [
     key: 'createdAt',
     header: 'Joined',
     collapsible: true,
+    headerClassName: 'w-[130px] whitespace-nowrap',
+    cellClassName: 'truncate',
     render: (r) => r.createdAt,
   },
 ]

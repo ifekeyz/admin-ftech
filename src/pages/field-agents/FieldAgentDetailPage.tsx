@@ -29,7 +29,10 @@ export default function FieldAgentDetailPage() {
       safeHavenOnly: safeHavenOnly || undefined,
     })
 
-  usePageHeader(data?.staff.fullName ?? 'Field Agent', 'Users onboarded by this agent')
+  usePageHeader(
+    data?.staff.fullName ?? 'Field Agent',
+    'Users onboarded by this agent',
+  )
 
   const users = useMemo(() => data?.items ?? [], [data])
   const total = data?.total ?? 0
@@ -62,7 +65,9 @@ export default function FieldAgentDetailPage() {
         ) : (
           data && (
             <>
-              {data.staff && <FieldAgentHeader staff={data.staff} />}
+              {data.staff && (
+                <FieldAgentHeader staff={data.staff} stats={data.stats} />
+              )}
 
               <div className='flex flex-1 flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
                 <div className='flex items-center justify-between gap-4'>

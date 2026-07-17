@@ -4,6 +4,7 @@ import type {
   FieldAgent,
   FieldAgentOnboardedUser,
   FieldAgentSummary,
+  FieldAgentUserStats,
 } from '@/types/field-agent'
 
 interface FieldAgentPagination {
@@ -13,15 +14,24 @@ interface FieldAgentPagination {
   totalPages: number
 }
 
-interface FieldAgentListEnvelope {
+interface FieldAgentListInner {
   data: FieldAgent[]
   pagination: FieldAgentPagination
 }
 
-interface FieldAgentUsersEnvelope {
-  data: FieldAgentOnboardedUser[]
+interface FieldAgentListEnvelope {
+  data: FieldAgentListInner
+}
+
+interface FieldAgentUsersInner {
   staff: FieldAgentSummary
+  stats: FieldAgentUserStats
+  data: FieldAgentOnboardedUser[]
   pagination: FieldAgentPagination
+}
+
+interface FieldAgentUsersEnvelope {
+  data: FieldAgentUsersInner
 }
 
 export interface StaffUsersParams extends PaginationParams {
@@ -30,6 +40,7 @@ export interface StaffUsersParams extends PaginationParams {
 
 export interface StaffUsersResult extends Paginated<FieldAgentOnboardedUser> {
   staff: FieldAgentSummary
+  stats: FieldAgentUserStats
 }
 
 export const fieldAgentsApi = {
@@ -37,14 +48,15 @@ export const fieldAgentsApi = {
     params?: PaginationParams,
   ): Promise<Paginated<FieldAgent>> => {
     const envelope = await envelopeClient.get<never, FieldAgentListEnvelope>(
-      '/admin/staff/report',
+      '/staff/report',
       { params },
     )
+    const inner = envelope.data
     return {
-      items: envelope.data,
-      page: envelope.pagination.page,
-      limit: envelope.pagination.limit,
-      total: envelope.pagination.total,
+      items: inner.data,
+      page: inner.pagination.page,
+      limit: inner.pagination.limit,
+      total: inner.pagination.total,
     }
   },
 
@@ -53,15 +65,17 @@ export const fieldAgentsApi = {
     params?: StaffUsersParams,
   ): Promise<StaffUsersResult> => {
     const envelope = await envelopeClient.get<never, FieldAgentUsersEnvelope>(
-      `/admin/staff/${staffId}/users`,
+      `/staff/${staffId}/users`,
       { params },
     )
+    const inner = envelope.data
     return {
-      staff: envelope.staff,
-      items: envelope.data,
-      page: envelope.pagination.page,
-      limit: envelope.pagination.limit,
-      total: envelope.pagination.total,
+      staff: inner.staff,
+      stats: inner.stats,
+      items: inner.data,
+      page: inner.pagination.page,
+      limit: inner.pagination.limit,
+      total: inner.pagination.total,
     }
   },
 }
