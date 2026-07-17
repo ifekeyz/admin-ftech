@@ -300,6 +300,7 @@ export default function UserDetailPage() {
         amount: Number(values.amount.replace(/[,\s]/g, '')),
         reason: values.reason,
       })
+      await walletQuery.refetch()
       setFundOpen(false)
       setSuccess({
         title: 'Wallet Funded',
