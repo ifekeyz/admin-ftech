@@ -15,7 +15,7 @@ export function CardActivityLog({ events }: CardActivityLogProps) {
     return (
       <EmptyState
         title='No activity yet.'
-        description='Authorizations, settlements, and admin actions on this card will appear here.'
+        description='This card has no recorded activity.'
       />
     )
   }

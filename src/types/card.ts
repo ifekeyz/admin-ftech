@@ -1,8 +1,4 @@
-export type CardCurrency = 'naira' | 'dollar'
-
 export type CardForm = 'virtual' | 'physical'
-
-export type OwnerType = 'individual' | 'business'
 
 export type CardStatus =
   | 'inactive'
@@ -25,10 +21,10 @@ export interface CardLimits {
 export interface CardOwner {
   id: string
   name: string
-  type: OwnerType
   kycTier: string
   phone: string
   email: string
+  verified: boolean
 }
 
 export interface CardRow {
@@ -37,19 +33,18 @@ export interface CardRow {
   scheme: string
   cardholder: string
   ownerId: string
-  ownerType: OwnerType
-  currency: CardCurrency
+  currency: string
   form: CardForm
-  linkedWallet: string
   status: CardStatus
   issuedAt: string
   expiry: string
-  lastActivity: string
 }
 
 export interface CardDetail extends CardRow {
   owner: CardOwner
-  limits: CardLimits
+  billingAddress: string
+  limits?: CardLimits
+  revealedAt: string | null
 }
 
 export type CardActivityResult = 'approved' | 'declined' | 'success' | 'applied'
@@ -80,3 +75,51 @@ export type CardActionRequestStatus =
   | 'awaiting-checker'
   | 'approved'
   | 'rejected'
+
+export interface CardApiUser {
+  _id: string
+  email: string
+  firstName: string
+  lastName: string
+  fullName: string
+  phoneNumber: string
+  isVerified: boolean
+  kycStage: string
+}
+
+export interface CardBillingAddress {
+  line1?: string
+  line2?: string
+  city?: string
+  state?: string
+  country?: string
+  postalCode?: string
+}
+
+export interface CardApiInfo {
+  sudoCardId: string
+  type: CardForm
+  currency: string
+  brand: string
+  status: string
+  expiryMonth: string
+  expiryYear: string
+  billingAddress: CardBillingAddress | null
+  createdAt: string
+  revealedAt?: string
+  last4?: string
+}
+
+export interface CardListItem {
+  user: CardApiUser
+  userId: string
+  sudoCustomerId: string
+  fullName: string
+  card: CardApiInfo
+}
+
+export interface CardListParams {
+  page?: number
+  limit?: number
+  last4?: string
+}

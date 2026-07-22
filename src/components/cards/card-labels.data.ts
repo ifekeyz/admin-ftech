@@ -15,8 +15,6 @@ export const CARD_STATUS_LABELS: Record<CardStatus, string> = {
   terminated: 'Terminated',
 }
 
-export const CARD_STATUSES = Object.keys(CARD_STATUS_LABELS) as CardStatus[]
-
 export const CARD_STATUS_BADGE_STYLES: Record<CardStatus, string> = {
   inactive: 'bg-slate-100 text-slate-700',
   active: 'bg-green-100 text-green-700',
