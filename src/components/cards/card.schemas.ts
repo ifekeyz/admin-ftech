@@ -1,10 +1,4 @@
 import { z } from 'zod'
-import type {
-  CardCurrency,
-  CardForm,
-  CardStatus,
-  OwnerType,
-} from '@/types/card'
 
 const amountField = z
   .string()
@@ -32,22 +26,4 @@ export const ADJUST_LIMITS_FIELDS: {
 export interface CardActionSuccessState {
   title: string
   description: string
-}
-
-export interface CardFilterValues {
-  search: string
-  type: CardCurrency | 'all'
-  form: CardForm | 'all'
-  status: CardStatus | 'all'
-  ownerType: OwnerType | 'all'
-  expiringSoon: boolean
-}
-
-export const EMPTY_CARD_FILTERS: CardFilterValues = {
-  search: '',
-  type: 'all',
-  form: 'all',
-  status: 'all',
-  ownerType: 'all',
-  expiringSoon: false,
 }

@@ -8,6 +8,7 @@ import {
   ErrorState,
 } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
+import { DASH } from '@/lib/utils'
 import { useState } from 'react'
 import { type TransactionDetail } from './transactions.data'
 import { RetryTransactionDialog } from './retry-transaction-dialog'
@@ -107,8 +108,15 @@ export function TransactionDetailDrawer({
                 <DetailSection title='Transaction Information'>
                   <InfoCard
                     rows={[
+                      {
+                        label: 'Transaction ID:',
+                        value: transaction.transactionCode,
+                      },
                       { label: 'User:', value: transaction.user },
                       { label: 'Email:', value: transaction.userEmail },
+                      { label: 'Phone:', value: transaction.userPhone },
+                      { label: 'Account type:', value: transaction.accountType },
+                      { label: 'KYC tier:', value: transaction.kyc },
                       { label: 'Amount:', value: transaction.amount },
                       { label: 'Channel:', value: transaction.channel },
                       {
@@ -125,6 +133,22 @@ export function TransactionDetailDrawer({
                     {transaction.description}
                   </p>
                 </DetailSection>
+
+                {transaction.narration !== transaction.description && (
+                  <DetailSection title='Narration'>
+                    <p className='rounded-[8px] bg-[#F6F6F6] p-4 text-sm text-foreground'>
+                      {transaction.narration}
+                    </p>
+                  </DetailSection>
+                )}
+
+                {transaction.disputeNote !== DASH && (
+                  <DetailSection title='Dispute Note'>
+                    <p className='rounded-[8px] bg-destructive/5 p-4 text-sm text-destructive'>
+                      {transaction.disputeNote}
+                    </p>
+                  </DetailSection>
+                )}
               </div>
             </div>
 

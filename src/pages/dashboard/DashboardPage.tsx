@@ -4,7 +4,7 @@ import {
   StatsOverview,
   TransactionVolumeBreakdown,
   RecentTransactions,
-  FlaggedAccounts,
+  FlaggedTransactions,
   SystemHealth,
 } from '@/components/dashboard'
 
@@ -30,7 +30,7 @@ export default function DashboardPage() {
             <RecentTransactions />
           </div>
           <div className='lg:col-span-2'>
-            <FlaggedAccounts />
+            <FlaggedTransactions />
           </div>
         </div>
 

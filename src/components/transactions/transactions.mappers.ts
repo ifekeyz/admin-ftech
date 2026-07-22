@@ -5,7 +5,10 @@ import {
   formatFullDate,
   formatDateTime,
   formatTime,
+  formatRelativeTime,
+  formatSlug,
 } from '@/lib/utils'
+import { tierLabel } from '@/components/users/users.mappers'
 import type { Transaction, TransactionListParams } from '@/types/transaction'
 import type {
   TransactionRow,
@@ -50,20 +53,27 @@ export function mapTransactionToRow(t: Transaction): TransactionRow {
     status: normalizeStatus(t.status),
     date: formatFullDate(t.dateOfTransaction),
     time: formatTime(t.dateOfTransaction),
+    relativeDate: formatRelativeTime(t.dateOfTransaction),
   }
 }
 
 export function mapTransactionToDetail(t: Transaction): TransactionDetail {
   return {
     id: t.transactionObjectId ?? t.transactionId,
+    transactionCode: t.transactionId,
     reference: t.reference ?? DASH,
     user: t.user.fullName,
     userEmail: t.user.email,
+    userPhone: t.user.phoneNumber || DASH,
+    accountType: formatSlug(t.user.accountType),
+    kyc: tierLabel(t.user.kycStage),
     amount: formatNaira(t.amount),
     channel: t.transactionType,
     status: normalizeStatus(t.status),
     timestamp: formatDateTime(t.dateOfTransaction),
-    description: t.description ?? t.narration ?? DASH,
+    description: t.description ?? DASH,
+    narration: t.narration ?? DASH,
+    disputeNote: t.dispute?.note || DASH,
     flagIssue: t.flagIssue,
   }
 }

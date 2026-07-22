@@ -1,23 +1,29 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { usePageHeader } from '@/hooks'
-import { Pagination, SegmentedTabs } from '@/components/common'
+import { usePageHeader, useFraudLogs } from '@/hooks'
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  Pagination,
+  SegmentedTabs,
+} from '@/components/common'
 import {
   FlaggedTable,
   CasesTable,
   CaseDetailDrawer,
+  mapFraudLogToFlaggedRow,
   COMPLIANCE_TABS,
-  COMPLIANCE_TOTAL,
-  COMPLIANCE_PAGE_SIZE,
-  FLAGGED,
+  CASES_TOTAL,
+  CASES_PAGE_SIZE,
   CASES,
-  getCaseFromFlagged,
   getCaseFromCase,
   type ComplianceTab,
-  type FlaggedRow,
   type CaseRow,
   type CaseDetail,
 } from '@/components/compliance'
+
+const FLAGGED_PAGE_SIZE = 20
 
 export default function CompliancePage() {
   usePageHeader(
@@ -26,19 +32,35 @@ export default function CompliancePage() {
   )
 
   const [tab, setTab] = useState<ComplianceTab>('Flagged Items')
-  const [page, setPage] = useState(1)
+  const [flaggedPage, setFlaggedPage] = useState(1)
+  const [casesPage, setCasesPage] = useState(1)
   const [selected, setSelected] = useState<CaseDetail | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const rows = tab === 'Flagged Items' ? FLAGGED : CASES
+  const flaggedQuery = useFraudLogs({
+    page: flaggedPage,
+    limit: FLAGGED_PAGE_SIZE,
+  })
+  const flaggedItems = useMemo(
+    () => flaggedQuery.data?.items ?? [],
+    [flaggedQuery.data],
+  )
+  const flaggedRows = useMemo(
+    () => flaggedItems.map(mapFraudLogToFlaggedRow),
+    [flaggedItems],
+  )
+  const flaggedTotal = flaggedQuery.data?.total ?? 0
+  const flaggedTotalPages = Math.max(
+    1,
+    Math.ceil(flaggedTotal / FLAGGED_PAGE_SIZE),
+  )
 
-  const totalPages = Math.ceil(COMPLIANCE_TOTAL / COMPLIANCE_PAGE_SIZE)
-  const rangeStart = (page - 1) * COMPLIANCE_PAGE_SIZE + 1
-  const rangeEnd = rangeStart + Math.min(COMPLIANCE_PAGE_SIZE, rows.length) - 1
+  const casesTotalPages = Math.ceil(CASES_TOTAL / CASES_PAGE_SIZE)
+  const casesRangeStart = (casesPage - 1) * CASES_PAGE_SIZE + 1
+  const casesRangeEnd = casesRangeStart + Math.min(CASES_PAGE_SIZE, CASES.length) - 1
 
   const handleTabChange = (next: ComplianceTab) => {
     setTab(next)
-    setPage(1)
   }
 
   const openCase = (detail: CaseDetail) => {
@@ -60,25 +82,54 @@ export default function CompliancePage() {
         />
 
         {tab === 'Flagged Items' ? (
-          <FlaggedTable
-            rows={FLAGGED}
-            onView={(row: FlaggedRow) => openCase(getCaseFromFlagged(row))}
-          />
+          flaggedQuery.isError ? (
+            <ErrorState
+              error={flaggedQuery.error}
+              onRetry={() => flaggedQuery.refetch()}
+            />
+          ) : flaggedQuery.isLoading ? (
+            <LoadingState label='Loading flagged items…' />
+          ) : flaggedRows.length === 0 ? (
+            <EmptyState
+              title='No flagged items.'
+              description='Transactions flagged by fraud rules will appear here.'
+            />
+          ) : (
+            <>
+              <FlaggedTable
+                rows={flaggedRows}
+                className={
+                  flaggedQuery.isFetching
+                    ? 'pointer-events-none opacity-50 transition-opacity'
+                    : 'transition-opacity'
+                }
+              />
+              <div className='mt-auto'>
+                <Pagination
+                  page={flaggedPage}
+                  totalPages={flaggedTotalPages}
+                  rangeLabel={`Showing ${(flaggedPage - 1) * FLAGGED_PAGE_SIZE + 1}–${(flaggedPage - 1) * FLAGGED_PAGE_SIZE + flaggedItems.length} of ${flaggedTotal}`}
+                  onPageChange={setFlaggedPage}
+                />
+              </div>
+            </>
+          )
         ) : (
-          <CasesTable
-            rows={CASES}
-            onView={(row: CaseRow) => openCase(getCaseFromCase(row))}
-          />
+          <>
+            <CasesTable
+              rows={CASES}
+              onView={(row: CaseRow) => openCase(getCaseFromCase(row))}
+            />
+            <div className='mt-auto'>
+              <Pagination
+                page={casesPage}
+                totalPages={casesTotalPages}
+                rangeLabel={`Showing ${casesRangeStart}–${casesRangeEnd} of ${CASES_TOTAL}`}
+                onPageChange={setCasesPage}
+              />
+            </div>
+          </>
         )}
-
-        <div className='mt-auto'>
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            rangeLabel={`Showing ${rangeStart}– ${rangeEnd} of ${COMPLIANCE_TOTAL}`}
-            onPageChange={setPage}
-          />
-        </div>
       </div>
 
       <CaseDetailDrawer

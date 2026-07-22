@@ -1,4 +1,4 @@
-import { envelopeClient } from '@/api/client'
+import client from '@/api/client'
 import type { Paginated, PaginationParams } from '@/types/api'
 import type {
   FieldAgent,
@@ -14,24 +14,16 @@ interface FieldAgentPagination {
   totalPages: number
 }
 
-interface FieldAgentListInner {
-  data: FieldAgent[]
+interface FieldAgentReportResponse {
+  items: FieldAgent[]
   pagination: FieldAgentPagination
 }
 
-interface FieldAgentListEnvelope {
-  data: FieldAgentListInner
-}
-
-interface FieldAgentUsersInner {
+interface StaffUsersResponse {
   staff: FieldAgentSummary
   stats: FieldAgentUserStats
-  data: FieldAgentOnboardedUser[]
+  items: FieldAgentOnboardedUser[]
   pagination: FieldAgentPagination
-}
-
-interface FieldAgentUsersEnvelope {
-  data: FieldAgentUsersInner
 }
 
 export interface StaffUsersParams extends PaginationParams {
@@ -47,16 +39,15 @@ export const fieldAgentsApi = {
   getReport: async (
     params?: PaginationParams,
   ): Promise<Paginated<FieldAgent>> => {
-    const envelope = await envelopeClient.get<never, FieldAgentListEnvelope>(
+    const res = await client.get<never, FieldAgentReportResponse>(
       '/staff/report',
       { params },
     )
-    const inner = envelope.data
     return {
-      items: inner.data,
-      page: inner.pagination.page,
-      limit: inner.pagination.limit,
-      total: inner.pagination.total,
+      items: res.items,
+      page: res.pagination.page,
+      limit: res.pagination.limit,
+      total: res.pagination.total,
     }
   },
 
@@ -64,18 +55,17 @@ export const fieldAgentsApi = {
     staffId: string,
     params?: StaffUsersParams,
   ): Promise<StaffUsersResult> => {
-    const envelope = await envelopeClient.get<never, FieldAgentUsersEnvelope>(
+    const res = await client.get<never, StaffUsersResponse>(
       `/staff/${staffId}/users`,
       { params },
     )
-    const inner = envelope.data
     return {
-      staff: inner.staff,
-      stats: inner.stats,
-      items: inner.data,
-      page: inner.pagination.page,
-      limit: inner.pagination.limit,
-      total: inner.pagination.total,
+      staff: res.staff,
+      stats: res.stats,
+      items: res.items,
+      page: res.pagination.page,
+      limit: res.pagination.limit,
+      total: res.pagination.total,
     }
   },
 }

@@ -16,6 +16,18 @@ export const queryKeys = {
     summary: (id: string) => ['users', 'summary', id] as const,
     accounts: (params?: object) => ['users', 'accounts', params ?? {}] as const,
   },
+  business: {
+    minimalRoot: () => ['business', 'minimal'] as const,
+    minimal: (params?: object) =>
+      [...queryKeys.business.minimalRoot(), params ?? {}] as const,
+    detail: (id: string) => ['business', 'detail', id] as const,
+  },
+  cards: {
+    root: () => ['cards'] as const,
+    list: (params?: object) =>
+      [...queryKeys.cards.root(), 'list', params ?? {}] as const,
+    detail: (id: string) => [...queryKeys.cards.root(), 'detail', id] as const,
+  },
   transactions: {
     list: (params?: object) => ['transactions', 'list', params ?? {}] as const,
     detail: (id: string) => ['transactions', 'detail', id] as const,
@@ -51,6 +63,11 @@ export const queryKeys = {
         'transaction-volume',
         params ?? {},
       ] as const,
+  },
+  fraud: {
+    root: () => ['fraud'] as const,
+    logs: (params?: object) =>
+      [...queryKeys.fraud.root(), 'logs', params ?? {}] as const,
   },
   fieldAgents: {
     root: () => ['field-agents'] as const,

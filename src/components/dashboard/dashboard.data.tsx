@@ -45,42 +45,6 @@ export const TRANSACTION_VOLUME_YEAR_OPTIONS = Array.from(
   (_, i) => String(CURRENT_YEAR - i),
 )
 
-export type FlagStatus = 'Under Review' | 'Flagged' | 'Investigating'
-
-export interface FlaggedAccount {
-  id: string
-  name: string
-  reason: string
-  status: FlagStatus
-}
-
-export const FLAGGED_ACCOUNTS: FlaggedAccount[] = [
-  {
-    id: '1',
-    name: 'John Doe',
-    reason: 'Suspicious transaction',
-    status: 'Under Review',
-  },
-  {
-    id: '2',
-    name: 'Aisha K',
-    reason: 'Multiple failed attempts',
-    status: 'Flagged',
-  },
-  {
-    id: '3',
-    name: 'Gbemisola Akanji',
-    reason: 'AML flag',
-    status: 'Investigating',
-  },
-  {
-    id: '4',
-    name: 'Aisha K',
-    reason: 'Multiple failed attempts',
-    status: 'Flagged',
-  },
-]
-
 export interface HealthMetricData {
   label: string
   value: string

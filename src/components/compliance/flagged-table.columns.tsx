@@ -1,15 +1,44 @@
-import { type ResponsiveColumn } from '@/components/common'
-import { RiskLevelText } from './risk-level-text'
-import { type FlaggedRow } from './compliance.data'
+import { type ResponsiveColumn, TruncateTooltip } from '@/components/common'
+import { FlaggedUserLink } from './flagged-user-link'
+import { type FlaggedRow } from './flagged.mappers'
 
 export const FLAGGED_COLUMNS: ResponsiveColumn<FlaggedRow>[] = [
-  { key: 'ref', header: 'Ref', collapsible: true, render: (r) => r.ref },
-  { key: 'user', header: 'User', primary: true, render: (r) => r.user },
-  { key: 'amount', header: 'Amount', render: (r) => r.amount },
   {
-    key: 'riskLevel',
-    header: 'Risk Level',
-    render: (r) => <RiskLevelText level={r.riskLevel} />,
+    key: 'userId',
+    header: 'User',
+    primary: true,
+    headerClassName: 'w-[220px]',
+    cellClassName: 'truncate',
+    render: (r) => <FlaggedUserLink userId={r.userId} userName={r.userName} />,
   },
-  { key: 'status', header: 'Status', render: (r) => r.status },
+  {
+    key: 'feature',
+    header: 'Feature',
+    headerClassName: 'w-[160px]',
+    cellClassName: 'truncate',
+    render: (r) => <TruncateTooltip value={r.feature} />,
+  },
+  {
+    key: 'amount',
+    header: 'Amount',
+    headerClassName: 'w-[150px] whitespace-nowrap',
+    cellClassName: 'whitespace-nowrap font-bold',
+    render: (r) => r.amount,
+  },
+  {
+    key: 'reference',
+    header: 'Reference',
+    collapsible: true,
+    headerClassName: 'w-[220px]',
+    cellClassName: 'truncate',
+    render: (r) => <TruncateTooltip value={r.reference} />,
+  },
+  {
+    key: 'createdAt',
+    header: 'Date',
+    collapsible: true,
+    headerClassName: 'w-[180px] whitespace-nowrap',
+    cellClassName: 'whitespace-nowrap text-muted-foreground',
+    render: (r) => r.createdAt,
+  },
 ]

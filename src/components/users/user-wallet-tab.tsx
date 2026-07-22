@@ -51,7 +51,7 @@ export function UserWalletTab({
           <div
             key={account._id}
             className={cn(
-              'flex flex-col gap-3 rounded-[12px] border bg-card p-5',
+              'flex h-full flex-col gap-3 rounded-[12px] border bg-card p-5',
               isNgn ? 'border-brand-500' : 'border-[#F1F1F1]'
             )}
           >
@@ -115,7 +115,7 @@ export function UserWalletTab({
             </dl>
 
             {isNgn && (
-              <>
+              <div className='mt-auto flex flex-col gap-2 pt-1'>
                 {!fundable && (
                   <p className='text-xs text-destructive'>
                     Can't fund this account while it's {status.toLowerCase()}.
@@ -125,11 +125,16 @@ export function UserWalletTab({
                   type='button'
                   onClick={onFund}
                   disabled={!fundable}
-                  className='mt-1 w-full rounded-full bg-navy-700 py-2.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40 disabled:opacity-50'
+                  className={cn(
+                    'w-full rounded-full py-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2',
+                    fundable
+                      ? 'bg-navy-700 text-white hover:bg-navy-600 focus-visible:ring-navy-700/40'
+                      : 'cursor-not-allowed bg-muted text-muted-foreground focus-visible:ring-transparent'
+                  )}
                 >
                   Fund {account.currency} Wallet
                 </button>
-              </>
+              </div>
             )}
           </div>
         )

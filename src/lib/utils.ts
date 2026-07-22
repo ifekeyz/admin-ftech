@@ -74,13 +74,16 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   GBP: '£',
 }
 
+export function currencySymbol(currency: string): string {
+  return CURRENCY_SYMBOLS[currency] ?? `${currency} `
+}
+
 export function formatCurrency(
   value: number | null | undefined,
   currency: string
 ): string {
   if (value === null || value === undefined || Number.isNaN(value)) return DASH
-  const symbol = CURRENCY_SYMBOLS[currency] ?? `${currency} `
-  return `${symbol}${value.toLocaleString('en-NG', {
+  return `${currencySymbol(currency)}${value.toLocaleString('en-NG', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`

@@ -1,10 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { KycBadge, tierLabel } from '@/components/users'
-import type { BusinessDetail } from '@/types/business'
-import { REG_TYPE_LABELS } from './business-labels.data'
+import { AccountStatusChips, KycBadge } from '@/components/users'
 import { BusinessStatusBadge } from './business-status-badge'
-import { BusinessRiskText } from './business-risk-text'
+import type { BusinessDetail } from './business.mappers'
 
 interface Business360HeaderProps {
   business: BusinessDetail
@@ -14,9 +12,9 @@ export function Business360Header({ business }: Business360HeaderProps) {
   const navigate = useNavigate()
 
   const tiles = [
-    { label: 'Reg type', value: REG_TYPE_LABELS[business.regType] },
-    { label: 'Wallets held', value: business.wallets.length },
-    { label: 'Onboarded', value: business.details.onboardedAt },
+    { label: 'KYC tier', value: business.kyc.tier },
+    { label: 'Wallet balance', value: business.ngnBalance },
+    { label: 'Onboarded', value: business.business.createdAt },
   ]
 
   return (
@@ -32,24 +30,28 @@ export function Business360Header({ business }: Business360HeaderProps) {
         </button>
         <span className='text-muted-foreground'>/</span>
         <span className='text-sm font-semibold text-foreground'>
-          {business.businessName}
+          {business.name}
         </span>
       </div>
 
       <div className='flex flex-wrap items-start justify-between gap-4'>
         <div>
           <h2 className='text-2xl font-bold text-foreground'>
-            {business.businessName}
+            {business.name}
           </h2>
           <p className='mt-0.5 text-sm text-muted-foreground'>
-            Account: {business.accountNumber}
+            {business.email}
           </p>
           <div className='mt-2 flex flex-wrap items-center gap-2'>
-            <BusinessStatusBadge status={business.status} />
-            <KycBadge tier={tierLabel(business.kycStage)} />
-            <span className='text-xs text-muted-foreground'>
-              Risk: <BusinessRiskText level={business.risk} className='ml-1' />
+            <span className='inline-flex items-center rounded-full bg-navy-700/10 px-2.5 py-0.5 text-xs font-semibold text-navy-700'>
+              Business Account
             </span>
+            <BusinessStatusBadge active={business.active} />
+            <KycBadge tier={business.kyc.tier} />
+            <AccountStatusChips
+              status={business.status}
+              pndBlocked={business.pndBlocked}
+            />
           </div>
         </div>
       </div>

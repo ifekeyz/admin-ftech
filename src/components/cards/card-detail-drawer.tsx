@@ -1,21 +1,19 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   DetailDrawer,
   DetailSection,
   InfoCard,
   ActionSuccessDialog,
   ConfirmActionDialog,
+  ErrorState,
+  LoadingState,
   NoteDialog,
 } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
 import { useNavigate } from 'react-router-dom'
-import type {
-  CardAction,
-  CardChannel,
-  CardDetail,
-  CardStatus,
-  CardLimits,
-} from '@/types/card'
+import { useCard } from '@/hooks'
+import { currencySymbol } from '@/lib/utils'
+import type { CardAction, CardChannel, CardStatus, CardLimits } from '@/types/card'
 import { CardStatusBadge } from './card-status-badge'
 import { CardActionsGrid } from './card-actions-grid'
 import { REASON_MODAL_COPY } from './card-actions.data'
@@ -23,21 +21,27 @@ import { CARD_CHANNEL_LABELS } from './card-labels.data'
 import { AdjustLimitsDialog } from './adjust-limits-dialog'
 import { FreezeChannelsDialog } from './freeze-channels-dialog'
 import { CardActivityLog } from './card-activity-log'
-import { getCardActivity } from './cards.data'
+import { mapToCardDetail } from './cards.mappers'
 import type { AdjustLimitsValues, CardActionSuccessState } from './card.schemas'
 
 interface CardDetailDrawerProps {
-  card: CardDetail | null
+  cardId: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
 export function CardDetailDrawer({
-  card,
+  cardId,
   open,
   onOpenChange,
 }: CardDetailDrawerProps) {
   const navigate = useNavigate()
+  const query = useCard(cardId)
+  const card = useMemo(
+    () => (query.data ? mapToCardDetail(query.data) : null),
+    [query.data],
+  )
+
   const [status, setStatus] = useState<CardStatus>(card?.status ?? 'active')
   const [limits, setLimits] = useState<CardLimits | undefined>(card?.limits)
   const [trackedId, setTrackedId] = useState(card?.id)
@@ -93,7 +97,6 @@ export function CardDetailDrawer({
     setModal(action)
   }
 
-  const activity = card ? getCardActivity(card.id) : []
   const reasonModal = modal && REASON_MODAL_COPY[modal]
 
   return (
@@ -103,7 +106,15 @@ export function CardDetailDrawer({
         onOpenChange={onOpenChange}
         title={card ? `Card ${card.maskedPan}` : 'Card details'}
       >
-        {card && (
+        {query.isError ? (
+          <div className='p-6 sm:py-8'>
+            <ErrorState error={query.error} onRetry={() => query.refetch()} />
+          </div>
+        ) : query.isLoading || !card ? (
+          <div className='p-6 sm:py-8'>
+            <LoadingState label='Loading card…' />
+          </div>
+        ) : (
           <div className='h-full overflow-y-auto p-6 sm:py-8'>
             <header className='flex items-start justify-between gap-4'>
               <div>
@@ -112,15 +123,16 @@ export function CardDetailDrawer({
                 </h2>
                 <div className='mt-1 flex flex-wrap items-center gap-2'>
                   <span className='text-sm text-muted-foreground'>
-                    {card.scheme} ·{' '}
-                    {card.currency === 'naira' ? 'Naira' : 'Dollar'} ·{' '}
+                    {card.scheme} · {card.currency} ·{' '}
                     {card.form === 'virtual' ? 'Virtual' : 'Physical'}
                   </span>
                   <CardStatusBadge status={status} />
                 </div>
-                <p className='mt-2 text-xs text-muted-foreground'>
-                  Recent activity: {card.lastActivity}
-                </p>
+                {card.revealedAt && (
+                  <p className='mt-2 text-xs text-muted-foreground'>
+                    PAN last revealed: {card.revealedAt}
+                  </p>
+                )}
               </div>
               <button
                 type='button'
@@ -144,11 +156,7 @@ export function CardDetailDrawer({
                         <button
                           type='button'
                           onClick={() =>
-                            navigate(
-                              card.owner.type === 'business'
-                                ? `/savings/customers/${card.owner.id}`
-                                : `/users?user=${card.owner.id}`,
-                            )
+                            navigate(`/users?user=${card.owner.id}`)
                           }
                           className='font-medium text-navy-700 underline-offset-2 outline-none hover:underline focus-visible:underline'
                         >
@@ -156,17 +164,13 @@ export function CardDetailDrawer({
                         </button>
                       ),
                     },
-                    {
-                      label: 'Owner type:',
-                      value:
-                        card.owner.type === 'business'
-                          ? 'Business'
-                          : 'Individual',
-                    },
                     { label: 'KYC tier:', value: card.owner.kycTier },
                     { label: 'Phone:', value: card.owner.phone },
                     { label: 'Email:', value: card.owner.email },
-                    { label: 'Linked wallet:', value: card.linkedWallet },
+                    {
+                      label: 'Verified:',
+                      value: card.owner.verified ? 'Yes' : 'No',
+                    },
                   ]}
                 />
               </DetailSection>
@@ -200,12 +204,13 @@ export function CardDetailDrawer({
                   rows={[
                     { label: 'Issued:', value: card.issuedAt },
                     { label: 'Expiry:', value: card.expiry },
+                    { label: 'Billing address:', value: card.billingAddress },
                   ]}
                 />
               </DetailSection>
 
               <DetailSection title='Card Activity Log'>
-                <CardActivityLog events={activity} />
+                <CardActivityLog events={[]} />
               </DetailSection>
 
               <DetailSection title='Actions'>
@@ -257,7 +262,7 @@ export function CardDetailDrawer({
         open={modal === 'adjust-limits'}
         onOpenChange={(v) => !v && setModal(null)}
         limits={limits}
-        currencySymbol={card?.currency === 'dollar' ? '$' : '₦'}
+        currencySymbol={card ? currencySymbol(card.currency) : '₦'}
         onSubmit={handleAdjustLimits}
       />
 

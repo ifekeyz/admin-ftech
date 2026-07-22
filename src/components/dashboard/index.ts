@@ -1,5 +1,5 @@
 export { StatsOverview } from './stats-overview'
 export { TransactionVolumeBreakdown } from './transaction-volume-breakdown'
 export { RecentTransactions } from './recent-transactions'
-export { FlaggedAccounts } from './flagged-accounts'
+export { FlaggedTransactions } from './flagged-transactions'
 export { SystemHealth } from './system-health'

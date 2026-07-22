@@ -22,10 +22,12 @@ export function InfoCard({ rows }: InfoCardProps) {
             index < rows.length - 1 && 'border-b border-[#E5E5E5]',
           )}
         >
-          <span className='text-sm text-muted-foreground'>{row.label}</span>
+          <span className='shrink-0 text-sm text-muted-foreground'>
+            {row.label}
+          </span>
           <span
             className={cn(
-              'text-sm font-medium text-foreground',
+              'min-w-0 text-right text-sm font-medium wrap-break-word text-foreground',
               row.valueClassName,
             )}
           >

@@ -32,11 +32,18 @@ import {
   UpdateContactDialog,
   mapToUserDetail,
   fallbackListItem,
+  REVOKE_ACCESS_MAP,
+  USER_ACTION_CONFIRM,
+  USER_ACTION_SUCCESS,
   type AccountAction,
   type UpdateContactValues,
 } from '@/components/users'
-import { FundWalletDialog, type FundWalletValues } from '@/components/wallets'
-import type { RevokeAccess } from '@/types/user'
+import {
+  FundWalletDialog,
+  filterAccountsByBusiness,
+  isFundable,
+  type FundWalletValues,
+} from '@/components/wallets'
 
 const TABS = ['Overview', 'KYC', 'Wallet', 'Devices', 'Transactions'] as const
 type Tab = (typeof TABS)[number]
@@ -52,104 +59,6 @@ interface ConfirmState {
   confirmLabel: string
   destructive?: boolean
   onConfirm: () => void
-}
-
-type ConfirmCopy = Omit<ConfirmState, 'onConfirm'>
-
-const REVOKE_ACCESS_MAP: Record<
-  'suspend' | 'soft-block' | 'deactivate' | 'unlock',
-  RevokeAccess
-> = {
-  suspend: 'suspend',
-  'soft-block': 'soft-block',
-  deactivate: 'full-block',
-  unlock: 'none',
-}
-
-const ACTION_CONFIRM: Record<
-  Exclude<AccountAction, 'update-contact'>,
-  ConfirmCopy
-> = {
-  suspend: {
-    title: 'Suspend Account',
-    description:
-      'Are you sure you want to suspend this account? The user will lose access until it is reactivated.',
-    confirmLabel: 'Suspend',
-    destructive: true,
-  },
-  'soft-block': {
-    title: 'Soft Block Account',
-    description:
-      'Are you sure you want to soft block this account? Outgoing activity will be restricted.',
-    confirmLabel: 'Soft Block',
-  },
-  deactivate: {
-    title: 'Deactivate Account',
-    description:
-      'Are you sure you want to deactivate this account? This applies a full block on the account.',
-    confirmLabel: 'Deactivate',
-    destructive: true,
-  },
-  unlock: {
-    title: 'Unlock Account',
-    description:
-      'Are you sure you want to unlock this account? This clears any access restriction.',
-    confirmLabel: 'Unlock',
-  },
-  'enable-pnd': {
-    title: 'Enable PND',
-    description:
-      'Are you sure you want to block this account from transactions? This applies a Post-No-Debit restriction.',
-    confirmLabel: 'Block',
-    destructive: true,
-  },
-  'disable-pnd': {
-    title: 'Disable PND',
-    description:
-      'Are you sure you want to remove the transaction block on this account?',
-    confirmLabel: 'Unblock',
-  },
-  'revoke-devices': {
-    title: 'Revoke Device Access',
-    description:
-      'Are you sure you want to revoke access for all linked devices? They will need to log in again.',
-    confirmLabel: 'Revoke',
-    destructive: true,
-  },
-}
-
-const ACTION_SUCCESS: Record<
-  Exclude<AccountAction, 'update-contact'>,
-  SuccessState
-> = {
-  suspend: {
-    title: 'Account Suspended',
-    description: 'This account has been suspended successfully.',
-  },
-  'soft-block': {
-    title: 'Account Soft Blocked',
-    description: 'This account has been soft blocked successfully.',
-  },
-  deactivate: {
-    title: 'Account Deactivated',
-    description: 'This account has been deactivated successfully.',
-  },
-  unlock: {
-    title: 'Account Unlocked',
-    description: 'This account has been unlocked successfully.',
-  },
-  'enable-pnd': {
-    title: 'PND Enabled',
-    description: 'This account has been blocked from transactions.',
-  },
-  'disable-pnd': {
-    title: 'PND Disabled',
-    description: 'The transaction block on this account has been removed.',
-  },
-  'revoke-devices': {
-    title: 'Device Access Revoked',
-    description: 'Access for all linked devices has been revoked.',
-  },
 }
 
 export default function UserDetailPage() {
@@ -182,8 +91,13 @@ export default function UserDetailPage() {
     tab === 'Wallet' ? (detail?.personal.email ?? null) : null,
   )
   const fundWallet = useFundWallet()
+  const personalAccounts = filterAccountsByBusiness(
+    walletQuery.data?.account,
+    false,
+  )
+  const ngnAccounts = personalAccounts?.filter((a) => a.currency === 'NGN')
   const ngnAccount =
-    walletQuery.data?.account.find((a) => a.currency === 'NGN') ?? null
+    ngnAccounts?.find((a) => isFundable(a)) ?? ngnAccounts?.[0] ?? null
 
   usePageHeader(
     detail?.name ?? 'User',
@@ -219,7 +133,7 @@ export default function UserDetailPage() {
       return
     }
     runConfirmed({
-      ...ACTION_CONFIRM[action],
+      ...USER_ACTION_CONFIRM[action],
       onConfirm: () => {
         if (action === 'revoke-devices') {
           void runMutation(
@@ -232,7 +146,7 @@ export default function UserDetailPage() {
                   }),
                 ),
               ),
-            ACTION_SUCCESS[action],
+            USER_ACTION_SUCCESS[action],
           )
           return
         }
@@ -243,7 +157,7 @@ export default function UserDetailPage() {
                 userId: detail.id,
                 block: action === 'enable-pnd',
               }),
-            ACTION_SUCCESS[action],
+            USER_ACTION_SUCCESS[action],
           )
           return
         }
@@ -253,7 +167,7 @@ export default function UserDetailPage() {
               userId: detail.id,
               revokeAccess: REVOKE_ACCESS_MAP[action],
             }),
-          ACTION_SUCCESS[action],
+          USER_ACTION_SUCCESS[action],
         )
       },
     })
@@ -358,7 +272,7 @@ export default function UserDetailPage() {
             {tab === 'KYC' && <UserKycTab user={detail} />}
             {tab === 'Wallet' && (
               <UserWalletTab
-                accounts={walletQuery.data?.account}
+                accounts={personalAccounts}
                 isLoading={walletQuery.isLoading}
                 isError={walletQuery.isError}
                 error={walletQuery.error}

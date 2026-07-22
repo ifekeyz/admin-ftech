@@ -1,28 +1,41 @@
-import { InfoCard } from '@/components/common'
-import type { BusinessDetails } from '@/types/business'
+import { DetailSection, InfoCard } from '@/components/common'
+import type { BusinessDetail } from './business.mappers'
 
 interface BusinessOverviewTabProps {
-  details: BusinessDetails
+  business: BusinessDetail
 }
 
-export function BusinessOverviewTab({ details }: BusinessOverviewTabProps) {
+export function BusinessOverviewTab({ business }: BusinessOverviewTabProps) {
   return (
-    <InfoCard
-      rows={[
-        { label: 'Legal name:', value: details.legalName },
-        { label: 'Trading name:', value: details.tradingName },
-        { label: 'RC / registration no.:', value: details.rcNumber },
-        { label: 'Business type:', value: details.businessType },
-        { label: 'Industry:', value: details.industry },
-        { label: 'TIN:', value: details.tin },
-        { label: 'Incorporation date:', value: details.incorporationDate },
-        { label: 'Registered address:', value: details.registeredAddress },
-        {
-          label: 'Primary account number:',
-          value: details.primaryAccountNumber,
-        },
-        { label: 'Onboarded:', value: details.onboardedAt },
-      ]}
-    />
+    <div className='flex flex-col gap-6'>
+      <DetailSection title='Business Information'>
+        <InfoCard
+          rows={[
+            { label: 'Business name:', value: business.business.businessName },
+            {
+              label: 'RC / registration no.:',
+              value: business.business.rcNumber,
+            },
+            { label: 'Business email:', value: business.business.email },
+            { label: 'Business contact:', value: business.business.contact },
+            {
+              label: 'Registered address:',
+              value: business.business.address,
+            },
+            { label: 'Onboarded:', value: business.business.createdAt },
+          ]}
+        />
+      </DetailSection>
+
+      <DetailSection title='Owner'>
+        <InfoCard
+          rows={[
+            { label: 'Name:', value: business.owner.name },
+            { label: 'Email:', value: business.email },
+            { label: 'Phone:', value: business.owner.phone },
+          ]}
+        />
+      </DetailSection>
+    </div>
   )
 }
