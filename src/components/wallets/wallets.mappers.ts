@@ -1,3 +1,4 @@
+import { formatCurrency } from '@/lib/utils'
 import type { PlatformAccount, WalletAccountEntry } from '@/types/wallet'
 
 export function accountStatusLabel(account: WalletAccountEntry): string {
@@ -32,5 +33,6 @@ export function platformAccountPurpose(account: PlatformAccount): string {
 
 export function platformAccountLabel(account: PlatformAccount): string {
   const last4 = account.accountNumber.slice(-4)
-  return `${platformAccountPurpose(account)} (••••${last4})`
+  const balance = formatCurrency(account.balance, account.currency)
+  return `${platformAccountPurpose(account)} (••••${last4}) — ${balance}`
 }
