@@ -1,28 +1,24 @@
 import { cn } from '@/lib/utils'
-import type { BusinessStatus } from '@/types/business'
-import {
-  BUSINESS_STATUS_LABELS,
-  BUSINESS_STATUS_STYLES,
-} from './business-labels.data'
+import { BUSINESS_ACTIVE_STYLES } from './business-labels.data'
 
 interface BusinessStatusBadgeProps {
-  status: BusinessStatus
+  active: boolean
   className?: string
 }
 
 export function BusinessStatusBadge({
-  status,
+  active,
   className,
 }: BusinessStatusBadgeProps) {
   return (
     <span
       className={cn(
         'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
-        BUSINESS_STATUS_STYLES[status],
+        BUSINESS_ACTIVE_STYLES[active ? 'active' : 'inactive'],
         className,
       )}
     >
-      {BUSINESS_STATUS_LABELS[status]}
+      {active ? 'Active' : 'Inactive'}
     </span>
   )
 }

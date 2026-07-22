@@ -5,6 +5,7 @@ export type TxnStatus = 'successful' | 'failed' | 'pending'
 export interface TransactionUser {
   _id: string
   email: string
+  accountType?: string
   kycStage: KycStage
   isVerified: boolean
   isCompleted: boolean

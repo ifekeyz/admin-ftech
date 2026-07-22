@@ -1,11 +1,11 @@
 import Eye2Icon from '@/assets/svgs/Eye2Icon'
 import { ResponsiveTable } from '@/components/common'
 import { BUSINESS_ACCOUNTS_COLUMNS } from './business-accounts-table.columns'
-import { type BusinessAccountRow } from '@/types/business'
+import { type BusinessRow } from './business.mappers'
 
 interface BusinessAccountsTableProps {
-  rows: BusinessAccountRow[]
-  onView: (row: BusinessAccountRow) => void
+  rows: BusinessRow[]
+  onView: (row: BusinessRow) => void
   className?: string
 }
 

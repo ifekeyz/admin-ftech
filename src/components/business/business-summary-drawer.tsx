@@ -1,48 +1,65 @@
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { DetailDrawer, DetailSection, InfoCard } from '@/components/common'
-import { KycBadge, tierLabel } from '@/components/users'
+import {
+  DetailDrawer,
+  DetailSection,
+  ErrorState,
+  InfoCard,
+  LoadingState,
+} from '@/components/common'
+import { KycBadge } from '@/components/users'
+import { useBusinessUser } from '@/hooks'
 import CloseIcon from '@/assets/svgs/CloseIcon'
-import type { BusinessDetail } from '@/types/business'
 import { BusinessStatusBadge } from './business-status-badge'
-import { BusinessRiskText } from './business-risk-text'
 import { BusinessOverviewTab } from './business-overview-tab'
+import { mapToBusinessDetail } from './business.mappers'
 
 interface BusinessSummaryDrawerProps {
-  business: BusinessDetail | null
+  businessId: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
 export function BusinessSummaryDrawer({
-  business,
+  businessId,
   open,
   onOpenChange,
 }: BusinessSummaryDrawerProps) {
   const navigate = useNavigate()
+  const query = useBusinessUser(businessId)
+  const business = useMemo(
+    () => (query.data ? mapToBusinessDetail(query.data) : null),
+    [query.data],
+  )
 
   return (
     <DetailDrawer
       open={open}
       onOpenChange={onOpenChange}
-      title={business ? business.businessName : 'Business details'}
+      title={business ? business.name : 'Business details'}
     >
-      {business && (
+      {query.isError ? (
+        <div className='p-6'>
+          <ErrorState error={query.error} onRetry={() => query.refetch()} />
+        </div>
+      ) : query.isLoading || !business ? (
+        <div className='p-6'>
+          <LoadingState label='Loading business…' />
+        </div>
+      ) : (
         <div className='flex h-full flex-col'>
           <div className='flex-1 overflow-y-auto p-6 sm:py-8'>
             <header className='flex items-start justify-between gap-4'>
               <div>
                 <h2 className='text-xl font-bold text-foreground sm:text-2xl'>
-                  {business.businessName}
+                  {business.name}
                 </h2>
                 <p className='mt-1 text-sm text-muted-foreground'>
-                  Account: {business.accountNumber}
+                  {business.email}
                 </p>
                 <div className='mt-2 flex flex-wrap items-center gap-2'>
-                  <BusinessStatusBadge status={business.status} />
-                  <KycBadge tier={tierLabel(business.kycStage)} />
-                  <span className='text-xs text-muted-foreground'>
-                    Risk: <BusinessRiskText level={business.risk} className='ml-1' />
-                  </span>
+                  <BusinessStatusBadge active={business.active} />
+                  <KycBadge tier={business.kyc.tier} />
                 </div>
               </div>
               <button
@@ -59,19 +76,14 @@ export function BusinessSummaryDrawer({
 
             <div className='mt-7 flex flex-col gap-7'>
               <DetailSection title='Overview'>
-                <BusinessOverviewTab details={business.details} />
+                <BusinessOverviewTab business={business} />
               </DetailSection>
 
-              <DetailSection title='Wallets held'>
+              <DetailSection title='Wallet'>
                 <InfoCard
-                  rows={
-                    business.wallets.length > 0
-                      ? business.wallets.map((w) => ({
-                          label: `${w.currency}:`,
-                          value: `${w.availableBalance} available`,
-                        }))
-                      : [{ label: 'Wallets:', value: 'None' }]
-                  }
+                  rows={[
+                    { label: 'NGN balance:', value: business.ngnBalance },
+                  ]}
                 />
               </DetailSection>
             </div>

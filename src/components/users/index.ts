@@ -1,6 +1,7 @@
 export { UsersSearch } from './users-search'
 export { UsersTable } from './users-table'
 export { KycBadge } from './kyc-badge'
+export { KycPhotoReveal } from './kyc-photo-reveal'
 export { UserDetailDrawer } from './user-detail-drawer'
 export { User360Header } from './user-360-header'
 export { UserOverviewTab } from './user-overview-tab'

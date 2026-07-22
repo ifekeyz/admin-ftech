@@ -23,6 +23,7 @@ export {
   useRevokeAccess,
   useEnablePnd,
 } from './queries/use-users';
+export { useBusinessUsers, useBusinessUser } from './queries/use-business';
 export { useTransactions, useTransaction } from './queries/use-transactions';
 export {
   useKycDocuments,

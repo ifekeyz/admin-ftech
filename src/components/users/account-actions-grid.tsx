@@ -12,6 +12,7 @@ interface AccountActionsGridProps {
   pndBlocked: boolean
   hasDevices: boolean
   onAction: (action: AccountAction) => void
+  actions?: AccountAction[]
 }
 
 export function AccountActionsGrid({
@@ -19,8 +20,10 @@ export function AccountActionsGrid({
   pndBlocked,
   hasDevices,
   onAction,
+  actions: actionsOverride,
 }: AccountActionsGridProps) {
-  const actions = availableAccountActions(status, pndBlocked, hasDevices)
+  const actions =
+    actionsOverride ?? availableAccountActions(status, pndBlocked, hasDevices)
   return (
     <div className='grid grid-cols-2 gap-2.5'>
       {actions.map((action) => {

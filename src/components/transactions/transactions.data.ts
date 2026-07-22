@@ -16,14 +16,20 @@ export interface TransactionRow {
 
 export interface TransactionDetail {
   id: string
+  transactionCode: string
   reference: string
   user: string
   userEmail: string
+  userPhone: string
+  accountType: string
+  kyc: string
   amount: string
   channel: string
   status: TxnStatus
   timestamp: string
   description: string
+  narration: string
+  disputeNote: string
   flagIssue: boolean
 }
 

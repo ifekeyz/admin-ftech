@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
-import type { BusinessAccountRow } from '@/types/business'
+import type { BusinessRow } from './business.mappers'
 
-export function BusinessNameLink({ row }: { row: BusinessAccountRow }) {
+export function BusinessNameLink({ row }: { row: BusinessRow }) {
   const navigate = useNavigate()
   return (
     <button

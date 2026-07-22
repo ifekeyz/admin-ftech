@@ -35,7 +35,12 @@ import {
   type AccountAction,
   type UpdateContactValues,
 } from '@/components/users'
-import { FundWalletDialog, type FundWalletValues } from '@/components/wallets'
+import {
+  FundWalletDialog,
+  filterAccountsByBusiness,
+  isFundable,
+  type FundWalletValues,
+} from '@/components/wallets'
 import type { RevokeAccess } from '@/types/user'
 
 const TABS = ['Overview', 'KYC', 'Wallet', 'Devices', 'Transactions'] as const
@@ -182,8 +187,13 @@ export default function UserDetailPage() {
     tab === 'Wallet' ? (detail?.personal.email ?? null) : null,
   )
   const fundWallet = useFundWallet()
+  const personalAccounts = filterAccountsByBusiness(
+    walletQuery.data?.account,
+    false,
+  )
+  const ngnAccounts = personalAccounts?.filter((a) => a.currency === 'NGN')
   const ngnAccount =
-    walletQuery.data?.account.find((a) => a.currency === 'NGN') ?? null
+    ngnAccounts?.find((a) => isFundable(a)) ?? ngnAccounts?.[0] ?? null
 
   usePageHeader(
     detail?.name ?? 'User',
@@ -358,7 +368,7 @@ export default function UserDetailPage() {
             {tab === 'KYC' && <UserKycTab user={detail} />}
             {tab === 'Wallet' && (
               <UserWalletTab
-                accounts={walletQuery.data?.account}
+                accounts={personalAccounts}
                 isLoading={walletQuery.isLoading}
                 isError={walletQuery.isError}
                 error={walletQuery.error}

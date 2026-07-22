@@ -1,17 +1,23 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { usePageHeader } from '@/hooks'
-import { EmptyState, Pagination } from '@/components/common'
+import { useSearchParams } from 'react-router-dom'
+import { usePageHeader, useBusinessUsers, useDebounce } from '@/hooks'
+import {
+  Pagination,
+  LoadingState,
+  ErrorState,
+  EmptyState,
+} from '@/components/common'
 import {
   BusinessAccountsSearch,
   BusinessAccountsTable,
   BusinessSummaryDrawer,
-  BUSINESS_ACCOUNTS,
-  BUSINESS_TOTAL,
-  BUSINESS_PAGE_SIZE,
-  getBusinessDetail,
+  mapBusinessToRow,
+  type BusinessRow,
 } from '@/components/business'
-import type { BusinessAccountRow, BusinessDetail } from '@/types/business'
+import { cn } from '@/lib/utils'
+
+const PAGE_SIZE = 20
 
 export default function BusinessAccountsPage() {
   usePageHeader(
@@ -21,32 +27,49 @@ export default function BusinessAccountsPage() {
 
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState<BusinessDetail | null>(null)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const rows = useMemo(() => {
-    const term = search.trim().toLowerCase()
-    if (!term) return BUSINESS_ACCOUNTS
-    return BUSINESS_ACCOUNTS.filter(
-      (b) =>
-        b.businessName.toLowerCase().includes(term) ||
-        b.accountNumber.includes(term),
+  const selectedId = searchParams.get('business')
+  const drawerOpen = selectedId !== null
+
+  const setSelectedId = (id: string | null) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (id) next.set('business', id)
+        else next.delete('business')
+        return next
+      },
+      { replace: true },
     )
-  }, [search])
+  }
 
-  const totalPages = Math.ceil(BUSINESS_TOTAL / BUSINESS_PAGE_SIZE)
-  const rangeStart = (page - 1) * BUSINESS_PAGE_SIZE + 1
-  const rangeEnd = rangeStart + Math.min(BUSINESS_PAGE_SIZE, rows.length) - 1
-
+  const debouncedSearch = useDebounce(search.trim(), 400)
   const handleSearchChange = (value: string) => {
     setSearch(value)
     setPage(1)
   }
 
-  const handleView = (row: BusinessAccountRow) => {
-    setSelected(getBusinessDetail(row))
-    setDrawerOpen(true)
-  }
+  const { data, isLoading, isFetching, isError, error, refetch } =
+    useBusinessUsers({
+      page,
+      limit: PAGE_SIZE,
+      search: debouncedSearch || undefined,
+    })
+
+  const searchPending = search.trim() !== debouncedSearch || isFetching
+
+  const items = useMemo(() => data?.items ?? [], [data])
+  const total = data?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const searching = debouncedSearch.length > 0
+
+  const rows = useMemo(() => items.map(mapBusinessToRow), [items])
+
+  const handleView = (row: BusinessRow) => setSelectedId(row.id)
+
+  const rangeStart = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
+  const rangeEnd = (page - 1) * PAGE_SIZE + items.length
 
   return (
     <>
@@ -55,21 +78,40 @@ export default function BusinessAccountsPage() {
       </Helmet>
 
       <div className='flex flex-1 flex-col gap-6 rounded-[12px] bg-card p-5 sm:p-6'>
-        <BusinessAccountsSearch value={search} onChange={handleSearchChange} />
+        <BusinessAccountsSearch
+          value={search}
+          onChange={handleSearchChange}
+          loading={searchPending}
+        />
 
-        {rows.length === 0 ? (
+        {isError ? (
+          <ErrorState error={error} onRetry={() => refetch()} />
+        ) : isLoading ? (
+          <LoadingState label='Loading business accounts…' />
+        ) : rows.length === 0 ? (
           <EmptyState
             title='No business accounts found.'
-            description='No businesses match your search.'
+            description={
+              searching
+                ? 'No businesses match your search.'
+                : 'There are no business accounts to display yet.'
+            }
           />
         ) : (
           <>
-            <BusinessAccountsTable rows={rows} onView={handleView} />
+            <BusinessAccountsTable
+              rows={rows}
+              onView={handleView}
+              className={cn(
+                'transition-opacity',
+                searchPending && 'pointer-events-none opacity-50',
+              )}
+            />
             <div className='mt-auto'>
               <Pagination
                 page={page}
                 totalPages={totalPages}
-                rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${BUSINESS_TOTAL}`}
+                rangeLabel={`Showing ${rangeStart}–${rangeEnd} of ${total}`}
                 onPageChange={setPage}
               />
             </div>
@@ -78,9 +120,11 @@ export default function BusinessAccountsPage() {
       </div>
 
       <BusinessSummaryDrawer
-        business={selected}
+        businessId={selectedId}
         open={drawerOpen}
-        onOpenChange={setDrawerOpen}
+        onOpenChange={(open) => {
+          if (!open) setSelectedId(null)
+        }}
       />
     </>
   )

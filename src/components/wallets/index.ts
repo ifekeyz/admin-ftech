@@ -8,4 +8,8 @@ export {
 } from './wallets.schemas'
 export { DEBIT_ACCOUNT_OPTIONS } from './wallets.data'
 export type { DebitAccountOption } from './wallets.data'
-export { accountStatusLabel, isFundable } from './wallets.mappers'
+export {
+  accountStatusLabel,
+  isFundable,
+  filterAccountsByBusiness,
+} from './wallets.mappers'

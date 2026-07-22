@@ -15,3 +15,10 @@ export function isFundable(account: WalletAccountEntry): boolean {
     !account.isDeleted
   )
 }
+
+export function filterAccountsByBusiness(
+  accounts: WalletAccountEntry[] | undefined,
+  isBusinessAccount: boolean
+): WalletAccountEntry[] | undefined {
+  return accounts?.filter((a) => a.isBusinessAccount === isBusinessAccount)
+}
