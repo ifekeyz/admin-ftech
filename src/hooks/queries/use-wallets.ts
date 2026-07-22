@@ -10,6 +10,14 @@ export function useWalletByEmail(email: string | null) {
   })
 }
 
+export function usePlatformAccounts(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: queryKeys.wallets.platformAccounts(),
+    queryFn: () => walletsApi.getPlatformAccounts(),
+    enabled: options?.enabled,
+  })
+}
+
 export function useFundWallet() {
   const queryClient = useQueryClient()
   return useMutation({

@@ -32,7 +32,11 @@ export {
   useKycDocument,
   useReviewKyc,
 } from './queries/use-kyc';
-export { useWalletByEmail, useFundWallet } from './queries/use-wallets';
+export {
+  useWalletByEmail,
+  useFundWallet,
+  usePlatformAccounts,
+} from './queries/use-wallets';
 export { useVasTransactions } from './queries/use-vas-transactions';
 export {
   useAdminNotifications,

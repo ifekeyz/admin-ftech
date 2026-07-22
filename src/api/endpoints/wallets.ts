@@ -2,6 +2,7 @@ import client from '@/api/client'
 import type {
   FundWalletPayload,
   FundWalletResult,
+  PlatformAccountsResult,
   WalletSearchResult,
 } from '@/types/wallet'
 
@@ -33,4 +34,9 @@ export const walletsApi = {
     )
     return envelope.data
   },
+
+  getPlatformAccounts: () =>
+    client.get<never, PlatformAccountsResult>(
+      '/business-users/platform-accounts'
+    ),
 }
