@@ -1,34 +1,32 @@
-import { cn } from '@/lib/utils'
-import { StatusBadge } from './status-badge'
-import { type FlaggedAccount, type FlagStatus } from './dashboard.data'
+import { useNavigate } from 'react-router-dom'
+import { formatCurrency, formatRelativeTime, formatSlug } from '@/lib/utils'
+import type { FraudLogItem } from '@/types/fraud'
 
-const BORDER_COLOR: Record<FlagStatus, string> = {
-  'Under Review': 'border-l-[#F0997B]',
-  Flagged: 'border-l-[#D2716D]',
-  Investigating: 'border-l-[#ADADAD]',
+interface FlaggedTransactionItemProps {
+  item: FraudLogItem
 }
 
-interface FlaggedAccountItemProps {
-  account: FlaggedAccount
-}
+export function FlaggedTransactionItem({ item }: FlaggedTransactionItemProps) {
+  const navigate = useNavigate()
+  const userName = item.userName?.trim() || 'Unknown user'
 
-export function FlaggedAccountItem({ account }: FlaggedAccountItemProps) {
   return (
-    <li
-      className={cn(
-        'flex items-center justify-between gap-3 rounded-r-[8px] border-l-[3px] bg-muted px-4 py-3',
-        BORDER_COLOR[account.status],
-      )}
-    >
+    <li className='flex items-center justify-between gap-3 rounded-[8px] bg-muted px-4 py-3'>
       <div className='min-w-0'>
-        <p className='truncate text-sm font-semibold text-foreground'>
-          {account.name}
-        </p>
+        <button
+          type='button'
+          onClick={() => navigate(`/users?user=${item.userId}`)}
+          className='block max-w-full truncate text-left text-sm font-semibold text-navy-700 underline-offset-2 outline-none hover:underline focus-visible:underline'
+        >
+          {userName}
+        </button>
         <p className='truncate text-xs text-muted-foreground'>
-          {account.reason}
+          {formatSlug(item.feature)} · {formatCurrency(item.amount, item.currency)}
         </p>
       </div>
-      <StatusBadge status={account.status} />
+      <span className='shrink-0 text-xs text-muted-foreground'>
+        {formatRelativeTime(item.createdAt)}
+      </span>
     </li>
   )
 }

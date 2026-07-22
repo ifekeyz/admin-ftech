@@ -12,6 +12,7 @@ export interface TransactionRow {
   status: TxnStatus
   date: string
   time: string
+  relativeDate: string
 }
 
 export interface TransactionDetail {

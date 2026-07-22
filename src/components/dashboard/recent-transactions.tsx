@@ -46,7 +46,7 @@ const RECENT_TRANSACTION_COLUMNS: ResponsiveColumn<TransactionRow>[] = [
     collapsible: true,
     headerClassName: 'whitespace-nowrap',
     cellClassName: 'whitespace-nowrap text-muted-foreground',
-    render: (r) => r.date,
+    render: (r) => r.relativeDate,
   },
 ]
 

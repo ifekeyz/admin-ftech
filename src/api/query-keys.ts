@@ -64,6 +64,11 @@ export const queryKeys = {
         params ?? {},
       ] as const,
   },
+  fraud: {
+    root: () => ['fraud'] as const,
+    logs: (params?: object) =>
+      [...queryKeys.fraud.root(), 'logs', params ?? {}] as const,
+  },
   fieldAgents: {
     root: () => ['field-agents'] as const,
     report: (params?: object) =>

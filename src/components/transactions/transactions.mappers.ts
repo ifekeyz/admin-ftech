@@ -5,6 +5,7 @@ import {
   formatFullDate,
   formatDateTime,
   formatTime,
+  formatRelativeTime,
   formatSlug,
 } from '@/lib/utils'
 import { tierLabel } from '@/components/users/users.mappers'
@@ -52,6 +53,7 @@ export function mapTransactionToRow(t: Transaction): TransactionRow {
     status: normalizeStatus(t.status),
     date: formatFullDate(t.dateOfTransaction),
     time: formatTime(t.dateOfTransaction),
+    relativeDate: formatRelativeTime(t.dateOfTransaction),
   }
 }
 
