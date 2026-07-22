@@ -32,6 +32,31 @@ export interface WalletSearchResult {
   account: WalletAccountEntry[]
 }
 
+export interface PlatformAccount {
+  id: string
+  accountNumber: string
+  accountName: string
+  accountType: string
+  currency: string
+  balance: number
+  bookBalance: number
+  status: string
+  isDefault: boolean
+  canDebit: boolean
+  canCredit: boolean
+  createdAt: string
+}
+
+export interface PlatformAccountsSummary {
+  totalAccounts: number
+  totalBalance: number
+}
+
+export interface PlatformAccountsResult {
+  summary: PlatformAccountsSummary
+  items: PlatformAccount[]
+}
+
 export interface FundWalletPayload {
   accountNumber: string
   debitAccountNumber: string

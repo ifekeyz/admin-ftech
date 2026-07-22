@@ -6,10 +6,9 @@ export {
   fundWalletSchema,
   type FundWalletValues,
 } from './wallets.schemas'
-export { DEBIT_ACCOUNT_OPTIONS } from './wallets.data'
-export type { DebitAccountOption } from './wallets.data'
 export {
   accountStatusLabel,
   isFundable,
   filterAccountsByBusiness,
+  platformAccountLabel,
 } from './wallets.mappers'

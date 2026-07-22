@@ -1,4 +1,4 @@
-import type { WalletAccountEntry } from '@/types/wallet'
+import type { PlatformAccount, WalletAccountEntry } from '@/types/wallet'
 
 export function accountStatusLabel(account: WalletAccountEntry): string {
   if (account.isFreezed) return 'Frozen'
@@ -21,4 +21,16 @@ export function filterAccountsByBusiness(
   isBusinessAccount: boolean
 ): WalletAccountEntry[] | undefined {
   return accounts?.filter((a) => a.isBusinessAccount === isBusinessAccount)
+}
+
+export function platformAccountPurpose(account: PlatformAccount): string {
+  const parts = account.accountName.split('/')
+  return parts.length > 1
+    ? parts[parts.length - 1].trim()
+    : 'Main Account'
+}
+
+export function platformAccountLabel(account: PlatformAccount): string {
+  const last4 = account.accountNumber.slice(-4)
+  return `${platformAccountPurpose(account)} (••••${last4})`
 }

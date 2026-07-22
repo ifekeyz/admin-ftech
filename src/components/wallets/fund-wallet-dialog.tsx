@@ -1,8 +1,10 @@
+import { useMemo } from 'react'
 import { Dialog } from '@base-ui/react/dialog'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { cn } from '@/lib/utils'
+import { cn, formatCurrency } from '@/lib/utils'
 import { AmountInput } from '@/components/common'
+import { usePlatformAccounts } from '@/hooks'
 import {
   Select,
   SelectContent,
@@ -10,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { DEBIT_ACCOUNT_OPTIONS } from './wallets.data'
+import { platformAccountLabel } from './wallets.mappers'
 import { fundWalletSchema, type FundWalletValues } from './wallets.schemas'
 
 interface FundWalletDialogProps {
@@ -41,13 +43,50 @@ export function FundWalletDialog({
     control,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<FundWalletValues>({
     resolver: zodResolver(fundWalletSchema),
     defaultValues: DEFAULT_VALUES,
   })
 
+  const platformAccountsQuery = usePlatformAccounts({ enabled: open })
+  const platformAccounts = useMemo(
+    () =>
+      (platformAccountsQuery.data?.items ?? [])
+        .filter((a) => a.canDebit && a.status === 'Active')
+        .sort((a, b) => Number(b.isDefault) - Number(a.isDefault)),
+    [platformAccountsQuery.data],
+  )
+  const debitOptions = useMemo(
+    () =>
+      platformAccounts.map((a) => ({
+        value: a.accountNumber,
+        label: platformAccountLabel(a),
+      })),
+    [platformAccounts],
+  )
+
+  const selectedDebitAccount = useWatch({ control, name: 'debitAccountNumber' })
+  const selectedPlatformAccount = platformAccounts.find(
+    (a) => a.accountNumber === selectedDebitAccount,
+  )
+
   const submit = (values: FundWalletValues) => {
+    if (selectedPlatformAccount) {
+      const amountValue = Number(values.amount.replace(/[,\s]/g, ''))
+      if (amountValue > selectedPlatformAccount.balance) {
+        setError('amount', {
+          type: 'manual',
+          message: `Amount exceeds available balance (${formatCurrency(
+            selectedPlatformAccount.balance,
+            selectedPlatformAccount.currency,
+          )})`,
+        })
+        return
+      }
+    }
     onSubmit(values)
   }
 
@@ -63,9 +102,9 @@ export function FundWalletDialog({
         <Dialog.Backdrop className='fixed inset-0 z-60 bg-black/40 backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0' />
         <Dialog.Popup
           className={cn(
-            'fixed top-1/2 left-1/2 z-60 w-[calc(100%-2rem)] max-w-[480px] -translate-x-1/2 -translate-y-1/2',
-            'rounded-[20px] bg-card px-6 py-8 shadow-[0px_2px_14.6px_0px_#00000040] outline-none sm:px-10',
-            'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95'
+            'fixed top-1/2 left-1/2 z-60 w-[calc(100%-2rem)] max-w-120 -translate-x-1/2 -translate-y-1/2',
+            'max-h-[90dvh] overflow-y-auto rounded-[20px] bg-card px-6 py-8 shadow-[0px_2px_14.6px_0px_#00000040] outline-none sm:px-10',
+            'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
           )}
         >
           <Dialog.Title className='text-center text-xl font-bold text-foreground'>
@@ -95,22 +134,31 @@ export function FundWalletDialog({
                 control={control}
                 name='debitAccountNumber'
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                      clearErrors('amount')
+                    }}
+                  >
                     <SelectTrigger
                       id='fund-debit-account'
                       aria-label='Debit account'
                       aria-invalid={!!errors.debitAccountNumber}
+                      disabled={platformAccountsQuery.isLoading}
                       className='h-13! w-full rounded-[10px] border-[#E7E7E7] bg-[#F6F6F6] px-4 text-sm'
                     >
                       <SelectValue>
                         {(value: string | null) =>
-                          DEBIT_ACCOUNT_OPTIONS.find((o) => o.value === value)
-                            ?.label ?? 'Select debit account'
+                          debitOptions.find((o) => o.value === value)?.label ??
+                          (platformAccountsQuery.isLoading
+                            ? 'Loading accounts…'
+                            : 'Select debit account')
                         }
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {DEBIT_ACCOUNT_OPTIONS.map((option) => (
+                      {debitOptions.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
@@ -119,6 +167,24 @@ export function FundWalletDialog({
                   </Select>
                 )}
               />
+              {platformAccountsQuery.isError && (
+                <p className='text-xs text-destructive'>
+                  Couldn't load platform accounts. Close and reopen to retry.
+                </p>
+              )}
+              {selectedPlatformAccount && (
+                <div className='flex flex-col gap-0.5 text-xs text-muted-foreground'>
+                  <p>{selectedPlatformAccount.accountName.trim()}</p>
+                  <p>Account number: {selectedPlatformAccount.accountNumber}</p>
+                  <p>
+                    Available balance:{' '}
+                    {formatCurrency(
+                      selectedPlatformAccount.balance,
+                      selectedPlatformAccount.currency,
+                    )}
+                  </p>
+                </div>
+              )}
               {errors.debitAccountNumber && (
                 <p className='text-xs text-destructive'>
                   {errors.debitAccountNumber.message}
@@ -141,7 +207,12 @@ export function FundWalletDialog({
                     id='fund-amount'
                     prefix='₦'
                     value={field.value}
-                    onChange={field.onChange}
+                    onChange={(value) => {
+                      field.onChange(value)
+                      if (errors.amount?.type === 'manual') {
+                        clearErrors('amount')
+                      }
+                    }}
                     onBlur={field.onBlur}
                     ariaInvalid={!!errors.amount}
                   />
