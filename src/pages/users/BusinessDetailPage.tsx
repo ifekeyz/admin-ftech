@@ -23,6 +23,9 @@ import {
   AccountLockedBanner,
   UserTransactionsTab,
   UserWalletTab,
+  REVOKE_ACCESS_MAP,
+  USER_ACTION_CONFIRM,
+  USER_ACTION_SUCCESS,
   type AccountAction,
 } from '@/components/users'
 import {
@@ -37,7 +40,6 @@ import {
   BusinessKycTab,
   mapToBusinessDetail,
 } from '@/components/business'
-import type { RevokeAccess } from '@/types/user'
 
 const TABS = ['Overview', 'KYC', 'Wallets', 'Devices', 'Transactions'] as const
 type Tab = (typeof TABS)[number]
@@ -55,96 +57,10 @@ interface ConfirmState {
   onConfirm: () => void
 }
 
-type ConfirmCopy = Omit<ConfirmState, 'onConfirm'>
-
-const REVOKE_ACCESS_MAP: Record<
-  'suspend' | 'soft-block' | 'deactivate' | 'unlock',
-  RevokeAccess
-> = {
-  suspend: 'suspend',
-  'soft-block': 'soft-block',
-  deactivate: 'full-block',
-  unlock: 'none',
-}
-
-const ACTION_CONFIRM: Record<
-  Exclude<AccountAction, 'update-contact' | 'revoke-devices'>,
-  ConfirmCopy
-> = {
-  suspend: {
-    title: 'Suspend Account',
-    description:
-      'Are you sure you want to suspend this business account? Access will be lost until reactivated.',
-    confirmLabel: 'Suspend',
-    destructive: true,
-  },
-  'soft-block': {
-    title: 'Soft Block Account',
-    description:
-      'Are you sure you want to soft block this account? Outgoing activity will be restricted.',
-    confirmLabel: 'Soft Block',
-  },
-  deactivate: {
-    title: 'Deactivate Account',
-    description:
-      'Are you sure you want to deactivate this account? This applies a full block on the account.',
-    confirmLabel: 'Deactivate',
-    destructive: true,
-  },
-  unlock: {
-    title: 'Unlock Account',
-    description:
-      'Are you sure you want to unlock this account? This clears any access restriction.',
-    confirmLabel: 'Unlock',
-  },
-  'enable-pnd': {
-    title: 'Enable PND',
-    description:
-      'Are you sure you want to block this account from transactions? This applies a Post-No-Debit restriction.',
-    confirmLabel: 'Block',
-    destructive: true,
-  },
-  'disable-pnd': {
-    title: 'Disable PND',
-    description:
-      'Are you sure you want to remove the transaction block on this account?',
-    confirmLabel: 'Unblock',
-  },
-}
-
-const ACTION_SUCCESS: Record<
-  Exclude<AccountAction, 'update-contact' | 'revoke-devices'>,
-  SuccessState
-> = {
-  suspend: {
-    title: 'Account Suspended',
-    description: 'This business account has been suspended successfully.',
-  },
-  'soft-block': {
-    title: 'Account Soft Blocked',
-    description: 'This business account has been soft blocked successfully.',
-  },
-  deactivate: {
-    title: 'Account Deactivated',
-    description: 'This business account has been deactivated successfully.',
-  },
-  unlock: {
-    title: 'Account Unlocked',
-    description: 'This business account has been unlocked successfully.',
-  },
-  'enable-pnd': {
-    title: 'PND Enabled',
-    description: 'This account has been blocked from transactions.',
-  },
-  'disable-pnd': {
-    title: 'PND Disabled',
-    description: 'The transaction block on this account has been removed.',
-  },
-}
-
 export default function BusinessDetailPage() {
   const { businessId } = useParams<{ businessId: string }>()
   const [tab, setTab] = useState<Tab>('Overview')
+  const handleTabChange = (next: Tab) => setTab(next)
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
   const [success, setSuccess] = useState<SuccessState | null>(null)
   const [actionError, setActionError] = useState<unknown>(null)
@@ -197,7 +113,7 @@ export default function BusinessDetailPage() {
     if (!detail || action === 'update-contact' || action === 'revoke-devices')
       return
     setConfirm({
-      ...ACTION_CONFIRM[action],
+      ...USER_ACTION_CONFIRM[action],
       onConfirm: () => {
         if (action === 'enable-pnd' || action === 'disable-pnd') {
           void runMutation(
@@ -206,7 +122,7 @@ export default function BusinessDetailPage() {
                 userId: detail.id,
                 block: action === 'enable-pnd',
               }),
-            ACTION_SUCCESS[action],
+            USER_ACTION_SUCCESS[action],
           )
           return
         }
@@ -216,7 +132,7 @@ export default function BusinessDetailPage() {
               userId: detail.id,
               revokeAccess: REVOKE_ACCESS_MAP[action],
             }),
-          ACTION_SUCCESS[action],
+          USER_ACTION_SUCCESS[action],
         )
       },
     })
@@ -270,7 +186,11 @@ export default function BusinessDetailPage() {
 
             {detail.locked && <AccountLockedBanner onUnlock={handleUnlock} />}
 
-            <SegmentedTabs tabs={TABS} active={tab} onChange={setTab} />
+            <SegmentedTabs
+              tabs={TABS}
+              active={tab}
+              onChange={handleTabChange}
+            />
 
             {tab === 'Overview' && (
               <>
@@ -288,7 +208,10 @@ export default function BusinessDetailPage() {
                             'deactivate',
                             detail.pndBlocked ? 'disable-pnd' : 'enable-pnd',
                           ]
-                        : ['unlock', detail.pndBlocked ? 'disable-pnd' : 'enable-pnd']
+                        : [
+                            'unlock',
+                            detail.pndBlocked ? 'disable-pnd' : 'enable-pnd',
+                          ]
                     }
                     onAction={handleAction}
                   />

@@ -11,7 +11,7 @@ export function BusinessOverviewTab({ business }: BusinessOverviewTabProps) {
       <DetailSection title='Business Information'>
         <InfoCard
           rows={[
-            { label: 'Legal name:', value: business.business.legalName },
+            { label: 'Business name:', value: business.business.businessName },
             {
               label: 'RC / registration no.:',
               value: business.business.rcNumber,

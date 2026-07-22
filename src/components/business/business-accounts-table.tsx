@@ -20,7 +20,9 @@ export function BusinessAccountsTable({
       columns={BUSINESS_ACCOUNTS_COLUMNS}
       rows={rows}
       getRowKey={(r) => r.id}
-      minWidth={940}
+      fixedLayout
+      minWidth={1080}
+      actionClassName='w-[120px] whitespace-nowrap'
       renderActions={(row) => (
         <button
           type='button'

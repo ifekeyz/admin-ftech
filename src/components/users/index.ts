@@ -20,5 +20,14 @@ export {
   tierLabel,
 } from './users.mappers'
 export type { UserRow, UserDetail, KycTier } from './users.data'
-export type { AccountAction } from './account-actions.data'
+export {
+  REVOKE_ACCESS_MAP,
+  USER_ACTION_CONFIRM,
+  USER_ACTION_SUCCESS,
+} from './account-actions.data'
+export type {
+  AccountAction,
+  ActionConfirmCopy,
+  ActionSuccessCopy,
+} from './account-actions.data'
 export type { UpdateContactValues } from './users.schemas'

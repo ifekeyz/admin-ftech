@@ -15,7 +15,6 @@ export interface BusinessRow {
   businessName: string
   ownerName: string
   email: string
-  phone: string
   balance: string
   kyc: KycTier
   active: boolean
@@ -31,7 +30,6 @@ export function mapBusinessToRow(item: BusinessListItem): BusinessRow {
       item.businessName?.trim() || item.fullName?.trim() || item.email,
     ownerName: item.fullName?.trim() || DASH,
     email: item.businessEmail || item.email,
-    phone: item.phoneNumber || DASH,
     balance: formatNaira(item.accountBalance),
     kyc: tierLabel(item.kycStage),
     active: item.isBusinessAccountActive,
@@ -59,7 +57,7 @@ export interface BusinessDetail {
   isCompleted: boolean
   isVerified: boolean
   business: {
-    legalName: string
+    businessName: string
     rcNumber: string
     address: string
     contact: string
@@ -129,7 +127,7 @@ export function mapToBusinessDetail(user: BusinessUser): BusinessDetail {
     isCompleted: user.isCompleted,
     isVerified: user.isVerified,
     business: {
-      legalName: biz?.businessName || DASH,
+      businessName: biz?.businessName || DASH,
       rcNumber: biz?.rcNumber || DASH,
       address: biz?.businessAddress || DASH,
       contact: biz?.businessContact || DASH,

@@ -43,6 +43,9 @@ export function Business360Header({ business }: Business360HeaderProps) {
             {business.email}
           </p>
           <div className='mt-2 flex flex-wrap items-center gap-2'>
+            <span className='inline-flex items-center rounded-full bg-navy-700/10 px-2.5 py-0.5 text-xs font-semibold text-navy-700'>
+              Business Account
+            </span>
             <BusinessStatusBadge active={business.active} />
             <KycBadge tier={business.kyc.tier} />
             <AccountStatusChips
