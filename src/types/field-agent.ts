@@ -26,8 +26,16 @@ export interface FieldAgentOnboardedUser {
   phoneNumber: string
   kycStage: string
   isCompleted: boolean
+  kycVerified?: boolean
+  accountType?: string
   hasSafeHavenAccount: boolean
-  createdAt: string
+  virtualAccounts?: {
+    ngn: boolean
+    usd: boolean
+    eur: boolean
+    gbp: boolean
+  }
+  createdAt?: string
 }
 
 export interface FieldAgentSummary {
