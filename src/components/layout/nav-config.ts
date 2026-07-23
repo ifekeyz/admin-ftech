@@ -11,6 +11,7 @@ import AuditLogsIcon from '@/assets/svgs/AuditLogsIcon'
 import SettingsIcon from '@/assets/svgs/SettingsIcon'
 import AdminUserIcon from '@/assets/svgs/AdminUserIcon'
 import SavingsIcon from '@/assets/svgs/SavingsIcon'
+import QrFlyersIcon from '@/assets/svgs/QrFlyersIcon'
 
 export interface SubNavLink {
   label: string
@@ -52,6 +53,7 @@ export const NAV_SECTIONS: NavItem[][] = [
       ],
     },
     { label: 'Loans', to: '/loans', Icon: LoansIcon },
+    { label: 'QR Flyers', to: '/qr-flyers', Icon: QrFlyersIcon },
     {
       label: 'Savings',
       to: '/savings',

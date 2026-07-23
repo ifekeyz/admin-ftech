@@ -1,5 +1,7 @@
 export { ManualTxnDialog } from './manual-txn-dialog'
 export { FundWalletDialog } from './fund-wallet-dialog'
+export { DownloadAccountQrButton } from './download-account-qr-button'
+export { useDownloadAccountQrPdf } from './use-download-account-qr-pdf'
 export {
   manualTxnSchema,
   type ManualTxnValues,
@@ -11,4 +13,5 @@ export {
   isFundable,
   filterAccountsByBusiness,
   platformAccountLabel,
+  transferLink,
 } from './wallets.mappers'
