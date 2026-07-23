@@ -88,8 +88,8 @@ export function DetailDrawer({
         className={cn(
           'gap-0 p-0',
           isDesktop
-            ? 'w-full sm:max-w-[483px]!'
-            : 'h-[90svh] max-h-[90svh] rounded-t-[20px]'
+            ? 'w-full sm:max-w-120.75!'
+            : 'h-[90dvh] max-h-[90dvh] rounded-t-[20px] pb-[env(safe-area-inset-bottom)]',
         )}
       >
         <SheetTitle className='sr-only'>{title}</SheetTitle>

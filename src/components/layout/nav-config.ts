@@ -4,7 +4,7 @@ import UsersIcon from '@/assets/svgs/UsersIcon'
 import KycIcon from '@/assets/svgs/KycIcon'
 import CardsIcon from '@/assets/svgs/CardsIcon'
 import TransactionsIcon from '@/assets/svgs/TransactionsIcon'
-import LoansIcon from '@/assets/svgs/LoansIcon'
+// import LoansIcon from '@/assets/svgs/LoansIcon'
 import ComplianceIcon from '@/assets/svgs/ComplianceIcon'
 import ReportsIcon from '@/assets/svgs/ReportsIcon'
 import AuditLogsIcon from '@/assets/svgs/AuditLogsIcon'
@@ -52,7 +52,7 @@ export const NAV_SECTIONS: NavItem[][] = [
         { label: 'Refunds Queue', to: '/transactions/refunds' },
       ],
     },
-    { label: 'Loans', to: '/loans', Icon: LoansIcon },
+    // { label: 'Loans', to: '/loans', Icon: LoansIcon },
     { label: 'QR Flyers', to: '/qr-flyers', Icon: QrFlyersIcon },
     {
       label: 'Savings',
