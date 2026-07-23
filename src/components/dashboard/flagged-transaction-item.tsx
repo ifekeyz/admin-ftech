@@ -8,7 +8,7 @@ interface FlaggedTransactionItemProps {
 
 export function FlaggedTransactionItem({ item }: FlaggedTransactionItemProps) {
   const navigate = useNavigate()
-  const userName = item.userName?.trim() || 'Unknown user'
+  const userName = item.user?.fullName?.trim() || 'Unknown user'
 
   return (
     <li className='flex items-center justify-between gap-3 rounded-[8px] bg-muted px-4 py-3'>
