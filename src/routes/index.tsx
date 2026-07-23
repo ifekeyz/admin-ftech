@@ -11,7 +11,7 @@ import BusinessAccountsPage from '@/pages/users/BusinessAccountsPage'
 import BusinessDetailPage from '@/pages/users/BusinessDetailPage'
 import CardsPage from '@/pages/cards/CardsPage'
 import KycPage from '@/pages/kyc/KycPage'
-import LoansPage from '@/pages/loans/LoansPage'
+// import LoansPage from '@/pages/loans/LoansPage'
 import CompliancePage from '@/pages/compliance/CompliancePage'
 import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import FieldAgentsPage from '@/pages/field-agents/FieldAgentsPage'
@@ -37,9 +37,11 @@ import SavingsCustomer360Page from '@/pages/savings/SavingsCustomer360Page'
 import CacRegistrationsPage from '@/pages/registrations/CacRegistrationsPage'
 import BusinessRegistrationsPage from '@/pages/registrations/BusinessRegistrationsPage'
 import CompanyRegistrationsPage from '@/pages/registrations/CompanyRegistrationsPage'
+import NotFoundPage from '@/pages/NotFoundPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 import { ProtectedRoute, GuestRoute } from '@/components/auth'
 import { RootLayout } from './root-layout'
+import { RouteErrorBoundary } from '@/components/ui/route-error-boundary'
 
 const NESTED_PATHS = new Set([
   '/savings',
@@ -54,7 +56,7 @@ const PAGES: Record<string, ReactNode> = {
   '/': <DashboardPage />,
   '/cards': <CardsPage />,
   '/kyc': <KycPage />,
-  '/loans': <LoansPage />,
+  // '/loans': <LoansPage />,
   '/qr-flyers': <QrFlyersPage />,
   '/compliance': <CompliancePage />,
   '/admin-users': <AdminUsersPage />,
@@ -72,6 +74,7 @@ const PAGES: Record<string, ReactNode> = {
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    errorElement: <RouteErrorBoundary />,
     children: [
       {
         element: <GuestRoute />,
@@ -180,6 +183,7 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ])
