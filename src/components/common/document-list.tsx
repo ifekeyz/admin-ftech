@@ -1,11 +1,11 @@
-import { type KycDocument } from './kyc.data'
+import { type ViewableDocument } from './document-viewer-dialog'
 
-interface RequiredDocumentsProps {
-  documents: KycDocument[]
-  onView: (doc: KycDocument) => void
+interface DocumentListProps {
+  documents: ViewableDocument[]
+  onView: (doc: ViewableDocument) => void
 }
 
-export function RequiredDocuments({ documents, onView }: RequiredDocumentsProps) {
+export function DocumentList({ documents, onView }: DocumentListProps) {
   return (
     <div className='flex flex-col rounded-[12px] bg-[#F6F6F6] px-4'>
       {documents.map((doc, index) => (

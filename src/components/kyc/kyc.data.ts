@@ -1,4 +1,5 @@
 import type { KycDocumentStatus } from '@/types/kyc'
+import type { ViewableDocument } from '@/components/common'
 
 export const KYC_TABS = [
   'Pending',
@@ -26,11 +27,7 @@ export interface KycRow {
   status: KycTab
 }
 
-export interface KycDocument {
-  id: string
-  label: string
-  image?: string
-}
+export type KycDocument = ViewableDocument
 
 export interface KycDetail {
   id: string

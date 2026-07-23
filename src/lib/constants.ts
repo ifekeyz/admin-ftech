@@ -21,3 +21,6 @@ export const IDLE_WARNING_MS = 60 * 1000 // 1 minute
 export const AUTH_TOKEN_KEY = 'dasamonie_access_token'
 
 export const REFRESH_TOKEN_KEY = 'dasamonie_refresh_token'
+
+export const TRANSFER_LINK_BASE_URL =
+  import.meta.env.VITE_TRANSFER_LINK_BASE_URL ?? 'https://app.dasamonie.com/pay'

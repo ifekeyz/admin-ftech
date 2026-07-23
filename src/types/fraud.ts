@@ -1,7 +1,13 @@
+export interface FraudLogUser {
+  email: string
+  fullName: string
+  phoneNumber: string
+}
+
 export interface FraudLogItem {
   _id: string
   userId: string
-  userName?: string
+  user?: FraudLogUser
   feature: string
   amount: number
   currency: string

@@ -1,6 +1,10 @@
 import { cn, formatCurrency } from '@/lib/utils'
 import { LoadingState, ErrorState, EmptyState } from '@/components/common'
-import { accountStatusLabel, isFundable } from '@/components/wallets'
+import {
+  accountStatusLabel,
+  isFundable,
+  DownloadAccountQrButton,
+} from '@/components/wallets'
 import type { WalletAccountEntry } from '@/types/wallet'
 
 interface UserWalletTabProps {
@@ -51,11 +55,13 @@ export function UserWalletTab({
           <div
             key={account._id}
             className={cn(
-              'flex h-full flex-col gap-3 rounded-[12px] border bg-card p-5',
-              isNgn ? 'border-brand-500' : 'border-[#F1F1F1]'
+              'relative flex h-full flex-col gap-3 rounded-[12px] border bg-card p-5',
+              isNgn ? 'border-brand-500' : 'border-[#F1F1F1]',
             )}
           >
-            <div className='flex items-center justify-between'>
+            <DownloadAccountQrButton account={account} />
+
+            <div className='flex items-center justify-between pr-9'>
               <div className='flex items-center gap-2'>
                 <span className='text-lg font-bold text-foreground'>
                   {account.currency}
@@ -69,7 +75,7 @@ export function UserWalletTab({
               <span
                 className={cn(
                   'text-xs font-semibold',
-                  healthy ? 'text-[#2F9E44]' : 'text-destructive'
+                  healthy ? 'text-[#2F9E44]' : 'text-destructive',
                 )}
               >
                 {status}
@@ -80,9 +86,7 @@ export function UserWalletTab({
               <p className='text-2xl font-bold text-foreground'>
                 {formatCurrency(account.accountBalance, account.currency)}
               </p>
-              <p className='text-xs text-muted-foreground'>
-                Available balance
-              </p>
+              <p className='text-xs text-muted-foreground'>Available balance</p>
             </div>
 
             <dl className='flex flex-col gap-1.5 text-sm'>
@@ -93,9 +97,7 @@ export function UserWalletTab({
                 </dd>
               </div>
               <div className='flex items-center justify-between gap-4'>
-                <dt className='shrink-0 text-muted-foreground'>
-                  Account name
-                </dt>
+                <dt className='shrink-0 text-muted-foreground'>Account name</dt>
                 <dd className='truncate font-medium text-foreground'>
                   {account.accountName}
                 </dd>
@@ -129,7 +131,7 @@ export function UserWalletTab({
                     'w-full rounded-full py-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2',
                     fundable
                       ? 'bg-navy-700 text-white hover:bg-navy-600 focus-visible:ring-navy-700/40'
-                      : 'cursor-not-allowed bg-muted text-muted-foreground focus-visible:ring-transparent'
+                      : 'cursor-not-allowed bg-muted text-muted-foreground focus-visible:ring-transparent',
                   )}
                 >
                   Fund {account.currency} Wallet

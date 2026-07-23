@@ -1,9 +1,14 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { cn } from '@/lib/utils'
-import { type KycDocument } from './kyc.data'
+
+export interface ViewableDocument {
+  id: string
+  label: string
+  image?: string
+}
 
 interface DocumentViewerDialogProps {
-  document: KycDocument | null
+  document: ViewableDocument | null
   onOpenChange: (open: boolean) => void
 }
 
@@ -17,9 +22,9 @@ export function DocumentViewerDialog({
         <Dialog.Backdrop className='fixed inset-0 z-60 bg-black/40 backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0' />
         <Dialog.Popup
           className={cn(
-            'fixed top-1/2 left-1/2 z-60 flex w-[calc(100%-2rem)] max-w-[520px] -translate-x-1/2 -translate-y-1/2 flex-col',
+            'fixed top-1/2 left-1/2 z-60 flex w-[calc(100%-2rem)] max-w-130 -translate-x-1/2 -translate-y-1/2 flex-col',
             'max-h-[90dvh] rounded-[20px] bg-card px-6 py-8 text-center shadow-[0px_2px_14.6px_0px_#00000040] outline-none sm:px-10',
-            'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95'
+            'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
           )}
         >
           <Dialog.Title className='shrink-0 text-xl font-bold text-foreground'>
@@ -42,7 +47,7 @@ export function DocumentViewerDialog({
             )}
           </div>
 
-          <Dialog.Close className='mt-7 mx-auto shrink-0 w-full max-w-[220px] rounded-full bg-navy-700 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40'>
+          <Dialog.Close className='mt-7 mx-auto shrink-0 w-full max-w-55 rounded-full bg-navy-700 py-3.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40'>
             Close
           </Dialog.Close>
         </Dialog.Popup>
