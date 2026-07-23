@@ -71,6 +71,27 @@ export const queryKeys = {
     logs: (params?: object) =>
       [...queryKeys.fraud.root(), 'logs', params ?? {}] as const,
   },
+  registrations: {
+    cacRoot: () => ['registrations', 'cac'] as const,
+    cacList: (params?: object) =>
+      [...queryKeys.registrations.cacRoot(), 'list', params ?? {}] as const,
+    cacDetail: (id: string) =>
+      [...queryKeys.registrations.cacRoot(), 'detail', id] as const,
+    businessRoot: () => ['registrations', 'business'] as const,
+    businessList: (params?: object) =>
+      [
+        ...queryKeys.registrations.businessRoot(),
+        'list',
+        params ?? {},
+      ] as const,
+    businessDetail: (id: string) =>
+      [...queryKeys.registrations.businessRoot(), 'detail', id] as const,
+    companyRoot: () => ['registrations', 'company'] as const,
+    companyList: (params?: object) =>
+      [...queryKeys.registrations.companyRoot(), 'list', params ?? {}] as const,
+    companyDetail: (id: string) =>
+      [...queryKeys.registrations.companyRoot(), 'detail', id] as const,
+  },
   fieldAgents: {
     root: () => ['field-agents'] as const,
     report: (params?: object) =>

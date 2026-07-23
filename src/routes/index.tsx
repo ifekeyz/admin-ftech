@@ -34,6 +34,9 @@ import SavingsUpcomingWithdrawalsPage from '@/pages/savings/SavingsUpcomingWithd
 import SavingsWithdrawalRequestsPage from '@/pages/savings/SavingsWithdrawalRequestsPage'
 import SavingsProductDrilldownPage from '@/pages/savings/SavingsProductDrilldownPage'
 import SavingsCustomer360Page from '@/pages/savings/SavingsCustomer360Page'
+import CacRegistrationsPage from '@/pages/registrations/CacRegistrationsPage'
+import BusinessRegistrationsPage from '@/pages/registrations/BusinessRegistrationsPage'
+import CompanyRegistrationsPage from '@/pages/registrations/CompanyRegistrationsPage'
 import { DashboardLayout, NAV_ITEMS } from '@/components/layout'
 import { ProtectedRoute, GuestRoute } from '@/components/auth'
 import { RootLayout } from './root-layout'
@@ -44,6 +47,7 @@ const NESTED_PATHS = new Set([
   '/transactions',
   '/settings',
   '/field-agents',
+  '/registrations',
 ])
 
 const PAGES: Record<string, ReactNode> = {
@@ -160,6 +164,15 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <FieldAgentsPage /> },
                   { path: ':staffId', element: <FieldAgentDetailPage /> },
+                ],
+              },
+              {
+                path: '/registrations',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <CacRegistrationsPage /> },
+                  { path: 'business', element: <BusinessRegistrationsPage /> },
+                  { path: 'company', element: <CompanyRegistrationsPage /> },
                 ],
               },
               { path: '/profile', element: <ProfilePage /> },

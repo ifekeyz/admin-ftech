@@ -5,6 +5,8 @@ import {
   InfoCard,
   ActionSuccessDialog,
   NoteDialog,
+  DocumentList,
+  DocumentViewerDialog,
 } from '@/components/common'
 import CloseIcon from '@/assets/svgs/CloseIcon'
 import { useReviewKyc } from '@/hooks/queries/use-kyc'
@@ -12,8 +14,6 @@ import { getApiMessage } from '@/lib/api-error'
 import { type KycDetail, type KycDocument } from './kyc.data'
 import { type RejectKycValues } from './kyc.schemas'
 import { KycStatusText } from './kyc-status-text'
-import { RequiredDocuments } from './required-documents'
-import { DocumentViewerDialog } from './document-viewer-dialog'
 import { RejectKycDialog } from './reject-kyc-dialog'
 
 interface KycDetailDrawerProps {
@@ -57,7 +57,7 @@ export function KycDetailDrawer({
         onError: (err) => {
           setActionError(getApiMessage(err))
         },
-      }
+      },
     )
   }
 
@@ -85,7 +85,7 @@ export function KycDetailDrawer({
         onError: (err) => {
           setActionError(getApiMessage(err))
         },
-      }
+      },
     )
   }
 
@@ -162,7 +162,7 @@ export function KycDetailDrawer({
                 </DetailSection>
 
                 <DetailSection title='Required Document'>
-                  <RequiredDocuments
+                  <DocumentList
                     documents={kyc.documents}
                     onView={setDocument}
                   />

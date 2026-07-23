@@ -69,6 +69,16 @@ export const NAV_SECTIONS: NavItem[][] = [
     { label: 'Compliance', to: '/compliance', Icon: ComplianceIcon },
     { label: 'Reports', to: '/reports', Icon: ReportsIcon },
     { label: 'Field Agents', to: '/field-agents', Icon: ReportsIcon },
+    {
+      label: 'Registrations',
+      to: '/registrations',
+      Icon: AuditLogsIcon,
+      subLinks: [
+        { label: 'CAC', to: '/registrations', end: true },
+        { label: 'Business', to: '/registrations/business' },
+        { label: 'Company', to: '/registrations/company' },
+      ],
+    },
   ],
   [
     { label: 'Admin User', to: '/admin-users', Icon: AdminUserIcon },
