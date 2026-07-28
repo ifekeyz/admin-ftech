@@ -36,10 +36,15 @@ export function platformAccountLabel(account: PlatformAccount): string {
   return `${platformAccountPurpose(account)} (••••${last4}) — ${balance}`
 }
 
+export function accountHolderName(account: WalletAccountEntry): string {
+  const parts = account.accountName.split('/')
+  return parts.length > 1 ? parts[parts.length - 1].trim() : account.accountName
+}
+
 export function transferLink(account: WalletAccountEntry): string {
   return `${TRANSFER_LINK_BASE_URL}${toQueryParams({
     accountNumber: account.accountNumber,
-    bankName: account.bankName,
     accountName: account.accountName,
+    bankName: account.bankName,
   })}`
 }

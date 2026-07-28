@@ -13,5 +13,6 @@ export {
   isFundable,
   filterAccountsByBusiness,
   platformAccountLabel,
+  accountHolderName,
   transferLink,
 } from './wallets.mappers'

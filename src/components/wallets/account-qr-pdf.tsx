@@ -10,6 +10,7 @@ import {
   StyleSheet,
 } from '@react-pdf/renderer'
 import type { WalletAccountEntry } from '@/types/wallet'
+import { accountHolderName } from './wallets.mappers'
 
 Font.register({
   family: 'Nunito',
@@ -190,7 +191,9 @@ export function AccountQrPdf({ account, qrDataUrl }: AccountQrPdfProps) {
           </View>
           <Text style={styles.headline}>
             Scan to pay{' '}
-            <Text style={styles.headlineAccent}>{account.accountName}</Text>{' '}
+            <Text style={styles.headlineAccent}>
+            {accountHolderName(account)}
+          </Text>{' '}
             instantly
           </Text>
         </View>

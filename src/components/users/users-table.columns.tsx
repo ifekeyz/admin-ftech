@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { type ResponsiveColumn } from '@/components/common'
 import { KycBadge } from './kyc-badge'
 import { type UserRow } from './users.data'
@@ -9,7 +10,14 @@ export const USER_COLUMNS: ResponsiveColumn<UserRow>[] = [
     primary: true,
     headerClassName: 'w-[220px]',
     cellClassName: 'truncate',
-    render: (r) => r.name,
+    render: (r) => (
+      <Link
+        to={`/users/${r.id}`}
+        className='truncate font-semibold text-foreground underline-offset-2 outline-none hover:underline focus-visible:underline'
+      >
+        {r.name}
+      </Link>
+    ),
   },
   {
     key: 'email',
