@@ -46,7 +46,7 @@ export function CapitalBasePanel() {
             <SegmentToggle
               ariaLabel='Filter capital base by account type'
               value={segment}
-              onChange={setSegment}
+              onChange={(value) => setSegment(value)}
               options={CUSTOMER_SEGMENT_OPTIONS}
             />
             <p className='mt-4 truncate text-[28px] leading-none font-bold text-foreground'>

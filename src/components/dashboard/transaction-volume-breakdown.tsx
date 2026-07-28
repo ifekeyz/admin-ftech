@@ -58,7 +58,7 @@ export function TransactionVolumeBreakdown() {
           <SegmentToggle
             ariaLabel='Filter by period'
             value={period}
-            onChange={setPeriod}
+            onChange={(value) => setPeriod(value)}
             options={TRANSACTION_VOLUME_PERIOD_OPTIONS}
           />
         </div>
