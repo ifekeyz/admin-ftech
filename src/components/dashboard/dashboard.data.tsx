@@ -1,4 +1,5 @@
 import type {
+  CustomerSegment,
   TransactionVolumeCategory,
   TransactionVolumePeriod,
 } from '@/types/dashboard'
@@ -44,6 +45,15 @@ export const TRANSACTION_VOLUME_YEAR_OPTIONS = Array.from(
   { length: 6 },
   (_, i) => String(CURRENT_YEAR - i),
 )
+
+export const CUSTOMER_SEGMENT_OPTIONS: {
+  value: CustomerSegment
+  label: string
+}[] = [
+  { value: 'personal', label: 'Personal' },
+  { value: 'business', label: 'Business' },
+  { value: 'both', label: 'Both' },
+]
 
 export interface HealthMetricData {
   label: string

@@ -50,6 +50,12 @@ export {
 } from './queries/use-field-agents'
 export { useTransactionVolume } from './queries/use-dashboard'
 export {
+  useCapitalBase,
+  useCurrencyExposure,
+  useCustomerActivity,
+  useVolumeComparison,
+} from './queries/use-dashboard-insights'
+export {
   useCacRegistrations,
   useCacRegistration,
   useBusinessRegistrations,

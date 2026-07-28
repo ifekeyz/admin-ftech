@@ -21,6 +21,7 @@ import {
 } from './dashboard.data'
 import { CategoryDonut } from './category-donut'
 import { TopTransactionTypes } from './top-transaction-types'
+import { SegmentToggle } from './segment-toggle'
 import type { TransactionVolumePeriod } from '@/types/dashboard'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -54,29 +55,12 @@ export function TransactionVolumeBreakdown() {
           <h2 className='text-lg font-bold text-foreground sm:text-xl'>
             Volume Breakdown
           </h2>
-          <div
-            role='radiogroup'
-            aria-label='Filter by period'
-            className='inline-flex shrink-0 items-center gap-1 self-start rounded-full bg-muted p-1 sm:self-auto'
-          >
-            {TRANSACTION_VOLUME_PERIOD_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type='button'
-                role='radio'
-                aria-checked={period === opt.value}
-                onClick={() => setPeriod(opt.value)}
-                className={cn(
-                  'rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-navy-700/40',
-                  period === opt.value
-                    ? 'bg-navy-700 text-white'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <SegmentToggle
+            ariaLabel='Filter by period'
+            value={period}
+            onChange={setPeriod}
+            options={TRANSACTION_VOLUME_PERIOD_OPTIONS}
+          />
         </div>
 
         {period === 'enter_date' && (
@@ -85,7 +69,7 @@ export function TransactionVolumeBreakdown() {
               value={date}
               onChange={setDate}
               ariaLabel='Pick a date'
-              className='h-9! w-[160px] text-xs'
+              className='h-9! w-40 text-xs'
             />
           </div>
         )}
@@ -97,7 +81,7 @@ export function TransactionVolumeBreakdown() {
             >
               <SelectTrigger
                 aria-label='Pick a year'
-                className='h-9! w-[100px] rounded-full border-[#E7E7E7] bg-[#F6F6F6] px-3 text-xs'
+                className='h-9! w-25 rounded-full border-[#E7E7E7] bg-[#F6F6F6] px-3 text-xs'
               >
                 <SelectValue />
               </SelectTrigger>
