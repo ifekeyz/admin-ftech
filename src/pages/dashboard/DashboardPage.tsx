@@ -2,7 +2,11 @@ import { Helmet } from 'react-helmet-async'
 import { usePageHeader } from '@/hooks'
 import {
   StatsOverview,
+  CapitalBasePanel,
+  CurrencyExposurePanel,
+  CustomerActivityPanel,
   TransactionVolumeBreakdown,
+  VolumeComparisonPanel,
   RecentTransactions,
   FlaggedTransactions,
   SystemHealth,
@@ -23,7 +27,15 @@ export default function DashboardPage() {
       <div className='flex flex-col gap-5'>
         <StatsOverview />
 
+        <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+          <CapitalBasePanel />
+          <CurrencyExposurePanel />
+          <CustomerActivityPanel />
+        </div>
+
         <TransactionVolumeBreakdown />
+
+        <VolumeComparisonPanel />
 
         <div className='grid grid-cols-1 gap-5 lg:grid-cols-5'>
           <div className='lg:col-span-3'>

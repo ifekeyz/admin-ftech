@@ -48,3 +48,33 @@ export interface TransactionVolumeSummary {
   categoryBreakdown: TransactionVolumeCategoryBreakdown
   typeBreakdown: TransactionVolumeTypeEntry[]
 }
+
+export type CustomerSegment = 'personal' | 'business' | 'both'
+
+export interface CapitalBaseSummary {
+  personal: number
+  business: number
+  currency: string
+}
+
+export type ExposureCurrency = 'USD' | 'GBP' | 'EUR'
+
+export interface CurrencyExposureEntry {
+  currency: ExposureCurrency
+  balance: number
+  accountCount: number
+}
+
+export interface CustomerActivitySummary {
+  activeCount: number
+  inactiveCount: number
+  monthLabel: string
+}
+
+export interface SegmentedVolumeSummary {
+  segment: CustomerSegment
+  totalAmount: number
+  totalCount: number
+  categoryBreakdown: TransactionVolumeCategoryBreakdown
+  typeBreakdown: TransactionVolumeTypeEntry[]
+}

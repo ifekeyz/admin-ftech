@@ -86,7 +86,7 @@ export function DetailDrawer({
         side={isDesktop ? 'right' : 'bottom'}
         showCloseButton={false}
         className={cn(
-          'gap-0 p-0',
+          'gap-0 overflow-hidden p-0',
           isDesktop
             ? 'w-full sm:max-w-120.75!'
             : 'h-[90dvh] max-h-[90dvh] rounded-t-[20px] pb-[env(safe-area-inset-bottom)]',
@@ -105,7 +105,7 @@ export function DetailDrawer({
             <span className='h-1.5 w-10 rounded-full bg-[#D2D2D2]' />
           </div>
         )}
-        {children}
+        <div className='flex min-h-0 flex-1 flex-col *:min-h-0'>{children}</div>
       </SheetContent>
     </Sheet>
   )

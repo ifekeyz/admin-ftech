@@ -27,8 +27,7 @@ import SystemConfigurationPage from '@/pages/settings/SystemConfigurationPage'
 import EmailSettingsPage from '@/pages/settings/EmailSettingsPage'
 import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
-import QrFlyersPage from '@/pages/qr-flyers/QrFlyersPage'
-import PlaceholderPage from '@/pages/PlaceholderPage'
+import NotificationsPage from '@/pages/notifications/NotificationsPage'
 import SavingsPortfolioPage from '@/pages/savings/SavingsPortfolioPage'
 import SavingsUpcomingWithdrawalsPage from '@/pages/savings/SavingsUpcomingWithdrawalsPage'
 import SavingsWithdrawalRequestsPage from '@/pages/savings/SavingsWithdrawalRequestsPage'
@@ -57,11 +56,11 @@ const PAGES: Record<string, ReactNode> = {
   '/cards': <CardsPage />,
   '/kyc': <KycPage />,
   // '/loans': <LoansPage />,
-  '/qr-flyers': <QrFlyersPage />,
   '/compliance': <CompliancePage />,
   '/admin-users': <AdminUsersPage />,
   '/audit-logs': <AuditLogsPage />,
   '/reports': <ReportsPage />,
+  '/notifications': <NotificationsPage />,
 }
 
 /**
@@ -93,7 +92,7 @@ export const router = createBrowserRouter([
             children: [
               ...NAV_ITEMS.filter((item) => !NESTED_PATHS.has(item.to)).map(
                 (item) => {
-                  const element = PAGES[item.to] ?? <PlaceholderPage />
+                  const element = PAGES[item.to]
                   return item.to === '/'
                     ? { index: true, element }
                     : { path: item.to, element }

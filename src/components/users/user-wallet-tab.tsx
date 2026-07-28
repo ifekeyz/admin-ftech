@@ -59,7 +59,7 @@ export function UserWalletTab({
               isNgn ? 'border-brand-500' : 'border-[#F1F1F1]',
             )}
           >
-            <DownloadAccountQrButton account={account} />
+            {isNgn && <DownloadAccountQrButton account={account} />}
 
             <div className='flex items-center justify-between pr-9'>
               <div className='flex items-center gap-2'>
