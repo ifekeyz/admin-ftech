@@ -27,6 +27,7 @@ import SystemConfigurationPage from '@/pages/settings/SystemConfigurationPage'
 import EmailSettingsPage from '@/pages/settings/EmailSettingsPage'
 import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
+import NotificationsPage from '@/pages/notifications/NotificationsPage'
 import SavingsPortfolioPage from '@/pages/savings/SavingsPortfolioPage'
 import SavingsUpcomingWithdrawalsPage from '@/pages/savings/SavingsUpcomingWithdrawalsPage'
 import SavingsWithdrawalRequestsPage from '@/pages/savings/SavingsWithdrawalRequestsPage'
@@ -59,6 +60,7 @@ const PAGES: Record<string, ReactNode> = {
   '/admin-users': <AdminUsersPage />,
   '/audit-logs': <AuditLogsPage />,
   '/reports': <ReportsPage />,
+  '/notifications': <NotificationsPage />,
 }
 
 /**

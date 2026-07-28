@@ -7,6 +7,7 @@ import {
   ErrorState,
   EmptyState,
   DatePicker,
+  SegmentToggle,
 } from '@/components/common'
 import {
   Select,
@@ -21,7 +22,6 @@ import {
 } from './dashboard.data'
 import { CategoryDonut } from './category-donut'
 import { TopTransactionTypes } from './top-transaction-types'
-import { SegmentToggle } from './segment-toggle'
 import type { TransactionVolumePeriod } from '@/types/dashboard'
 
 const CURRENT_YEAR = new Date().getFullYear()

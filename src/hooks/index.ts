@@ -56,6 +56,10 @@ export {
   useVolumeComparison,
 } from './queries/use-dashboard-insights'
 export {
+  useSentNotifications,
+  useSendNotification,
+} from './queries/use-customer-notifications'
+export {
   useCacRegistrations,
   useCacRegistration,
   useBusinessRegistrations,
