@@ -1,14 +1,4 @@
-import {
-  Document,
-  Page,
-  View,
-  Text,
-  Image,
-  Svg,
-  Path,
-  Font,
-  StyleSheet,
-} from '@react-pdf/renderer'
+import { Document, Page, View, Text, Image, Font, StyleSheet } from '@react-pdf/renderer'
 import type { WalletAccountEntry } from '@/types/wallet'
 import { accountHolderName } from './wallets.mappers'
 
@@ -21,153 +11,142 @@ Font.register({
   ],
 })
 
-const PAPER = '#F8FAF4'
-const INK = '#0B2545'
-const INK_FAINT = '#7789A0'
-const BRAND = '#A1CF70'
-const BRAND_DEEP = '#5C8A3B'
-const HAIRLINE = '#D9DFCE'
-
-const LOGO_PATHS = [
-  'M24.7175 21.0755L22.0763 34.901H11.4564C11.0848 34.901 10.7179 34.8189 10.3817 34.6607C10.0455 34.5024 9.74846 34.2719 9.51168 33.9856C9.27491 33.6992 9.10428 33.3642 9.01198 33.0043C8.91967 32.6444 8.90798 32.2685 8.97773 31.9036L10.6534 23.1266C10.7636 22.5493 11.0718 22.0286 11.5248 21.6542C11.9778 21.2798 12.5472 21.0751 13.1349 21.0755H24.7152L29.2905 0L20.6159 12.8669H9.55498C8.13297 12.8669 6.75543 13.3626 5.6596 14.2689C4.56377 15.1751 3.81823 16.4351 3.55138 17.8318L0.110062 35.8502C-0.609902 39.6156 2.27814 43.1089 6.11308 43.1089H28.625L32.836 21.076L24.7175 21.0755Z',
-  'M19.1576 31.2034H13.9716C13.8295 31.2034 13.6892 31.1721 13.5607 31.1116C13.4322 31.0512 13.3186 30.9631 13.228 30.8536C13.1374 30.7442 13.0722 30.6161 13.0368 30.4785C13.0015 30.3409 12.9969 30.1972 13.0235 30.0577L13.8821 25.5613C13.9243 25.3407 14.042 25.1417 14.2151 24.9986C14.3881 24.8554 14.6056 24.7771 14.8302 24.777H20.3864L19.1576 31.2034Z',
-  'M34.5326 18.093H28.1787L29.4063 11.6665H35.7597L34.5326 18.093Z',
-]
-
+const INK = '#031D38'
+const GREEN = '#94F375'
+const WHITE = '#FFFFFF'
 const PAGE_WIDTH = 595.28
+const PAGE_HEIGHT = 841.88
 
-/** Zig-zag "torn seam" path spanning the page width, teeth pointing down. */
-function zigzagPath(width: number, toothWidth = 16, toothHeight = 14): string {
-  const teeth = Math.ceil(width / toothWidth)
-  let d = `M0,0 L0,${toothHeight}`
-  for (let i = 0; i < teeth; i++) {
-    const xMid = i * toothWidth + toothWidth / 2
-    const xEnd = (i + 1) * toothWidth
-    d += ` L${xMid},0 L${xEnd},${toothHeight}`
-  }
-  d += ` L${width},0 Z`
-  return d
+/**
+ * The account name box has a fixed height (see `accountNameBox` below), so a
+ * long name wrapping to 3 lines at full size would leave almost no padding
+ * above/below the text. Step the font down once a name is long enough to
+ * need a 3rd line, so there's always visible breathing room against the
+ * dividers instead of the text crowding them.
+ */
+function accountNameFontSize(name: string): number {
+  return name.length > 70 ? 15 : 20
 }
 
+/**
+ * Every position below is measured directly off the designer's flyer
+ * (public/assets/images/qr-flyer-template.jpg, 1749×2481px) and converted to
+ * PDF points at the scale the template was built to (scaleX 0.340354,
+ * scaleY 0.339335). Do not eyeball-adjust these without re-measuring the
+ * source image — see docs/ARCHITECTURE.md for the measurement method.
+ *
+ * Text is always wrapped in a positioned View rather than positioning the
+ * Text node itself — an absolutely-positioned Text ignores its own `width`
+ * for wrapping purposes in this react-pdf version, so long values would
+ * overflow instead of wrapping.
+ */
 const styles = StyleSheet.create({
   page: {
-    backgroundColor: PAPER,
     fontFamily: 'Nunito',
   },
-  header: {
-    backgroundColor: INK,
-    paddingTop: 40,
-    paddingHorizontal: 48,
-    paddingBottom: 30,
+  backgroundWrap: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: PAGE_WIDTH,
+    height: PAGE_HEIGHT,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  background: {
+    width: '100%',
+    height: '100%',
   },
-  brandWord: {
+  businessNameBox: {
+    position: 'absolute',
+    top: 106,
+    left: 40,
+    width: PAGE_WIDTH - 80,
+  },
+  businessName: {
     fontFamily: 'Nunito',
     fontWeight: 800,
-    fontSize: 17,
-    color: PAPER,
+    fontSize: 19,
+    lineHeight: 1.2,
+    color: GREEN,
+    textAlign: 'center',
+    textTransform: 'uppercase',
   },
-  headline: {
-    marginTop: 18,
+  qrImage: {
+    position: 'absolute',
+    top: 205,
+    left: 200,
+    width: 194,
+    height: 194,
+  },
+  // "SAFEHAVEN" is baked into the template art as a placeholder — mask it
+  // (measured gap: label ends ~y1289px/437.7pt, value runs ~y1306-1372px),
+  // then draw the real bank name in the same spot/style.
+  bankNameMask: {
+    position: 'absolute',
+    top: 440,
+    left: 84,
+    width: 431,
+    height: 32,
+    backgroundColor: WHITE,
+  },
+  // Each value box spans from just under its label to the next divider (or
+  // card bottom), and centers its text vertically in that band — rather than
+  // sitting flush under the label — so short values (e.g. a bank name) get
+  // even breathing room above/below, and long values that wrap to 2 lines
+  // stay centered instead of overflowing toward the next divider.
+  bankNameBox: {
+    position: 'absolute',
+    top: 438,
+    left: 84,
+    width: 431,
+    height: 39,
+    justifyContent: 'center',
+  },
+  bankNameValue: {
     fontFamily: 'Nunito',
     fontWeight: 800,
     fontSize: 26,
-    lineHeight: 1.35,
-    color: PAPER,
-    maxWidth: 380,
+    color: INK,
+    textAlign: 'center',
+    textTransform: 'uppercase',
   },
-  headlineAccent: {
-    color: BRAND,
-  },
-  seam: {
-    marginTop: -1,
-  },
-  body: {
-    flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: 48,
-    paddingVertical: 20,
-  },
-  qrFrame: {
-    position: 'relative',
-    padding: 20,
-    marginTop: 76,
-  },
-  qrImage: {
-    width: 210,
-    height: 210,
-  },
-  corner: {
+  accountNameBox: {
     position: 'absolute',
-    width: 30,
-    height: 30,
-    borderColor: BRAND_DEEP,
+    top: 502,
+    left: 84,
+    width: 431,
+    height: 77,
+    justifyContent: 'center',
   },
-  cornerTL: { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4 },
-  cornerTR: { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4 },
-  cornerBL: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4 },
-  cornerBR: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4 },
-  scanCaption: {
-    marginTop: 18,
-    fontFamily: 'Nunito',
-    fontWeight: 700,
-    fontSize: 10,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    color: INK_FAINT,
-  },
-  ledger: {
-    width: '100%',
-    maxWidth: 420,
-    marginTop: 34,
-    borderTopWidth: 1,
-    borderTopColor: HAIRLINE,
-  },
-  ledgerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: HAIRLINE,
-  },
-  ledgerKey: {
-    fontFamily: 'Nunito',
-    fontWeight: 700,
-    fontSize: 10,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: INK_FAINT,
-  },
-  ledgerValue: {
-    fontFamily: 'Nunito',
-    fontWeight: 700,
-    fontSize: 13,
-    color: INK,
-  },
-  ledgerValueMono: {
-    fontFamily: 'Courier-Bold',
-    fontSize: 16,
-    color: INK,
-    letterSpacing: 0.5,
-  },
-  footer: {
-    backgroundColor: BRAND,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 48,
-    paddingVertical: 14,
-  },
-  footerText: {
+  accountNameValue: {
     fontFamily: 'Nunito',
     fontWeight: 800,
-    fontSize: 9,
-    letterSpacing: 0.5,
+    fontSize: 20,
+    lineHeight: 1.25,
     color: INK,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
+  accountNumberBox: {
+    position: 'absolute',
+    top: 610,
+    left: 84,
+    width: 431,
+    height: 52,
+    justifyContent: 'center',
+  },
+  accountNumberValue: {
+    fontFamily: 'Nunito',
+    fontWeight: 800,
+    fontSize: 28,
+    color: INK,
+    textAlign: 'center',
+  },
+  appQrImage: {
+    position: 'absolute',
+    top: 711,
+    left: 308,
+    width: 83,
+    height: 81,
   },
 })
 
@@ -180,68 +159,46 @@ export function AccountQrPdf({ account, qrDataUrl }: AccountQrPdfProps) {
   return (
     <Document title={`${account.accountName} — Scan to Pay`} author='Dasamonie'>
       <Page size='A4' style={styles.page}>
-        <View style={styles.header}>
-          <View style={styles.brandRow}>
-            <Svg width={16} height={20} viewBox='0 0 36 44'>
-              {LOGO_PATHS.map((d) => (
-                <Path key={d.slice(0, 12)} d={d} fill={BRAND} />
-              ))}
-            </Svg>
-            <Text style={styles.brandWord}>Dasamonie</Text>
-          </View>
-          <Text style={styles.headline}>
-            Scan to pay{' '}
-            <Text style={styles.headlineAccent}>
+        <View style={styles.backgroundWrap}>
+          <Image
+            src='/assets/images/qr-flyer-template.jpg'
+            style={styles.background}
+          />
+        </View>
+
+        <View style={styles.businessNameBox}>
+          <Text style={styles.businessName}>
             {accountHolderName(account)}
-          </Text>{' '}
-            instantly
           </Text>
         </View>
 
-        <Svg
-          style={styles.seam}
-          width={PAGE_WIDTH}
-          height={14}
-          viewBox={`0 0 ${PAGE_WIDTH} 14`}
-        >
-          <Path d={zigzagPath(PAGE_WIDTH)} fill={INK} />
-        </Svg>
+        <Image src={qrDataUrl} style={styles.qrImage} />
 
-        <View style={styles.body}>
-          <View style={styles.qrFrame}>
-            <View style={[styles.corner, styles.cornerTL]} />
-            <View style={[styles.corner, styles.cornerTR]} />
-            <View style={[styles.corner, styles.cornerBL]} />
-            <View style={[styles.corner, styles.cornerBR]} />
-            <Image src={qrDataUrl} style={styles.qrImage} />
-          </View>
+        <View style={styles.bankNameMask} />
+        <View style={styles.bankNameBox}>
+          <Text style={styles.bankNameValue}>{account.bankName}</Text>
+        </View>
 
-          <Text style={styles.scanCaption}>
-            Open any bank app · point · pay
+        <View style={styles.accountNameBox}>
+          <Text
+            style={[
+              styles.accountNameValue,
+              { fontSize: accountNameFontSize(account.accountName) },
+            ]}
+          >
+            {account.accountName}
           </Text>
-
-          <View style={styles.ledger}>
-            <View style={styles.ledgerRow}>
-              <Text style={styles.ledgerKey}>Bank</Text>
-              <Text style={styles.ledgerValue}>{account.bankName}</Text>
-            </View>
-            <View style={styles.ledgerRow}>
-              <Text style={styles.ledgerKey}>Account name</Text>
-              <Text style={styles.ledgerValue}>{account.accountName}</Text>
-            </View>
-            <View style={styles.ledgerRow}>
-              <Text style={styles.ledgerKey}>Account number</Text>
-              <Text style={styles.ledgerValueMono}>
-                {account.accountNumber}
-              </Text>
-            </View>
-          </View>
+        </View>
+        <View style={styles.accountNumberBox}>
+          <Text style={styles.accountNumberValue}>
+            {account.accountNumber}
+          </Text>
         </View>
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>SECURED BY DASAMONIE</Text>
-          <Text style={styles.footerText}>NO CASH NEEDED</Text>
-        </View>
+        <Image
+          src='/assets/images/app-download-qr.png'
+          style={styles.appQrImage}
+        />
       </Page>
     </Document>
   )
