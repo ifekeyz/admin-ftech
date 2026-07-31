@@ -55,6 +55,27 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  // Centered on the page, vertically centered against the logo mark's own
+  // row (icon spans ~y94-246px/32-83.5pt in the source image) — the mark
+  // stays left-aligned where it's baked into the background, and this reads
+  // as a centered wordmark in the same header row rather than crowding it.
+  wordmarkBox: {
+    position: 'absolute',
+    top: 32,
+    left: 0,
+    width: PAGE_WIDTH,
+    height: 52,
+    justifyContent: 'center',
+  },
+  wordmark: {
+    fontFamily: 'Nunito',
+    fontWeight: 800,
+    fontSize: 30,
+    letterSpacing: 3,
+    color: GREEN,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
   businessNameBox: {
     position: 'absolute',
     top: 106,
@@ -164,6 +185,10 @@ export function AccountQrPdf({ account, qrDataUrl }: AccountQrPdfProps) {
             src='/assets/images/qr-flyer-template.jpg'
             style={styles.background}
           />
+        </View>
+
+        <View style={styles.wordmarkBox}>
+          <Text style={styles.wordmark}>Dasamonie</Text>
         </View>
 
         <View style={styles.businessNameBox}>
