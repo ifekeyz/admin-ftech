@@ -1,4 +1,12 @@
-import { Document, Page, View, Text, Image, Font, StyleSheet } from '@react-pdf/renderer'
+import {
+  Document,
+  Page,
+  View,
+  Text,
+  Image,
+  Font,
+  StyleSheet,
+} from '@react-pdf/renderer'
 import type { WalletAccountEntry } from '@/types/wallet'
 import { accountHolderName } from './wallets.mappers'
 
@@ -55,38 +63,18 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  // Centered on the page, vertically centered against the logo mark's own
-  // row (icon spans ~y94-246px/32-83.5pt in the source image) — the mark
-  // stays left-aligned where it's baked into the background, and this reads
-  // as a centered wordmark in the same header row rather than crowding it.
-  wordmarkBox: {
-    position: 'absolute',
-    top: 32,
-    left: 0,
-    width: PAGE_WIDTH,
-    height: 52,
-    justifyContent: 'center',
-  },
-  wordmark: {
-    fontFamily: 'Nunito',
-    fontWeight: 800,
-    fontSize: 30,
-    letterSpacing: 3,
-    color: GREEN,
-    textAlign: 'center',
-    textTransform: 'uppercase',
-  },
   businessNameBox: {
     position: 'absolute',
-    top: 106,
+    top: 137,
     left: 40,
     width: PAGE_WIDTH - 80,
+    height: 17,
+    justifyContent: 'center',
   },
   businessName: {
     fontFamily: 'Nunito',
     fontWeight: 800,
-    fontSize: 19,
-    lineHeight: 1.2,
+    fontSize: 12,
     color: GREEN,
     textAlign: 'center',
     textTransform: 'uppercase',
@@ -158,7 +146,9 @@ const styles = StyleSheet.create({
   accountNumberValue: {
     fontFamily: 'Nunito',
     fontWeight: 800,
-    fontSize: 28,
+    fontSize: 40,
+    letterSpacing: 3,
+    lineHeight: 1.1,
     color: INK,
     textAlign: 'center',
   },
@@ -187,14 +177,8 @@ export function AccountQrPdf({ account, qrDataUrl }: AccountQrPdfProps) {
           />
         </View>
 
-        <View style={styles.wordmarkBox}>
-          <Text style={styles.wordmark}>Dasamonie</Text>
-        </View>
-
         <View style={styles.businessNameBox}>
-          <Text style={styles.businessName}>
-            {accountHolderName(account)}
-          </Text>
+          <Text style={styles.businessName}>{accountHolderName(account)}</Text>
         </View>
 
         <Image src={qrDataUrl} style={styles.qrImage} />
@@ -215,9 +199,7 @@ export function AccountQrPdf({ account, qrDataUrl }: AccountQrPdfProps) {
           </Text>
         </View>
         <View style={styles.accountNumberBox}>
-          <Text style={styles.accountNumberValue}>
-            {account.accountNumber}
-          </Text>
+          <Text style={styles.accountNumberValue}>{account.accountNumber}</Text>
         </View>
 
         <Image
