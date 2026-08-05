@@ -45,6 +45,9 @@ export const queryKeys = {
     platformAccounts: () =>
       [...queryKeys.wallets.root(), 'platform-accounts'] as const,
   },
+  customerNotifications: {
+    sent: () => ['notifications', 'sent'] as const,
+  },
   adminNotifications: {
     root: () => ['admin-notifications'] as const,
     list: (params?: object) =>

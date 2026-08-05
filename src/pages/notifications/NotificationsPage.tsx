@@ -12,9 +12,10 @@ import {
   EmptyState,
   ConfirmActionDialog,
   ActionSuccessDialog,
+  InlineError,
 } from '@/components/common'
 import {
-  NewNotificationDialog,
+  SendNotificationForm,
   SentNotificationsTable,
   NotificationDetailDrawer,
   type SendNotificationValues,
@@ -24,6 +25,8 @@ import type {
   NotificationRecipient,
   SentNotification,
 } from '@/types/customer-notification'
+
+const SHOW_SENT_HISTORY = false
 
 interface PendingSend {
   values: SendNotificationValues
@@ -36,8 +39,9 @@ export default function NotificationsPage() {
     'Send updates to customers and review what has been sent',
   )
 
-  const [composeOpen, setComposeOpen] = useState(false)
+  const [formKey, setFormKey] = useState(0)
   const [pending, setPending] = useState<PendingSend | null>(null)
+  const [sendError, setSendError] = useState<unknown>(null)
   const [sentSummary, setSentSummary] = useState<string | null>(null)
   const [selected, setSelected] = useState<SentNotification | null>(null)
 
@@ -49,17 +53,19 @@ export default function NotificationsPage() {
     values: SendNotificationValues,
     recipients: NotificationRecipient[],
   ) => {
-    setComposeOpen(false)
+    setSendError(null)
     setPending({ values, recipients })
   }
 
   const handleConfirm = () => {
     if (!pending) return
     const { values, recipients } = pending
+    setSendError(null)
     sendNotification.mutate(
       {
         title: values.title,
         body: values.body,
+        type: values.type,
         audience: values.audience,
         recipients,
         totalCustomers,
@@ -67,11 +73,19 @@ export default function NotificationsPage() {
       {
         onSuccess: (sent) => {
           setPending(null)
+          setFormKey((k) => k + 1)
+          const summary = `"${sent.title}" was sent to ${sent.recipientCount.toLocaleString()} customer${
+            sent.recipientCount === 1 ? '' : 's'
+          }.`
           setSentSummary(
-            `"${sent.title}" was sent to ${sent.recipientCount.toLocaleString()} customer${
-              sent.recipientCount === 1 ? '' : 's'
-            }.`,
+            sent.deliveryErrors?.length
+              ? `${summary} ${sent.deliveryErrors.join(' ')}`
+              : summary,
           )
+        },
+        onError: (err) => {
+          setPending(null)
+          setSendError(err)
         },
       },
     )
@@ -84,48 +98,38 @@ export default function NotificationsPage() {
       </Helmet>
 
       <div className='flex flex-1 flex-col gap-5'>
-        <div className='flex justify-end'>
-          <button
-            type='button'
-            onClick={() => setComposeOpen(true)}
-            className='shrink-0 rounded-full bg-navy-700 px-8 py-4 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40'
-          >
-            New Notification
-          </button>
-        </div>
+        {sendError !== null && <InlineError error={sendError} />}
 
-        <div className='flex flex-1 flex-col gap-4 rounded-[16px] bg-card p-5 sm:p-6'>
-          <h2 className='text-lg font-bold text-foreground'>Sent History</h2>
+        <SendNotificationForm key={formKey} onSubmit={handleCompose} />
 
-          {history.isError ? (
-            <ErrorState
-              error={history.error}
-              onRetry={() => history.refetch()}
-            />
-          ) : history.isLoading || !history.data ? (
-            <LoadingState label='Loading sent notifications…' />
-          ) : history.data.length === 0 ? (
-            <EmptyState
-              icon={<NotificationsIcon />}
-              title='No notifications sent yet'
-              description='Notifications you send to customers will show up here.'
-            />
-          ) : (
-            <div className='flex flex-1 flex-col'>
-              <SentNotificationsTable
-                rows={history.data}
-                onRowClick={setSelected}
+        {SHOW_SENT_HISTORY && (
+          <div className='flex flex-1 flex-col gap-4 rounded-[16px] bg-card p-5 sm:p-6'>
+            <h2 className='text-lg font-bold text-foreground'>Sent History</h2>
+
+            {history.isError ? (
+              <ErrorState
+                error={history.error}
+                onRetry={() => history.refetch()}
               />
-            </div>
-          )}
-        </div>
+            ) : history.isLoading || !history.data ? (
+              <LoadingState label='Loading sent notifications…' />
+            ) : history.data.length === 0 ? (
+              <EmptyState
+                icon={<NotificationsIcon />}
+                title='No notifications sent yet'
+                description='Notifications you send to customers will show up here.'
+              />
+            ) : (
+              <div className='flex flex-1 flex-col'>
+                <SentNotificationsTable
+                  rows={history.data}
+                  onRowClick={setSelected}
+                />
+              </div>
+            )}
+          </div>
+        )}
       </div>
-
-      <NewNotificationDialog
-        open={composeOpen}
-        onOpenChange={setComposeOpen}
-        onSubmit={handleCompose}
-      />
 
       <ConfirmActionDialog
         open={pending !== null}

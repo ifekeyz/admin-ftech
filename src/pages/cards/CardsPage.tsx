@@ -14,7 +14,7 @@ import {
   CardDetailDrawer,
   mapCardToRow,
 } from '@/components/cards'
-import type { CardRow } from '@/types/card'
+import type { CardCurrency, CardRow } from '@/types/card'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 20
@@ -26,6 +26,7 @@ export default function CardsPage() {
   )
 
   const [last4, setLast4] = useState('')
+  const [currency, setCurrency] = useState<CardCurrency | 'all'>('all')
   const [page, setPage] = useState(1)
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -51,15 +52,21 @@ export default function CardsPage() {
     setPage(1)
   }
 
+  const handleCurrencyChange = (value: CardCurrency | 'all') => {
+    setCurrency(value)
+    setPage(1)
+  }
+
   const { data, isLoading, isFetching, isError, error, refetch } = useCards({
     page,
     limit: PAGE_SIZE,
     last4: appliedLast4,
+    currency: currency === 'all' ? undefined : currency,
   })
 
   const searchPending =
     (last4 !== debouncedLast4 && last4.length === 4) || isFetching
-  const searching = Boolean(appliedLast4)
+  const searching = Boolean(appliedLast4) || currency !== 'all'
 
   const items = useMemo(() => data?.items ?? [], [data])
   const total = data?.total ?? 0
@@ -81,6 +88,8 @@ export default function CardsPage() {
         <CardsSearch
           value={last4}
           onChange={handleLast4Change}
+          currency={currency}
+          onCurrencyChange={handleCurrencyChange}
           loading={searchPending}
         />
 
@@ -98,7 +107,7 @@ export default function CardsPage() {
               title='No cards found.'
               description={
                 searching
-                  ? 'No cards match that last 4 digits.'
+                  ? 'No cards match those filters.'
                   : 'There are no issued cards to display yet.'
               }
             />

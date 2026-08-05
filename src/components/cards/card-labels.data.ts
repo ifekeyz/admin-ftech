@@ -1,9 +1,14 @@
 import type {
   CardActivityResult,
   CardChannel,
+  CardCurrency,
   CardLimits,
   CardStatus,
 } from '@/types/card'
+
+export const CARD_CURRENCIES: CardCurrency[] = ['USD', 'NGN', 'GBP', 'EUR']
+
+export const DISABLED_CARD_CURRENCIES: CardCurrency[] = ['GBP', 'EUR']
 
 export const CARD_STATUS_LABELS: Record<CardStatus, string> = {
   inactive: 'Inactive',
