@@ -7,10 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { CARD_CURRENCIES, DISABLED_CARD_CURRENCIES } from './card-labels.data'
 import type { CardCurrency } from '@/types/card'
-
-const CARD_CURRENCIES: CardCurrency[] = ['USD', 'NGN', 'GBP', 'EUR']
-const DISABLED_CURRENCIES: CardCurrency[] = ['GBP', 'EUR']
 
 interface CardsSearchProps {
   value: string
@@ -79,7 +77,7 @@ export function CardsSearch({
               <SelectItem
                 key={c}
                 value={c}
-                disabled={DISABLED_CURRENCIES.includes(c)}
+                disabled={DISABLED_CARD_CURRENCIES.includes(c)}
               >
                 {c}
               </SelectItem>

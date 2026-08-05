@@ -14,36 +14,16 @@ import {
   sendNotificationSchema,
   type SendNotificationValues,
 } from './customer-notifications.schemas'
+import {
+  AUDIENCE_OPTIONS,
+  SEND_NOTIFICATION_DEFAULT_VALUES,
+  TYPE_LABEL,
+  TYPE_OPTIONS,
+} from './customer-notifications.data'
 import type {
-  NotificationAudience,
   NotificationRecipient,
   NotificationType,
 } from '@/types/customer-notification'
-
-const AUDIENCE_OPTIONS: { value: NotificationAudience; label: string }[] = [
-  { value: 'all', label: 'All Customers' },
-  { value: 'selected', label: 'Select Customers' },
-]
-
-const TYPE_OPTIONS: { value: NotificationType; label: string }[] = [
-  { value: 'transaction_alert', label: 'Transaction Alert' },
-  { value: 'kyc_update', label: 'KYC Update' },
-  { value: 'marketing', label: 'Marketing' },
-]
-
-const TYPE_LABEL: Record<NotificationType, string> = {
-  transaction_alert: 'Transaction Alert',
-  kyc_update: 'KYC Update',
-  marketing: 'Marketing',
-}
-
-const DEFAULT_VALUES: SendNotificationValues = {
-  title: '',
-  body: '',
-  type: 'marketing',
-  audience: 'all',
-  recipientIds: [],
-}
 
 interface SendNotificationFormProps {
   onSubmit: (
@@ -67,7 +47,7 @@ export function SendNotificationForm({
     formState: { errors },
   } = useForm<SendNotificationValues>({
     resolver: zodResolver(sendNotificationSchema),
-    defaultValues: DEFAULT_VALUES,
+    defaultValues: SEND_NOTIFICATION_DEFAULT_VALUES,
   })
 
   const audience = useWatch({ control, name: 'audience' })

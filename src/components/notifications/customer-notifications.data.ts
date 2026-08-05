@@ -1,4 +1,35 @@
-import type { SentNotification } from '@/types/customer-notification'
+import type {
+  NotificationAudience,
+  NotificationType,
+  SentNotification,
+} from '@/types/customer-notification'
+import type { SendNotificationValues } from './customer-notifications.schemas'
+
+export const AUDIENCE_OPTIONS: { value: NotificationAudience; label: string }[] =
+  [
+    { value: 'all', label: 'All Customers' },
+    { value: 'selected', label: 'Select Customers' },
+  ]
+
+export const TYPE_OPTIONS: { value: NotificationType; label: string }[] = [
+  { value: 'transaction_alert', label: 'Transaction Alert' },
+  { value: 'kyc_update', label: 'KYC Update' },
+  { value: 'marketing', label: 'Marketing' },
+]
+
+export const TYPE_LABEL: Record<NotificationType, string> = {
+  transaction_alert: 'Transaction Alert',
+  kyc_update: 'KYC Update',
+  marketing: 'Marketing',
+}
+
+export const SEND_NOTIFICATION_DEFAULT_VALUES: SendNotificationValues = {
+  title: '',
+  body: '',
+  type: 'marketing',
+  audience: 'all',
+  recipientIds: [],
+}
 
 export const SENT_NOTIFICATIONS: SentNotification[] = [
   {

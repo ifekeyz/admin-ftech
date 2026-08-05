@@ -5,30 +5,16 @@ import type {
   SendNotificationApiPayload,
 } from '@/types/customer-notification'
 
-interface PushNotificationEnvelope {
-  success: boolean
-  message: string
-  data: PushNotificationResult
-}
-
 export const pushNotificationsApi = {
-  send: async (
-    payload: SendNotificationApiPayload
-  ): Promise<PushNotificationResult> => {
-    const envelope = await client.post<never, PushNotificationEnvelope>(
+  send: (payload: SendNotificationApiPayload) =>
+    client.post<never, PushNotificationResult>(
       '/push-notifications/send',
       payload
-    )
-    return envelope.data
-  },
+    ),
 
-  broadcast: async (
-    payload: BroadcastNotificationPayload
-  ): Promise<PushNotificationResult> => {
-    const envelope = await client.post<never, PushNotificationEnvelope>(
+  broadcast: (payload: BroadcastNotificationPayload) =>
+    client.post<never, PushNotificationResult>(
       '/push-notifications/broadcast',
       payload
-    )
-    return envelope.data
-  },
+    ),
 }

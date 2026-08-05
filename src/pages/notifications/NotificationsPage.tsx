@@ -74,10 +74,13 @@ export default function NotificationsPage() {
         onSuccess: (sent) => {
           setPending(null)
           setFormKey((k) => k + 1)
+          const summary = `"${sent.title}" was sent to ${sent.recipientCount.toLocaleString()} customer${
+            sent.recipientCount === 1 ? '' : 's'
+          }.`
           setSentSummary(
-            `"${sent.title}" was sent to ${sent.recipientCount.toLocaleString()} customer${
-              sent.recipientCount === 1 ? '' : 's'
-            }.`,
+            sent.deliveryErrors?.length
+              ? `${summary} ${sent.deliveryErrors.join(' ')}`
+              : summary,
           )
         },
         onError: (err) => {

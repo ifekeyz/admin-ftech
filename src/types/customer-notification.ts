@@ -21,6 +21,7 @@ export interface SentNotification {
   recipientCount: number
   sentAt: string
   recipients?: NotificationRecipient[]
+  deliveryErrors?: string[]
 }
 
 export interface SendNotificationPayload {
