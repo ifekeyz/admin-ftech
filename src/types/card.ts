@@ -118,8 +118,11 @@ export interface CardListItem {
   card: CardApiInfo
 }
 
+export type CardCurrency = 'USD' | 'NGN' | 'GBP' | 'EUR'
+
 export interface CardListParams {
   page?: number
   limit?: number
   last4?: string
+  currency?: CardCurrency
 }

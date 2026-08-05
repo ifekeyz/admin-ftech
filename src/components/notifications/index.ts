@@ -1,4 +1,4 @@
-export { NewNotificationDialog } from './new-notification-dialog'
+export { SendNotificationForm } from './send-notification-form'
 export { SentNotificationsTable } from './sent-notifications-table'
 export { NotificationDetailDrawer } from './notification-detail-drawer'
 export { CustomerPicker } from './customer-picker'

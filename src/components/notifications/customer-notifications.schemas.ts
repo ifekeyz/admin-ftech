@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { NOTIFICATION_TYPES } from '@/types/customer-notification'
 
 export const sendNotificationSchema = z
   .object({
@@ -10,6 +11,7 @@ export const sendNotificationSchema = z
       .string()
       .min(1, 'Message is required')
       .max(500, 'Keep the message under 500 characters'),
+    type: z.enum(NOTIFICATION_TYPES, { message: 'Select a notification type' }),
     audience: z.enum(['all', 'selected']),
     recipientIds: z.array(z.string()).optional(),
   })

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { sleep } from '@/lib/utils'
+import { pushNotificationsApi } from '@/api/endpoints/push-notifications'
 import { SENT_NOTIFICATIONS } from '@/components/notifications/customer-notifications.data'
 import type {
   SendNotificationPayload,
@@ -24,7 +25,24 @@ export function useSendNotification() {
     mutationFn: async (
       payload: SendNotificationPayload,
     ): Promise<SentNotification> => {
-      await sleep(600)
+      const recipientIds = payload.recipients?.map((r) => r.id) ?? []
+
+      const result =
+        payload.audience === 'all'
+          ? await pushNotificationsApi.broadcast({
+              title: payload.title,
+              body: payload.body,
+              type: payload.type,
+            })
+          : await pushNotificationsApi.send({
+              ...(recipientIds.length === 1
+                ? { userId: recipientIds[0] }
+                : { userIds: recipientIds }),
+              title: payload.title,
+              body: payload.body,
+              type: payload.type,
+            })
+
       return {
         id: crypto.randomUUID(),
         title: payload.title,
@@ -32,18 +50,18 @@ export function useSendNotification() {
         audience: payload.audience,
         recipientCount:
           payload.audience === 'all'
-            ? (payload.totalCustomers ?? 0)
-            : (payload.recipients?.length ?? 0),
+            ? (result.queued ?? payload.totalCustomers ?? 0)
+            : (result.sent ?? recipientIds.length),
         sentAt: new Date().toISOString(),
         recipients:
           payload.audience === 'selected' ? payload.recipients : undefined,
       }
     },
     onSuccess: (sent) => {
-      queryClient.setQueryData<SentNotification[]>(
-        SENT_QUERY_KEY,
-        (prev) => [sent, ...(prev ?? [])],
-      )
+      queryClient.setQueryData<SentNotification[]>(SENT_QUERY_KEY, (prev) => [
+        sent,
+        ...(prev ?? []),
+      ])
     },
   })
 }
