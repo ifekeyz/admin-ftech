@@ -69,6 +69,7 @@ export function VerifyOtpForm({ email, onVerified }: VerifyOtpFormProps) {
         autoComplete='one-time-code'
         placeholder='6-digit input'
         error={errors.otp?.message}
+        autoFocus
         {...register('otp')}
       />
 

@@ -3,23 +3,23 @@ import { Landmark } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
 import { useCapitalBase } from '@/hooks'
 import { LoadingState, ErrorState, SegmentToggle } from '@/components/common'
+import { DASHBOARD_INSIGHTS_POLL_INTERVAL_MS } from '@/lib/constants'
 import { CUSTOMER_SEGMENT_OPTIONS } from './dashboard.data'
 import { IconTile } from './icon-tile'
 import type { CustomerSegment } from '@/types/dashboard'
 
 export function CapitalBasePanel() {
   const [segment, setSegment] = useState<CustomerSegment>('both')
-  const { data, isLoading, isError, error, refetch } = useCapitalBase()
+  const { data, isLoading, isError, error, refetch } = useCapitalBase({
+    refetchInterval: DASHBOARD_INSIGHTS_POLL_INTERVAL_MS,
+  })
 
-  const total = data ? data.personal + data.business : 0
-  const value =
-    segment === 'personal'
-      ? data?.personal
-      : segment === 'business'
-        ? data?.business
-        : total
+  const value = data?.[segment].total
 
-  const personalShare = data && total > 0 ? (data.personal / total) * 100 : 0
+  const personalShare =
+    data && data.both.total > 0
+      ? (data.personal.total / data.both.total) * 100
+      : 0
 
   return (
     <div className='flex h-full flex-col gap-4 rounded-[16px] bg-card p-5 sm:p-6'>
@@ -49,7 +49,7 @@ export function CapitalBasePanel() {
               options={CUSTOMER_SEGMENT_OPTIONS}
             />
             <p className='mt-4 truncate text-[28px] leading-none font-bold text-foreground'>
-              {formatCurrency(value, data.currency)}
+              {formatCurrency(value, 'NGN')}
             </p>
           </div>
 
@@ -67,11 +67,11 @@ export function CapitalBasePanel() {
             <div className='mt-2.5 flex items-center justify-between text-xs text-muted-foreground'>
               <span className='flex items-center gap-1.5'>
                 <span className='size-2 rounded-xs bg-navy-700' />
-                Personal · {formatCurrency(data.personal, data.currency)}
+                Personal · {formatCurrency(data.personal.total, 'NGN')}
               </span>
               <span className='flex items-center gap-1.5'>
                 <span className='size-2 rounded-xs bg-brand-500' />
-                Business · {formatCurrency(data.business, data.currency)}
+                Business · {formatCurrency(data.business.total, 'NGN')}
               </span>
             </div>
           </div>

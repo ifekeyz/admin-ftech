@@ -1,13 +1,17 @@
+import { format } from 'date-fns'
 import { UserCheck } from 'lucide-react'
 import { useCustomerActivity } from '@/hooks'
 import { LoadingState, ErrorState } from '@/components/common'
+import { DASHBOARD_INSIGHTS_POLL_INTERVAL_MS } from '@/lib/constants'
 import { IconTile } from './icon-tile'
 
 export function CustomerActivityPanel() {
-  const { data, isLoading, isError, error, refetch } = useCustomerActivity()
+  const { data, isLoading, isError, error, refetch } = useCustomerActivity({
+    refetchInterval: DASHBOARD_INSIGHTS_POLL_INTERVAL_MS,
+  })
 
-  const total = data ? data.activeCount + data.inactiveCount : 0
-  const activeShare = data && total > 0 ? (data.activeCount / total) * 100 : 0
+  const activeShare = data?.activePercentage ?? 0
+  const monthLabel = format(new Date(), 'MMMM yyyy')
 
   return (
     <div className='flex h-full flex-col gap-4 rounded-[16px] bg-card p-5 sm:p-6'>
@@ -17,7 +21,7 @@ export function CustomerActivityPanel() {
             Customer Activity
           </h2>
           <p className='mt-1 text-[13px] text-muted-foreground'>
-            {data ? `Transacted in ${data.monthLabel}` : 'This month'}
+            Transacted in {monthLabel}
           </p>
         </div>
         <IconTile className='bg-navy-700'>
@@ -34,13 +38,13 @@ export function CustomerActivityPanel() {
           <div className='flex items-end gap-6'>
             <div>
               <p className='text-[28px] leading-none font-bold text-foreground'>
-                {data.activeCount.toLocaleString()}
+                {data.activeCustomers.toLocaleString()}
               </p>
               <p className='mt-1.5 text-xs text-muted-foreground'>Active</p>
             </div>
             <div>
               <p className='text-[28px] leading-none font-bold text-foreground'>
-                {data.inactiveCount.toLocaleString()}
+                {data.inactiveCustomers.toLocaleString()}
               </p>
               <p className='mt-1.5 text-xs text-muted-foreground'>Inactive</p>
             </div>

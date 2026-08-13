@@ -30,7 +30,9 @@ export default function DashboardPage() {
         <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
           <CapitalBasePanel />
           <CurrencyExposurePanel />
-          <CustomerActivityPanel />
+          <div className='sm:col-span-2 lg:col-span-1'>
+            <CustomerActivityPanel />
+          </div>
         </div>
 
         <TransactionVolumeBreakdown />
