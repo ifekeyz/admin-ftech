@@ -35,16 +35,18 @@ export function StatsOverview() {
 
   return (
     <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
-      <StatCard
-        tone='hero'
-        label='Transaction Volume · all time'
-        value={transactionVolumeValue}
-        icon={
-          <span className='size-6'>
-            <WalletsIcon />
-          </span>
-        }
-      />
+      <div className='sm:col-span-2 lg:col-span-1'>
+        <StatCard
+          tone='hero'
+          label='Transaction Volume · all time'
+          value={transactionVolumeValue}
+          icon={
+            <span className='size-6'>
+              <WalletsIcon />
+            </span>
+          }
+        />
+      </div>
       <StatCard
         label='Total Users'
         value={totalUsersValue}

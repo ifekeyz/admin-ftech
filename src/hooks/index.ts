@@ -48,13 +48,13 @@ export {
   useFieldAgentReport,
   useFieldAgentStaffUsers,
 } from './queries/use-field-agents'
-export { useTransactionVolume } from './queries/use-dashboard'
 export {
+  useTransactionVolume,
   useCapitalBase,
   useCurrencyExposure,
   useCustomerActivity,
-  useVolumeComparison,
-} from './queries/use-dashboard-insights'
+  useTodayVolume,
+} from './queries/use-dashboard'
 export {
   useSentNotifications,
   useSendNotification,

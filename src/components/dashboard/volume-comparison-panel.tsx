@@ -1,13 +1,14 @@
 import { Scale } from 'lucide-react'
 import { formatNaira } from '@/lib/utils'
-import { useVolumeComparison } from '@/hooks'
+import { useTodayVolume } from '@/hooks'
 import { LoadingState, ErrorState } from '@/components/common'
+import { DASHBOARD_INSIGHTS_POLL_INTERVAL_MS } from '@/lib/constants'
 import { IconTile } from './icon-tile'
-import type { SegmentedVolumeSummary } from '@/types/dashboard'
+import type { TodayVolumeSegment } from '@/types/dashboard'
 
 interface SegmentColumnProps {
   label: string
-  data: SegmentedVolumeSummary
+  data: TodayVolumeSegment
   swatchClassName: string
   align?: 'left' | 'right'
 }
@@ -30,21 +31,23 @@ function SegmentColumn({
         {label}
       </p>
       <p className='mt-2 truncate text-2xl leading-none font-bold text-foreground'>
-        {formatNaira(data.totalAmount)}
+        {formatNaira(data.amount)}
       </p>
       <p className='mt-1.5 text-xs text-muted-foreground'>
-        {data.totalCount.toLocaleString()} transactions today
+        {data.count.toLocaleString()} transactions today
       </p>
     </div>
   )
 }
 
 export function VolumeComparisonPanel() {
-  const { data, isLoading, isError, error, refetch } = useVolumeComparison()
+  const { data, isLoading, isError, error, refetch } = useTodayVolume({
+    refetchInterval: DASHBOARD_INSIGHTS_POLL_INTERVAL_MS,
+  })
 
-  const total = data ? data.personal.totalAmount + data.business.totalAmount : 0
+  const total = data ? data.personal.amount + data.business.amount : 0
   const personalShare =
-    data && total > 0 ? (data.personal.totalAmount / total) * 100 : 0
+    data && total > 0 ? (data.personal.amount / total) * 100 : 0
 
   return (
     <div className='flex h-full flex-col gap-4 rounded-[16px] bg-card p-5 sm:p-6'>

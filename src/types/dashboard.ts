@@ -51,30 +51,38 @@ export interface TransactionVolumeSummary {
 
 export type CustomerSegment = 'personal' | 'business' | 'both'
 
+export interface CapitalBaseSegment {
+  count: number
+  total: number
+}
+
 export interface CapitalBaseSummary {
-  personal: number
-  business: number
-  currency: string
+  personal: CapitalBaseSegment
+  business: CapitalBaseSegment
+  both: CapitalBaseSegment
 }
 
 export type ExposureCurrency = 'USD' | 'GBP' | 'EUR'
 
 export interface CurrencyExposureEntry {
   currency: ExposureCurrency
-  balance: number
-  accountCount: number
+  totalCustomers: number
+  totalBalance: number
 }
 
 export interface CustomerActivitySummary {
-  activeCount: number
-  inactiveCount: number
-  monthLabel: string
+  activeCustomers: number
+  inactiveCustomers: number
+  totalCustomers: number
+  activePercentage: number
 }
 
-export interface SegmentedVolumeSummary {
-  segment: CustomerSegment
-  totalAmount: number
-  totalCount: number
-  categoryBreakdown: TransactionVolumeCategoryBreakdown
-  typeBreakdown: TransactionVolumeTypeEntry[]
+export interface TodayVolumeSegment {
+  count: number
+  amount: number
+}
+
+export interface TodayVolumeSummary {
+  personal: TodayVolumeSegment
+  business: TodayVolumeSegment
 }

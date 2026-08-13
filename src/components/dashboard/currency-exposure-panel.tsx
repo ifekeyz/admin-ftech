@@ -2,10 +2,13 @@ import { Globe2 } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
 import { useCurrencyExposure } from '@/hooks'
 import { LoadingState, ErrorState } from '@/components/common'
+import { DASHBOARD_INSIGHTS_POLL_INTERVAL_MS } from '@/lib/constants'
 import { IconTile } from './icon-tile'
 
 export function CurrencyExposurePanel() {
-  const { data, isLoading, isError, error, refetch } = useCurrencyExposure()
+  const { data, isLoading, isError, error, refetch } = useCurrencyExposure({
+    refetchInterval: DASHBOARD_INSIGHTS_POLL_INTERVAL_MS,
+  })
 
   return (
     <div className='flex h-full flex-col gap-4 rounded-[16px] bg-card p-5 sm:p-6'>
@@ -39,11 +42,11 @@ export function CurrencyExposurePanel() {
                   {entry.currency}
                 </span>
                 <span className='text-sm text-muted-foreground'>
-                  {entry.accountCount.toLocaleString()} accounts
+                  {entry.totalCustomers.toLocaleString()} accounts
                 </span>
               </div>
               <span className='shrink-0 font-semibold tabular-nums text-foreground'>
-                {formatCurrency(entry.balance, entry.currency)}
+                {formatCurrency(entry.totalBalance, entry.currency)}
               </span>
             </li>
           ))}

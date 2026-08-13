@@ -14,3 +14,35 @@ export function useTransactionVolume(
     enabled: options?.enabled,
   })
 }
+
+export function useCapitalBase(options?: { refetchInterval?: number }) {
+  return useQuery({
+    queryKey: queryKeys.dashboard.capitalBase(),
+    queryFn: () => dashboardApi.getCapitalBase(),
+    refetchInterval: options?.refetchInterval,
+  })
+}
+
+export function useCurrencyExposure(options?: { refetchInterval?: number }) {
+  return useQuery({
+    queryKey: queryKeys.dashboard.currencyExposure(),
+    queryFn: () => dashboardApi.getCurrencyExposure(),
+    refetchInterval: options?.refetchInterval,
+  })
+}
+
+export function useCustomerActivity(options?: { refetchInterval?: number }) {
+  return useQuery({
+    queryKey: queryKeys.dashboard.customerActivity(),
+    queryFn: () => dashboardApi.getCustomerActivity(),
+    refetchInterval: options?.refetchInterval,
+  })
+}
+
+export function useTodayVolume(options?: { refetchInterval?: number }) {
+  return useQuery({
+    queryKey: queryKeys.dashboard.todayVolume(),
+    queryFn: () => dashboardApi.getTodayVolume(),
+    refetchInterval: options?.refetchInterval,
+  })
+}

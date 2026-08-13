@@ -25,3 +25,5 @@ export const REFRESH_TOKEN_KEY = 'dasamonie_refresh_token'
 export const TRANSFER_LINK_BASE_URL =
   import.meta.env.VITE_TRANSFER_LINK_BASE_URL ??
   'https://dasamonie.com/transfer/mobile/qrcode/'
+
+export const DASHBOARD_INSIGHTS_POLL_INTERVAL_MS = 60 * 1000 // 1 minute
