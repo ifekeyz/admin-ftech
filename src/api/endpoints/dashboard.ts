@@ -6,6 +6,8 @@ import type {
   TodayVolumeSummary,
   TransactionVolumeParams,
   TransactionVolumeSummary,
+  CurrencyVolumeEntry,
+  CurrencyVolumeParams,
 } from '@/types/dashboard'
 
 export const dashboardApi = {
@@ -25,4 +27,10 @@ export const dashboardApi = {
 
   getTodayVolume: () =>
     client.get<never, TodayVolumeSummary>('/analytics/today-volume'),
+
+  getCurrencyVolume: (params?: CurrencyVolumeParams) =>
+    client.get<never, { volumes: CurrencyVolumeEntry[] }>(
+      '/reports/currency-volume',
+      { params },
+    ).then((response) => response.volumes),
 }

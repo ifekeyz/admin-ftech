@@ -80,6 +80,8 @@ export const queryKeys = {
     root: () => ['fraud'] as const,
     logs: (params?: object) =>
       [...queryKeys.fraud.root(), 'logs', params ?? {}] as const,
+    report: (params?: object) =>
+      [...queryKeys.fraud.root(), 'report', params ?? {}] as const,
   },
   registrations: {
     cacRoot: () => ['registrations', 'cac'] as const,
@@ -113,5 +115,43 @@ export const queryKeys = {
         staffId,
         params ?? {},
       ] as const,
+  },
+  agentReports: {
+    root: () => ['agent-reports'] as const,
+    list: (params?: object) =>
+      [...queryKeys.agentReports.root(), 'list', params ?? {}] as const,
+    detail: (staffId: string, params?: object) =>
+      [...queryKeys.agentReports.root(), 'detail', staffId, params ?? {}] as const,
+  },
+  agentPayouts: {
+    root: () => ['agent-payouts'] as const,
+    list: (params?: object) =>
+      [...queryKeys.agentPayouts.root(), 'list', params ?? {}] as const,
+  },
+  transactionIssues: {
+    root: () => ['transaction-issues'] as const,
+    heldFunds: (params?: object) =>
+      [...queryKeys.transactionIssues.root(), 'held-funds', params ?? {}] as const,
+  },
+  emailCampaigns: {
+    root: () => ['email-campaigns'] as const,
+    list: (params?: object) =>
+      [...queryKeys.emailCampaigns.root(), 'list', params ?? {}] as const,
+    detail: (id: string) =>
+      [...queryKeys.emailCampaigns.root(), 'detail', id] as const,
+    logs: (id: string, params?: object) =>
+      [...queryKeys.emailCampaigns.root(), 'logs', id, params ?? {}] as const,
+  },
+  softpos: {
+    root: () => ['softpos'] as const,
+    stats: (params?: object) =>
+      [...queryKeys.softpos.root(), 'stats', params ?? {}] as const,
+    customers: (params?: object) =>
+      [...queryKeys.softpos.root(), 'customers', params ?? {}] as const,
+  },
+  dashboardCurrency: {
+    root: () => ['dashboard', 'currency-volume'] as const,
+    volume: (params?: object) =>
+      [...queryKeys.dashboardCurrency.root(), params ?? {}] as const,
   },
 } as const

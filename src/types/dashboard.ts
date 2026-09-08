@@ -86,3 +86,17 @@ export interface TodayVolumeSummary {
   personal: TodayVolumeSegment
   business: TodayVolumeSegment
 }
+
+export interface CurrencyVolumeParams {
+  fromDate?: string
+  toDate?: string
+}
+
+export interface CurrencyVolumeEntry {
+  currency: string
+  totalTransactions: number
+  totalForeignVolume: number
+  totalNgnVolume: number
+  buyCount: number
+  sellCount: number
+}
