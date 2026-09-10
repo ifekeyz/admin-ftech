@@ -3,10 +3,14 @@ import { agentPayoutsApi } from '@/api/endpoints/agent-payouts'
 import { queryKeys } from '@/api/query-keys'
 import type { AgentPayoutParams, CreateAgentPayoutPayload } from '@/types/agent-payout'
 
-export function useAgentPayouts(params?: AgentPayoutParams) {
+export function useAgentPayouts(
+  params?: AgentPayoutParams,
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: queryKeys.agentPayouts.list(params),
     queryFn: () => agentPayoutsApi.getAll(params),
+    enabled: options?.enabled,
     placeholderData: keepPreviousData,
   })
 }

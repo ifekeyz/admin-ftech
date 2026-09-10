@@ -16,6 +16,7 @@ import CompliancePage from '@/pages/compliance/CompliancePage'
 import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import FieldAgentsPage from '@/pages/field-agents/FieldAgentsPage'
 import FieldAgentDetailPage from '@/pages/field-agents/FieldAgentDetailPage'
+import FieldAgentReportsPage from '@/pages/field-agents/FieldAgentReportsPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
 import FailedPendingTransactionsPage from '@/pages/transactions/FailedPendingTransactionsPage'
@@ -165,6 +166,7 @@ export const router = createBrowserRouter([
                 element: <Outlet />,
                 children: [
                   { index: true, element: <FieldAgentsPage /> },
+                  { path: 'reports', element: <FieldAgentReportsPage /> },
                   { path: ':staffId', element: <FieldAgentDetailPage /> },
                 ],
               },

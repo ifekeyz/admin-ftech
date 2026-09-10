@@ -72,7 +72,15 @@ export const NAV_SECTIONS: NavItem[][] = [
       to: '/notifications',
       Icon: NotificationsIcon,
     },
-    { label: 'Field Agents', to: '/field-agents', Icon: ReportsIcon },
+    {
+      label: 'Field Agents',
+      to: '/field-agents',
+      Icon: ReportsIcon,
+      subLinks: [
+        { label: 'Agent Directory', to: '/field-agents', end: true },
+        { label: 'Performance Reports', to: '/field-agents/reports' },
+      ],
+    },
     {
       label: 'Registrations',
       to: '/registrations',
