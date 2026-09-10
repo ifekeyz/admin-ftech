@@ -1,5 +1,9 @@
-import { TruncateTooltip, type ResponsiveColumn } from '@/components/common'
-import { formatCurrency, formatDateTime } from '@/lib/utils'
+import {
+  StackedDateTime,
+  TruncateTooltip,
+  type ResponsiveColumn,
+} from '@/components/common'
+import { formatCurrency } from '@/lib/utils'
 import type { HeldFund } from '@/types/transaction-issue'
 
 export const HELD_FUND_COLUMNS: ResponsiveColumn<HeldFund>[] = [
@@ -42,7 +46,7 @@ export const HELD_FUND_COLUMNS: ResponsiveColumn<HeldFund>[] = [
     key: 'createdAt',
     header: 'Date held',
     collapsible: true,
-    headerClassName: 'w-[190px] whitespace-nowrap',
-    render: (row) => formatDateTime(row.createdAt),
+    headerClassName: 'w-[150px] whitespace-nowrap',
+    render: (row) => <StackedDateTime value={row.createdAt} />,
   },
 ]

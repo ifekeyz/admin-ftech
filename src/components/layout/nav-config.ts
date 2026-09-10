@@ -72,6 +72,10 @@ export const NAV_SECTIONS: NavItem[][] = [
       label: 'Notifications',
       to: '/notifications',
       Icon: NotificationsIcon,
+      subLinks: [
+        { label: 'In-app Notifications', to: '/notifications', end: true },
+        { label: 'Email Campaigns', to: '/notifications/email-campaigns' },
+      ],
     },
     {
       label: 'Field Agents',
