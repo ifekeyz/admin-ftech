@@ -14,7 +14,7 @@ export function FieldAgentUsersTable({ rows, className }: FieldAgentUsersTablePr
       rows={rows}
       getRowKey={(r) => r.id}
       fixedLayout
-      minWidth={1100}
+      minWidth={1390}
       className={className}
     />
   )

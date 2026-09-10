@@ -16,9 +16,14 @@ import CompliancePage from '@/pages/compliance/CompliancePage'
 import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import FieldAgentsPage from '@/pages/field-agents/FieldAgentsPage'
 import FieldAgentDetailPage from '@/pages/field-agents/FieldAgentDetailPage'
+import FieldAgentReportsPage from '@/pages/field-agents/FieldAgentReportsPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
 import FailedPendingTransactionsPage from '@/pages/transactions/FailedPendingTransactionsPage'
+import HeldFundsPage from '@/pages/transactions/HeldFundsPage'
+import EmailCampaignsPage from '@/pages/notifications/EmailCampaignsPage'
+import CreateEmailCampaignPage from '@/pages/notifications/CreateEmailCampaignPage'
+import EmailCampaignDetailPage from '@/pages/notifications/EmailCampaignDetailPage'
 import VasMonitorPage from '@/pages/transactions/VasMonitorPage'
 import RefundsPage from '@/pages/transactions/RefundsPage'
 import FeeConfigurationPage from '@/pages/settings/FeeConfigurationPage'
@@ -49,6 +54,7 @@ const NESTED_PATHS = new Set([
   '/settings',
   '/field-agents',
   '/registrations',
+  '/notifications',
 ])
 
 const PAGES: Record<string, ReactNode> = {
@@ -60,7 +66,6 @@ const PAGES: Record<string, ReactNode> = {
   '/admin-users': <AdminUsersPage />,
   '/audit-logs': <AuditLogsPage />,
   '/reports': <ReportsPage />,
-  '/notifications': <NotificationsPage />,
 }
 
 /**
@@ -120,6 +125,7 @@ export const router = createBrowserRouter([
                     path: 'failed-pending',
                     element: <FailedPendingTransactionsPage />,
                   },
+                  { path: 'held-funds', element: <HeldFundsPage /> },
                   { path: 'vas', element: <VasMonitorPage /> },
                   { path: 'refunds', element: <RefundsPage /> },
                 ],
@@ -165,6 +171,7 @@ export const router = createBrowserRouter([
                 element: <Outlet />,
                 children: [
                   { index: true, element: <FieldAgentsPage /> },
+                  { path: 'reports', element: <FieldAgentReportsPage /> },
                   { path: ':staffId', element: <FieldAgentDetailPage /> },
                 ],
               },
@@ -175,6 +182,22 @@ export const router = createBrowserRouter([
                   { index: true, element: <CacRegistrationsPage /> },
                   { path: 'business', element: <BusinessRegistrationsPage /> },
                   { path: 'company', element: <CompanyRegistrationsPage /> },
+                ],
+              },
+              {
+                path: '/notifications',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <NotificationsPage /> },
+                  { path: 'email-campaigns', element: <EmailCampaignsPage /> },
+                  {
+                    path: 'email-campaigns/new',
+                    element: <CreateEmailCampaignPage />,
+                  },
+                  {
+                    path: 'email-campaigns/:campaignId',
+                    element: <EmailCampaignDetailPage />,
+                  },
                 ],
               },
               { path: '/profile', element: <ProfilePage /> },

@@ -25,7 +25,7 @@ export {
 } from './queries/use-users'
 export { useBusinessUsers, useBusinessUser } from './queries/use-business'
 export { useCards, useCard } from './queries/use-cards'
-export { useFraudLogs } from './queries/use-fraud'
+export { useFraudLogs, useFraudReport } from './queries/use-fraud'
 export { useTransactions, useTransaction } from './queries/use-transactions'
 export {
   useKycDocuments,
@@ -48,12 +48,23 @@ export {
   useFieldAgentReport,
   useFieldAgentStaffUsers,
 } from './queries/use-field-agents'
+export { useAgentReports, useAgentReport } from './queries/use-agent-reports'
+export { useAgentPayouts, useCreateAgentPayout } from './queries/use-agent-payouts'
+export { useHeldFunds, useResolveHeldFund } from './queries/use-transaction-issues'
+export {
+  useEmailCampaigns,
+  useEmailCampaign,
+  useEmailCampaignLogs,
+  useCreateEmailCampaign,
+} from './queries/use-email-campaigns'
+export { useSoftposStats, useSoftposCustomers } from './queries/use-softpos'
 export {
   useTransactionVolume,
   useCapitalBase,
   useCurrencyExposure,
   useCustomerActivity,
   useTodayVolume,
+  useCurrencyVolume,
 } from './queries/use-dashboard'
 export {
   useSentNotifications,

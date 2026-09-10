@@ -48,6 +48,7 @@ export const NAV_SECTIONS: NavItem[][] = [
       subLinks: [
         { label: 'All Transactions', to: '/transactions', end: true },
         { label: 'Failed & Pending', to: '/transactions/failed-pending' },
+        { label: 'Held Funds', to: '/transactions/held-funds' },
         { label: 'Value-Added Services', to: '/transactions/vas' },
         { label: 'Refunds Queue', to: '/transactions/refunds' },
       ],
@@ -71,8 +72,20 @@ export const NAV_SECTIONS: NavItem[][] = [
       label: 'Notifications',
       to: '/notifications',
       Icon: NotificationsIcon,
+      subLinks: [
+        { label: 'In-app Notifications', to: '/notifications', end: true },
+        { label: 'Email Campaigns', to: '/notifications/email-campaigns' },
+      ],
     },
-    { label: 'Field Agents', to: '/field-agents', Icon: ReportsIcon },
+    {
+      label: 'Field Agents',
+      to: '/field-agents',
+      Icon: ReportsIcon,
+      subLinks: [
+        { label: 'Agent Directory', to: '/field-agents', end: true },
+        { label: 'Performance Reports', to: '/field-agents/reports' },
+      ],
+    },
     {
       label: 'Registrations',
       to: '/registrations',

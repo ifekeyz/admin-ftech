@@ -16,7 +16,10 @@ export interface OnboardedUserRow {
   email: string
   phoneNumber: string
   kycTier: string
+  kycVerified: boolean
+  accountType: string
   isCompleted: boolean
   hasSafeHavenAccount: boolean
+  virtualAccountCurrencies: string[]
   createdAt: string
 }

@@ -1,7 +1,7 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { dashboardApi } from '@/api/endpoints/dashboard'
 import { queryKeys } from '@/api/query-keys'
-import type { TransactionVolumeParams } from '@/types/dashboard'
+import type { CurrencyVolumeParams, TransactionVolumeParams } from '@/types/dashboard'
 
 export function useTransactionVolume(
   params?: TransactionVolumeParams,
@@ -44,5 +44,13 @@ export function useTodayVolume(options?: { refetchInterval?: number }) {
     queryKey: queryKeys.dashboard.todayVolume(),
     queryFn: () => dashboardApi.getTodayVolume(),
     refetchInterval: options?.refetchInterval,
+  })
+}
+
+export function useCurrencyVolume(params?: CurrencyVolumeParams) {
+  return useQuery({
+    queryKey: queryKeys.dashboardCurrency.volume(params),
+    queryFn: () => dashboardApi.getCurrencyVolume(params),
+    placeholderData: keepPreviousData,
   })
 }
