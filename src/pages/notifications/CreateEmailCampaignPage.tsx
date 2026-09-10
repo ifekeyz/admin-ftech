@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Users, X } from 'lucide-react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { usePageHeader, useCreateEmailCampaign } from '@/hooks'
@@ -11,13 +11,15 @@ import {
   InlineError,
   SegmentToggle,
 } from '@/components/common'
-import { CustomerPicker } from '@/components/notifications'
 import {
-  buildCampaignHtml,
+  RichEmailEditor,
+  SelectRecipientsDialog,
   composeCampaignSchema,
+  wrapEmailBody,
   type ComposeCampaignValues,
 } from '@/components/email-campaigns'
 import { cn } from '@/lib/utils'
+import { sanitizeEmailHtml } from '@/lib/sanitize-html'
 import type { CreateEmailCampaignPayload } from '@/types/email-campaign'
 import type { NotificationRecipient } from '@/types/customer-notification'
 
@@ -27,22 +29,12 @@ const inputClass =
 const DEFAULT_VALUES: ComposeCampaignValues = {
   subject: '',
   targetType: 'all',
-  mode: 'builder',
-  headline: '',
-  body: '',
-  buttonLabel: '',
-  buttonUrl: '',
-  html: '',
+  contentHtml: '',
 }
 
 const AUDIENCE_OPTIONS: { value: ComposeCampaignValues['targetType']; label: string }[] = [
   { value: 'all', label: 'All users' },
   { value: 'selected', label: 'Selected users' },
-]
-
-const MODE_OPTIONS: { value: ComposeCampaignValues['mode']; label: string }[] = [
-  { value: 'builder', label: 'Guided editor' },
-  { value: 'html', label: 'Raw HTML' },
 ]
 
 export default function CreateEmailCampaignPage() {
@@ -61,24 +53,19 @@ export default function CreateEmailCampaignPage() {
 
   const [recipients, setRecipients] = useState<NotificationRecipient[]>([])
   const [recipientError, setRecipientError] = useState<string | null>(null)
+  const [recipientsOpen, setRecipientsOpen] = useState(false)
   const [pending, setPending] = useState<CreateEmailCampaignPayload | null>(null)
   const [created, setCreated] = useState(false)
 
   const createCampaign = useCreateEmailCampaign()
 
-  const values = useWatch({ control })
-  const previewHtml = useMemo(() => {
-    if (values.mode === 'html') return values.html ?? ''
-    return buildCampaignHtml({
-      headline: values.headline || 'Your headline goes here',
-      body: values.body || 'Start typing your message and it will appear here.',
-      buttonLabel: values.buttonLabel,
-      buttonUrl: values.buttonUrl,
-    })
-  }, [values])
+  const targetType = useWatch({ control, name: 'targetType' }) ?? 'all'
+  const contentHtml = useWatch({ control, name: 'contentHtml' }) ?? ''
 
-  const targetType = values.targetType ?? 'all'
-  const mode = values.mode ?? 'builder'
+  const previewHtml = useMemo(
+    () => wrapEmailBody(sanitizeEmailHtml(contentHtml || '<p style="color:#8792a2">Your email preview appears here.</p>')),
+    [contentHtml],
+  )
 
   const submit = (formValues: ComposeCampaignValues) => {
     setRecipientError(null)
@@ -87,19 +74,9 @@ export default function CreateEmailCampaignPage() {
       return
     }
 
-    const html =
-      formValues.mode === 'html'
-        ? (formValues.html ?? '')
-        : buildCampaignHtml({
-            headline: formValues.headline ?? '',
-            body: formValues.body ?? '',
-            buttonLabel: formValues.buttonLabel,
-            buttonUrl: formValues.buttonUrl,
-          })
-
     setPending({
       subject: formValues.subject.trim(),
-      html,
+      html: wrapEmailBody(sanitizeEmailHtml(formValues.contentHtml)),
       targetType: formValues.targetType,
       ...(formValues.targetType === 'selected'
         ? { targetUserIds: recipients.map((r) => r.id) }
@@ -187,154 +164,73 @@ export default function CreateEmailCampaignPage() {
             </div>
 
             {targetType === 'selected' && (
-              <div className='flex flex-col gap-2'>
-                <CustomerPicker
-                  selected={recipients}
-                  onChange={(next) => {
-                    setRecipients(next)
-                    if (next.length > 0) setRecipientError(null)
-                  }}
-                  ariaInvalid={!!recipientError}
-                />
-                <p className='text-xs text-muted-foreground'>
-                  {recipients.length} recipient
-                  {recipients.length === 1 ? '' : 's'} selected
-                </p>
+              <div className='flex flex-col gap-3'>
+                <button
+                  type='button'
+                  onClick={() => setRecipientsOpen(true)}
+                  className={cn(
+                    'inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-navy-700/40',
+                    recipientError
+                      ? 'border-destructive text-destructive'
+                      : 'border-navy-700 text-navy-700 hover:bg-navy-700 hover:text-white',
+                  )}
+                >
+                  <Users className='size-4' />
+                  {recipients.length > 0
+                    ? `Edit recipients (${recipients.length})`
+                    : 'Select recipients'}
+                </button>
+
+                {recipients.length > 0 && (
+                  <ul className='flex flex-wrap gap-2'>
+                    {recipients.map((recipient) => (
+                      <li
+                        key={recipient.id}
+                        className='inline-flex items-center gap-1.5 rounded-full bg-brand-100 py-1 pr-1.5 pl-3 text-xs font-semibold text-brand-700'
+                      >
+                        {recipient.name}
+                        <button
+                          type='button'
+                          onClick={() =>
+                            setRecipients((prev) =>
+                              prev.filter((r) => r.id !== recipient.id),
+                            )
+                          }
+                          aria-label={`Remove ${recipient.name}`}
+                          className='grid size-4 place-items-center rounded-full outline-none hover:bg-brand-200 focus-visible:ring-2 focus-visible:ring-brand-500/40'
+                        >
+                          <X className='size-3' />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
                 {recipientError && (
                   <p className='text-xs text-destructive'>{recipientError}</p>
                 )}
               </div>
             )}
 
-            <div className='border-t border-[#F1F1F1] pt-5'>
-              <div className='flex flex-wrap items-center justify-between gap-3'>
-                <span className='text-sm font-semibold text-foreground'>
-                  Email content
-                </span>
-                <Controller
-                  control={control}
-                  name='mode'
-                  render={({ field }) => (
-                    <SegmentToggle
-                      ariaLabel='Choose editor mode'
-                      value={field.value}
-                      onChange={field.onChange}
-                      options={MODE_OPTIONS}
-                    />
-                  )}
-                />
-              </div>
-
-              {mode === 'builder' ? (
-                <div className='mt-4 flex flex-col gap-5'>
-                  <div className='flex flex-col gap-2'>
-                    <label
-                      htmlFor='campaign-headline'
-                      className='text-sm font-semibold text-foreground'
-                    >
-                      Headline
-                    </label>
-                    <input
-                      id='campaign-headline'
-                      placeholder='e.g. Say hello to SoftPOS'
-                      aria-invalid={!!errors.headline}
-                      className={cn(inputClass, 'h-12')}
-                      {...register('headline')}
-                    />
-                    {errors.headline && (
-                      <p className='text-xs text-destructive'>
-                        {errors.headline.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className='flex flex-col gap-2'>
-                    <label
-                      htmlFor='campaign-body'
-                      className='text-sm font-semibold text-foreground'
-                    >
-                      Message
-                    </label>
-                    <textarea
-                      id='campaign-body'
-                      rows={7}
-                      placeholder={
-                        'Write your message here.\n\nLeave a blank line between paragraphs.'
-                      }
-                      aria-invalid={!!errors.body}
-                      className={cn(inputClass, 'resize-y py-3 leading-relaxed')}
-                      {...register('body')}
-                    />
-                    {errors.body && (
-                      <p className='text-xs text-destructive'>
-                        {errors.body.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className='grid gap-4 sm:grid-cols-2'>
-                    <div className='flex flex-col gap-2'>
-                      <label
-                        htmlFor='campaign-button-label'
-                        className='text-sm font-semibold text-foreground'
-                      >
-                        Button label{' '}
-                        <span className='font-normal text-muted-foreground'>
-                          (optional)
-                        </span>
-                      </label>
-                      <input
-                        id='campaign-button-label'
-                        placeholder='e.g. Learn more'
-                        className={cn(inputClass, 'h-12')}
-                        {...register('buttonLabel')}
-                      />
-                    </div>
-                    <div className='flex flex-col gap-2'>
-                      <label
-                        htmlFor='campaign-button-url'
-                        className='text-sm font-semibold text-foreground'
-                      >
-                        Button link
-                      </label>
-                      <input
-                        id='campaign-button-url'
-                        placeholder='https://…'
-                        aria-invalid={!!errors.buttonUrl}
-                        className={cn(inputClass, 'h-12')}
-                        {...register('buttonUrl')}
-                      />
-                      {errors.buttonUrl && (
-                        <p className='text-xs text-destructive'>
-                          {errors.buttonUrl.message}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className='mt-4 flex flex-col gap-2'>
-                  <label
-                    htmlFor='campaign-html'
-                    className='text-sm font-semibold text-foreground'
-                  >
-                    HTML
-                  </label>
-                  <textarea
-                    id='campaign-html'
-                    rows={14}
-                    placeholder='<h1>Heading</h1><p>Body copy…</p>'
-                    aria-invalid={!!errors.html}
-                    className={cn(
-                      inputClass,
-                      'resize-y py-3 font-mono text-xs leading-relaxed',
-                    )}
-                    {...register('html')}
+            <div className='flex flex-col gap-2 border-t border-[#F1F1F1] pt-5'>
+              <span className='text-sm font-semibold text-foreground'>
+                Email content
+              </span>
+              <Controller
+                control={control}
+                name='contentHtml'
+                render={({ field }) => (
+                  <RichEmailEditor
+                    value={field.value}
+                    onChange={field.onChange}
+                    ariaInvalid={!!errors.contentHtml}
                   />
-                  {errors.html && (
-                    <p className='text-xs text-destructive'>{errors.html.message}</p>
-                  )}
-                </div>
+                )}
+              />
+              {errors.contentHtml && (
+                <p className='text-xs text-destructive'>
+                  {errors.contentHtml.message}
+                </p>
               )}
             </div>
 
@@ -361,6 +257,16 @@ export default function CreateEmailCampaignPage() {
           </div>
         </form>
       </div>
+
+      <SelectRecipientsDialog
+        open={recipientsOpen}
+        onOpenChange={setRecipientsOpen}
+        selected={recipients}
+        onChange={(next) => {
+          setRecipients(next)
+          if (next.length > 0) setRecipientError(null)
+        }}
+      />
 
       <ConfirmActionDialog
         open={pending !== null}
