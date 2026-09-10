@@ -159,3 +159,60 @@
     @apply font-sans;
   }
 }
+
+/* ---- Rich email editor (TipTap) ---- */
+.email-editor-content {
+  min-height: 280px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--foreground);
+  outline: none;
+}
+.email-editor-content:focus {
+  outline: none;
+}
+.email-editor-content p {
+  margin: 0 0 0.75rem;
+}
+.email-editor-content h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.email-editor-content h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.email-editor-content ul,
+.email-editor-content ol {
+  margin: 0 0 0.75rem;
+  padding-left: 1.5rem;
+}
+.email-editor-content ul {
+  list-style: disc;
+}
+.email-editor-content ol {
+  list-style: decimal;
+}
+.email-editor-content a {
+  color: var(--color-navy-400);
+  text-decoration: underline;
+}
+.email-editor-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.email-editor-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
