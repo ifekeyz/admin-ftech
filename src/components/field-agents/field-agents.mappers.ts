@@ -1,4 +1,4 @@
-import { formatFullDate } from '@/lib/utils'
+import { DASH, formatFullDate } from '@/lib/utils'
 import { tierLabel } from '@/components/users/users.mappers'
 import type { KycStage } from '@/types/user'
 import type { FieldAgent, FieldAgentOnboardedUser } from '@/types/field-agent'
@@ -27,8 +27,17 @@ export function mapOnboardedUserToRow(
     email: user.email,
     phoneNumber: user.phoneNumber,
     kycTier: tierLabel(user.kycStage as KycStage),
+    kycVerified: user.kycVerified ?? false,
+    accountType: user.accountType
+      ? user.accountType.charAt(0).toUpperCase() + user.accountType.slice(1)
+      : DASH,
     isCompleted: user.isCompleted,
     hasSafeHavenAccount: user.hasSafeHavenAccount,
+    virtualAccountCurrencies: user.virtualAccounts
+      ? Object.entries(user.virtualAccounts)
+          .filter(([, enabled]) => enabled)
+          .map(([currency]) => currency.toUpperCase())
+      : [],
     createdAt: formatFullDate(user.createdAt),
   }
 }

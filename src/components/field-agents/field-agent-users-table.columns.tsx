@@ -34,6 +34,28 @@ export const FIELD_AGENT_USER_COLUMNS: ResponsiveColumn<OnboardedUserRow>[] = [
     render: (r) => r.kycTier,
   },
   {
+    key: 'kycVerified',
+    header: 'KYC Verified',
+    collapsible: true,
+    headerClassName: 'w-[120px] whitespace-nowrap',
+    render: (r) => (
+      <span
+        className={cn(
+          'font-medium',
+          r.kycVerified ? 'text-[#2F9E44]' : 'text-[#3A3A3A]',
+        )}
+      >
+        {r.kycVerified ? 'Yes' : 'No'}
+      </span>
+    ),
+  },
+  {
+    key: 'accountType',
+    header: 'Account Type',
+    headerClassName: 'w-[130px] whitespace-nowrap',
+    render: (r) => r.accountType,
+  },
+  {
     key: 'isCompleted',
     header: 'Onboarding',
     headerClassName: 'w-[130px] whitespace-nowrap',
@@ -62,6 +84,27 @@ export const FIELD_AGENT_USER_COLUMNS: ResponsiveColumn<OnboardedUserRow>[] = [
         {r.hasSafeHavenAccount ? 'Yes' : 'No'}
       </span>
     ),
+  },
+  {
+    key: 'virtualAccountCurrencies',
+    header: 'Virtual Accounts',
+    collapsible: true,
+    headerClassName: 'w-[248px]',
+    render: (r) =>
+      r.virtualAccountCurrencies.length > 0 ? (
+        <div className='flex flex-wrap gap-1'>
+          {r.virtualAccountCurrencies.map((currency) => (
+            <span
+              key={currency}
+              className='rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-700'
+            >
+              {currency}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <span className='text-muted-foreground'>None</span>
+      ),
   },
   {
     key: 'createdAt',

@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChevronDown } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import type {
   FieldAgentSummary,
   FieldAgentUserStats,
@@ -12,6 +14,7 @@ interface FieldAgentHeaderProps {
 
 export function FieldAgentHeader({ staff, stats }: FieldAgentHeaderProps) {
   const navigate = useNavigate()
+  const [showBreakdowns, setShowBreakdowns] = useState(false)
 
   const tiles = stats
     ? [
@@ -21,6 +24,36 @@ export function FieldAgentHeader({ staff, stats }: FieldAgentHeaderProps) {
         { label: 'KYC Verified', value: stats.kycVerifiedUsers },
         { label: 'SafeHaven Users', value: stats.safeHavenUsers },
         { label: 'Conversion Rate', value: stats.conversionRate },
+      ]
+    : []
+
+  const breakdowns = stats
+    ? [
+        {
+          label: 'Account Types',
+          items: [
+            { key: 'Individual', value: stats.accountTypes.individual },
+            { key: 'Business', value: stats.accountTypes.business },
+          ],
+        },
+        {
+          label: 'KYC Breakdown',
+          items: [
+            { key: 'None', value: stats.kycBreakdown.none },
+            { key: 'Tier 1', value: stats.kycBreakdown.tier1 },
+            { key: 'Tier 2', value: stats.kycBreakdown.tier2 },
+            { key: 'Tier 3', value: stats.kycBreakdown.tier3 },
+          ],
+        },
+        {
+          label: 'Virtual Accounts',
+          items: [
+            { key: 'NGN', value: stats.virtualAccounts.ngn },
+            { key: 'USD', value: stats.virtualAccounts.usd },
+            { key: 'EUR', value: stats.virtualAccounts.eur },
+            { key: 'GBP', value: stats.virtualAccounts.gbp },
+          ],
+        },
       ]
     : []
 
@@ -62,6 +95,53 @@ export function FieldAgentHeader({ staff, stats }: FieldAgentHeaderProps) {
               </span>
             </div>
           ))}
+        </div>
+      )}
+
+      {breakdowns.length > 0 && (
+        <div className='mt-3'>
+          <button
+            type='button'
+            onClick={() => setShowBreakdowns((value) => !value)}
+            aria-expanded={showBreakdowns}
+            className='inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 outline-none transition-colors hover:text-brand-700 focus-visible:text-brand-700'
+          >
+            {showBreakdowns ? 'Hide breakdown' : 'Show breakdown'}
+            <ChevronDown
+              className={cn(
+                'size-4 transition-transform',
+                showBreakdowns && 'rotate-180',
+              )}
+            />
+          </button>
+
+          {showBreakdowns && (
+            <div className='mt-3 grid gap-3 sm:grid-cols-3'>
+              {breakdowns.map((group) => (
+                <div
+                  key={group.label}
+                  className='rounded-[10px] border border-[#F1F1F1] p-4'
+                >
+                  <span className='text-xs font-medium tracking-wide text-muted-foreground uppercase'>
+                    {group.label}
+                  </span>
+                  <dl className='mt-2.5 flex flex-col gap-1.5'>
+                    {group.items.map((item) => (
+                      <div
+                        key={item.key}
+                        className='flex items-center justify-between text-sm'
+                      >
+                        <dt className='text-muted-foreground'>{item.key}</dt>
+                        <dd className='font-semibold text-foreground'>
+                          {item.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

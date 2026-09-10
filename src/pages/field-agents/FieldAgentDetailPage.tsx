@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useParams } from 'react-router-dom'
 import {
@@ -10,7 +9,6 @@ import {
 } from '@/hooks'
 import {
   ActionSuccessDialog,
-  AmountInput,
   ConfirmActionDialog,
   InlineError,
   LoadingState,
@@ -25,9 +23,12 @@ import { Switch } from '@/components/ui/switch'
 import { formatCurrency, formatFullDate } from '@/lib/utils'
 import type { AgentPayout, CreateAgentPayoutPayload } from '@/types/agent-payout'
 import {
+  CreateAgentPayoutDialog,
   FieldAgentHeader,
   FieldAgentUsersTable,
   mapOnboardedUserToRow,
+  parsePayoutAmount,
+  type CreateAgentPayoutValues,
 } from '@/components/field-agents'
 
 const PAGE_SIZE = 20
@@ -65,10 +66,7 @@ export default function FieldAgentDetailPage() {
   const [safeHavenOnly, setSafeHavenOnly] = useState(false)
   const [tab, setTab] = useState<DetailTab>('Onboarded Users')
   const [payoutPage, setPayoutPage] = useState(1)
-  const [amount, setAmount] = useState('')
-  const [reason, setReason] = useState('')
-  const [note, setNote] = useState('')
-  const [formError, setFormError] = useState<string | null>(null)
+  const [payoutFormOpen, setPayoutFormOpen] = useState(false)
   const [pendingPayout, setPendingPayout] = useState<CreateAgentPayoutPayload | null>(null)
   const [payoutSuccess, setPayoutSuccess] = useState(false)
 
@@ -107,24 +105,14 @@ export default function FieldAgentDetailPage() {
     setPage(1)
   }
 
-  const handlePayoutSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setFormError(null)
-    const numericAmount = Number(amount.replace(/,/g, ''))
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      setFormError('Enter a valid payout amount.')
-      return
-    }
-    if (!reason.trim()) {
-      setFormError('Enter a payout reason.')
-      return
-    }
+  const handlePayoutFormSubmit = (values: CreateAgentPayoutValues) => {
     setPendingPayout({
       staffId: staffId as string,
-      amount: numericAmount,
-      reason: reason.trim(),
-      note: note.trim() || undefined,
+      amount: parsePayoutAmount(values.amount),
+      reason: values.reason.trim(),
+      note: values.note?.trim() || undefined,
     })
+    setPayoutFormOpen(false)
   }
 
   const confirmPayout = () => {
@@ -132,9 +120,6 @@ export default function FieldAgentDetailPage() {
     createPayout.mutate(pendingPayout, {
       onSuccess: () => {
         setPendingPayout(null)
-        setAmount('')
-        setReason('')
-        setNote('')
         setPayoutSuccess(true)
       },
     })
@@ -199,26 +184,19 @@ export default function FieldAgentDetailPage() {
                   </>
                 ) : (
                   <>
-                    <div>
-                      <h3 className='text-lg font-semibold text-foreground'>Agent payouts</h3>
-                      <p className='mt-1 text-sm text-muted-foreground'>Create and review payouts for {data.staff.fullName}.</p>
+                    <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+                      <div>
+                        <h3 className='text-lg font-semibold text-foreground'>Agent payouts</h3>
+                        <p className='mt-1 text-sm text-muted-foreground'>Review and create payouts for {data.staff.fullName}.</p>
+                      </div>
+                      <button
+                        type='button'
+                        onClick={() => setPayoutFormOpen(true)}
+                        className='self-start rounded-full bg-navy-700 px-5 py-2.5 text-sm font-semibold text-white outline-none transition-colors hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40 sm:self-auto'
+                      >
+                        Create payout
+                      </button>
                     </div>
-                    <form onSubmit={handlePayoutSubmit} className='grid gap-4 rounded-xl bg-muted/50 p-4 lg:grid-cols-[1fr_1fr_1.5fr_auto] lg:items-end'>
-                      <label className='flex flex-col gap-2 text-sm font-semibold'>
-                        Amount
-                        <AmountInput value={amount} onChange={setAmount} prefix='₦' placeholder='0.00' />
-                      </label>
-                      <label className='flex flex-col gap-2 text-sm font-semibold'>
-                        Reason
-                        <input value={reason} onChange={(event) => setReason(event.target.value)} placeholder='e.g. Commission' className='h-12 rounded-[8px] border border-[#E7E7E7] bg-card px-4 text-sm font-normal outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25' />
-                      </label>
-                      <label className='flex flex-col gap-2 text-sm font-semibold'>
-                        Note <span className='font-normal text-muted-foreground'>(optional)</span>
-                        <input value={note} onChange={(event) => setNote(event.target.value)} placeholder='Add context for the payout' className='h-12 rounded-[8px] border border-[#E7E7E7] bg-card px-4 text-sm font-normal outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25' />
-                      </label>
-                      <button type='submit' className='h-12 rounded-full bg-navy-700 px-6 text-sm font-semibold text-white hover:bg-navy-600 focus-visible:ring-2 focus-visible:ring-navy-700/40'>Review payout</button>
-                    </form>
-                    {formError && <p className='text-sm font-medium text-destructive'>{formError}</p>}
                     {payoutsQuery.isError ? (
                       <ErrorState error={payoutsQuery.error} onRetry={() => payoutsQuery.refetch()} />
                     ) : payoutsQuery.isLoading ? (
@@ -243,6 +221,12 @@ export default function FieldAgentDetailPage() {
           )
         )}
       </div>
+      <CreateAgentPayoutDialog
+        open={payoutFormOpen}
+        onOpenChange={setPayoutFormOpen}
+        agentName={data?.staff.fullName ?? 'this agent'}
+        onSubmit={handlePayoutFormSubmit}
+      />
       <ConfirmActionDialog
         open={pendingPayout !== null}
         onOpenChange={(open) => !open && setPendingPayout(null)}

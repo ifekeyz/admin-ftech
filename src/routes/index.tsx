@@ -20,6 +20,7 @@ import FieldAgentReportsPage from '@/pages/field-agents/FieldAgentReportsPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
 import FailedPendingTransactionsPage from '@/pages/transactions/FailedPendingTransactionsPage'
+import HeldFundsPage from '@/pages/transactions/HeldFundsPage'
 import VasMonitorPage from '@/pages/transactions/VasMonitorPage'
 import RefundsPage from '@/pages/transactions/RefundsPage'
 import FeeConfigurationPage from '@/pages/settings/FeeConfigurationPage'
@@ -121,6 +122,7 @@ export const router = createBrowserRouter([
                     path: 'failed-pending',
                     element: <FailedPendingTransactionsPage />,
                   },
+                  { path: 'held-funds', element: <HeldFundsPage /> },
                   { path: 'vas', element: <VasMonitorPage /> },
                   { path: 'refunds', element: <RefundsPage /> },
                 ],
