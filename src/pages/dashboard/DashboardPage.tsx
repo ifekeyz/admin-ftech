@@ -6,6 +6,7 @@ import {
   CurrencyExposurePanel,
   CustomerActivityPanel,
   TransactionVolumeBreakdown,
+  CurrencyVolumePanel,
   VolumeComparisonPanel,
   RecentTransactions,
   FlaggedTransactions,
@@ -36,6 +37,8 @@ export default function DashboardPage() {
         </div>
 
         <TransactionVolumeBreakdown />
+
+        <CurrencyVolumePanel />
 
         <VolumeComparisonPanel />
 

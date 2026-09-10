@@ -5,6 +5,7 @@ import type {
   FieldAgentOnboardedUser,
   FieldAgentSummary,
   FieldAgentUserStats,
+  ReassignFieldAgentPayload,
 } from '@/types/field-agent'
 
 interface FieldAgentPagination {
@@ -68,4 +69,10 @@ export const fieldAgentsApi = {
       total: res.pagination.total,
     }
   },
+
+  reassignUser: ({ userId, newAccountManagerIdentity }: ReassignFieldAgentPayload) =>
+    client.patch<never, { message: string }>(
+      `/users/reassign/${userId}/reassign-field-agent`,
+      { newAccountManagerIdentity },
+    ),
 }

@@ -4,6 +4,7 @@ export { FieldAgentHeader } from './field-agent-header'
 export type { FieldAgentRow, OnboardedUserRow } from './field-agents.data'
 export { mapFieldAgentToRow, mapOnboardedUserToRow } from './field-agents.mappers'
 export { CreateAgentPayoutDialog } from './create-agent-payout-dialog'
+export { ReassignAgentDialog } from './reassign-agent-dialog'
 export {
   createAgentPayoutSchema,
   parsePayoutAmount,

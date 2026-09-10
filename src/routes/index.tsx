@@ -27,7 +27,6 @@ import EmailCampaignsPage from '@/pages/notifications/EmailCampaignsPage'
 import CreateEmailCampaignPage from '@/pages/notifications/CreateEmailCampaignPage'
 import EmailCampaignDetailPage from '@/pages/notifications/EmailCampaignDetailPage'
 import VasMonitorPage from '@/pages/transactions/VasMonitorPage'
-import RefundsPage from '@/pages/transactions/RefundsPage'
 import FeeConfigurationPage from '@/pages/settings/FeeConfigurationPage'
 import FeatureFlagsPage from '@/pages/settings/FeatureFlagsPage'
 import SystemConfigurationPage from '@/pages/settings/SystemConfigurationPage'
@@ -130,7 +129,6 @@ export const router = createBrowserRouter([
                   },
                   { path: 'held-funds', element: <HeldFundsPage /> },
                   { path: 'vas', element: <VasMonitorPage /> },
-                  { path: 'refunds', element: <RefundsPage /> },
                 ],
               },
               {

@@ -44,6 +44,7 @@ import {
   isFundable,
   type FundWalletValues,
 } from '@/components/wallets'
+import { ReassignAgentDialog } from '@/components/field-agents'
 
 const TABS = ['Overview', 'KYC', 'Wallet', 'Devices', 'Transactions'] as const
 type Tab = (typeof TABS)[number]
@@ -67,6 +68,7 @@ export default function UserDetailPage() {
   const handleTabChange = (next: Tab) => setTab(next)
   const [contactOpen, setContactOpen] = useState(false)
   const [fundOpen, setFundOpen] = useState(false)
+  const [reassignOpen, setReassignOpen] = useState(false)
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
   const [success, setSuccess] = useState<SuccessState | null>(null)
   const [actionError, setActionError] = useState<unknown>(null)
@@ -267,6 +269,20 @@ export default function UserDetailPage() {
                     onAction={handleAction}
                   />
                 </DetailSection>
+                <DetailSection title='Field Agent'>
+                  <div className='flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-[#F6F6F6] p-4'>
+                    <p className='text-sm text-muted-foreground'>
+                      Move this user to a different field agent.
+                    </p>
+                    <button
+                      type='button'
+                      onClick={() => setReassignOpen(true)}
+                      className='rounded-full border border-navy-700 px-4 py-2 text-sm font-semibold text-navy-700 outline-none transition-colors hover:bg-navy-700 hover:text-white focus-visible:ring-2 focus-visible:ring-navy-700/40'
+                    >
+                      Reassign field agent
+                    </button>
+                  </div>
+                </DetailSection>
               </>
             )}
             {tab === 'KYC' && <UserKycTab user={detail} />}
@@ -312,6 +328,21 @@ export default function UserDetailPage() {
         accountName={ngnAccount?.accountName ?? ''}
         onSubmit={handleFund}
         isSubmitting={fundWallet.isPending}
+      />
+
+      <ReassignAgentDialog
+        open={reassignOpen && Boolean(detail)}
+        onOpenChange={setReassignOpen}
+        userId={detail?.id ?? ''}
+        userName={detail?.name ?? ''}
+        onReassigned={() => {
+          setReassignOpen(false)
+          setSuccess({
+            title: 'Field agent reassigned',
+            description:
+              'This user has been moved to the selected field agent.',
+          })
+        }}
       />
 
       <ConfirmActionDialog

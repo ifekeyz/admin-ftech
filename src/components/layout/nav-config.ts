@@ -59,7 +59,6 @@ export const NAV_SECTIONS: NavItem[][] = [
         { label: 'Failed & Pending', to: '/transactions/failed-pending' },
         { label: 'Held Funds', to: '/transactions/held-funds' },
         { label: 'Value-Added Services', to: '/transactions/vas' },
-        { label: 'Refunds Queue', to: '/transactions/refunds' },
       ],
     },
     // { label: 'Loans', to: '/loans', Icon: LoansIcon },

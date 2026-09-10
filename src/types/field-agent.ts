@@ -45,6 +45,11 @@ export interface FieldAgentSummary {
   accountManagerIdentity: string
 }
 
+export interface ReassignFieldAgentPayload {
+  userId: string
+  newAccountManagerIdentity: string
+}
+
 export interface FieldAgentUserStats {
   totalUsers: number
   completedUsers: number
