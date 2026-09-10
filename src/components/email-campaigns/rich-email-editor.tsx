@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -22,6 +22,7 @@ import {
   Redo2,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { EditorUrlDialog } from './editor-url-dialog'
 
 interface RichEmailEditorProps {
   value: string
@@ -76,23 +77,26 @@ interface ToolbarProps {
 }
 
 function Toolbar({ editor }: ToolbarProps) {
-  const setLink = useCallback(() => {
-    const previous = editor.getAttributes('link').href as string | undefined
-    const url = window.prompt('Link URL', previous ?? 'https://')
-    if (url === null) return
-    if (url === '') {
+  const [linkOpen, setLinkOpen] = useState(false)
+  const [imageOpen, setImageOpen] = useState(false)
+
+  const applyLink = (url: string) => {
+    if (!url) {
       editor.chain().focus().extendMarkRange('link').unsetLink().run()
       return
     }
     editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run()
-  }, [editor])
+  }
 
-  const addImage = useCallback(() => {
-    const url = window.prompt('Image URL', 'https://')
+  const removeLink = () =>
+    editor.chain().focus().extendMarkRange('link').unsetLink().run()
+
+  const applyImage = (url: string) => {
     if (url) editor.chain().focus().setImage({ src: url }).run()
-  }, [editor])
+  }
 
   return (
+    <>
     <div className='flex flex-wrap items-center gap-0.5 border-b border-[#F1F1F1] bg-[#F9FAFB] p-1.5'>
       <ToolbarButton
         label='Bold'
@@ -152,18 +156,26 @@ function Toolbar({ editor }: ToolbarProps) {
 
       <Divider />
 
-      <ToolbarButton label='Add link' active={editor.isActive('link')} onClick={setLink}>
+      <ToolbarButton
+        label='Add link'
+        active={editor.isActive('link')}
+        onClick={() => setLinkOpen(true)}
+      >
         <LinkIcon className='size-4' />
       </ToolbarButton>
       <ToolbarButton
         label='Remove link'
         active={false}
         disabled={!editor.isActive('link')}
-        onClick={() => editor.chain().focus().unsetLink().run()}
+        onClick={removeLink}
       >
         <Link2Off className='size-4' />
       </ToolbarButton>
-      <ToolbarButton label='Insert image' active={false} onClick={addImage}>
+      <ToolbarButton
+        label='Insert image'
+        active={false}
+        onClick={() => setImageOpen(true)}
+      >
         <ImageIcon className='size-4' />
       </ToolbarButton>
 
@@ -210,6 +222,28 @@ function Toolbar({ editor }: ToolbarProps) {
         <Redo2 className='size-4' />
       </ToolbarButton>
     </div>
+
+      <EditorUrlDialog
+        open={linkOpen}
+        onOpenChange={setLinkOpen}
+        title='Add link'
+        label='Link URL'
+        initialValue={(editor.getAttributes('link').href as string) ?? ''}
+        confirmLabel='Apply link'
+        onRemove={editor.isActive('link') ? removeLink : undefined}
+        removeLabel='Remove link'
+        onSubmit={applyLink}
+      />
+      <EditorUrlDialog
+        open={imageOpen}
+        onOpenChange={setImageOpen}
+        title='Insert image'
+        label='Image URL'
+        placeholder='https://…/image.png'
+        confirmLabel='Insert image'
+        onSubmit={applyImage}
+      />
+    </>
   )
 }
 
