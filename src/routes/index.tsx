@@ -10,6 +10,8 @@ import UserDetailPage from '@/pages/users/UserDetailPage'
 import BusinessAccountsPage from '@/pages/users/BusinessAccountsPage'
 import BusinessDetailPage from '@/pages/users/BusinessDetailPage'
 import CardsPage from '@/pages/cards/CardsPage'
+import SoftposOverviewPage from '@/pages/softpos/SoftposOverviewPage'
+import SoftposMerchantsPage from '@/pages/softpos/SoftposMerchantsPage'
 import KycPage from '@/pages/kyc/KycPage'
 // import LoansPage from '@/pages/loans/LoansPage'
 import CompliancePage from '@/pages/compliance/CompliancePage'
@@ -25,7 +27,6 @@ import EmailCampaignsPage from '@/pages/notifications/EmailCampaignsPage'
 import CreateEmailCampaignPage from '@/pages/notifications/CreateEmailCampaignPage'
 import EmailCampaignDetailPage from '@/pages/notifications/EmailCampaignDetailPage'
 import VasMonitorPage from '@/pages/transactions/VasMonitorPage'
-import RefundsPage from '@/pages/transactions/RefundsPage'
 import FeeConfigurationPage from '@/pages/settings/FeeConfigurationPage'
 import FeatureFlagsPage from '@/pages/settings/FeatureFlagsPage'
 import SystemConfigurationPage from '@/pages/settings/SystemConfigurationPage'
@@ -55,6 +56,7 @@ const NESTED_PATHS = new Set([
   '/field-agents',
   '/registrations',
   '/notifications',
+  '/softpos',
 ])
 
 const PAGES: Record<string, ReactNode> = {
@@ -127,7 +129,6 @@ export const router = createBrowserRouter([
                   },
                   { path: 'held-funds', element: <HeldFundsPage /> },
                   { path: 'vas', element: <VasMonitorPage /> },
-                  { path: 'refunds', element: <RefundsPage /> },
                 ],
               },
               {
@@ -182,6 +183,14 @@ export const router = createBrowserRouter([
                   { index: true, element: <CacRegistrationsPage /> },
                   { path: 'business', element: <BusinessRegistrationsPage /> },
                   { path: 'company', element: <CompanyRegistrationsPage /> },
+                ],
+              },
+              {
+                path: '/softpos',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <SoftposOverviewPage /> },
+                  { path: 'merchants', element: <SoftposMerchantsPage /> },
                 ],
               },
               {

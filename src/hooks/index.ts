@@ -47,6 +47,7 @@ export {
 export {
   useFieldAgentReport,
   useFieldAgentStaffUsers,
+  useReassignFieldAgent,
 } from './queries/use-field-agents'
 export { useAgentReports, useAgentReport } from './queries/use-agent-reports'
 export { useAgentPayouts, useCreateAgentPayout } from './queries/use-agent-payouts'

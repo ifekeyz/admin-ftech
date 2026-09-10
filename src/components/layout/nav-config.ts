@@ -42,6 +42,15 @@ export const NAV_SECTIONS: NavItem[][] = [
     { label: 'KYC', to: '/kyc', Icon: KycIcon },
     { label: 'Cards', to: '/cards', Icon: CardsIcon },
     {
+      label: 'SoftPOS',
+      to: '/softpos',
+      Icon: CardsIcon,
+      subLinks: [
+        { label: 'Overview', to: '/softpos', end: true },
+        { label: 'Merchants', to: '/softpos/merchants' },
+      ],
+    },
+    {
       label: 'Transactions',
       to: '/transactions',
       Icon: TransactionsIcon,
@@ -50,7 +59,6 @@ export const NAV_SECTIONS: NavItem[][] = [
         { label: 'Failed & Pending', to: '/transactions/failed-pending' },
         { label: 'Held Funds', to: '/transactions/held-funds' },
         { label: 'Value-Added Services', to: '/transactions/vas' },
-        { label: 'Refunds Queue', to: '/transactions/refunds' },
       ],
     },
     // { label: 'Loans', to: '/loans', Icon: LoansIcon },

@@ -26,9 +26,11 @@ import {
   CreateAgentPayoutDialog,
   FieldAgentHeader,
   FieldAgentUsersTable,
+  ReassignAgentDialog,
   mapOnboardedUserToRow,
   parsePayoutAmount,
   type CreateAgentPayoutValues,
+  type OnboardedUserRow,
 } from '@/components/field-agents'
 
 const PAGE_SIZE = 20
@@ -69,6 +71,8 @@ export default function FieldAgentDetailPage() {
   const [payoutFormOpen, setPayoutFormOpen] = useState(false)
   const [pendingPayout, setPendingPayout] = useState<CreateAgentPayoutPayload | null>(null)
   const [payoutSuccess, setPayoutSuccess] = useState(false)
+  const [reassignTarget, setReassignTarget] = useState<OnboardedUserRow | null>(null)
+  const [reassignSuccess, setReassignSuccess] = useState(false)
 
   const { data, isLoading, isFetching, isError, error, refetch } =
     useFieldAgentStaffUsers(staffId ?? null, {
@@ -170,7 +174,10 @@ export default function FieldAgentDetailPage() {
                       />
                     ) : (
                       <div className={`flex flex-1 flex-col ${isFetching ? 'pointer-events-none opacity-50 transition-opacity' : 'transition-opacity'}`}>
-                        <FieldAgentUsersTable rows={rows} />
+                        <FieldAgentUsersTable
+                          rows={rows}
+                          onReassign={setReassignTarget}
+                        />
                         <div className='mt-auto pt-6'>
                           <Pagination
                             page={page}
@@ -242,6 +249,25 @@ export default function FieldAgentDetailPage() {
         onOpenChange={setPayoutSuccess}
         title='Payout created'
         description='The payout was created successfully.'
+      />
+      <ReassignAgentDialog
+        open={reassignTarget !== null}
+        onOpenChange={(open) => !open && setReassignTarget(null)}
+        userId={reassignTarget?.id ?? ''}
+        userName={reassignTarget?.name ?? ''}
+        currentAgentIdentity={data?.staff.accountManagerIdentity}
+        currentAgentName={data?.staff.fullName}
+        onReassigned={() => {
+          setReassignTarget(null)
+          setReassignSuccess(true)
+          refetch()
+        }}
+      />
+      <ActionSuccessDialog
+        open={reassignSuccess}
+        onOpenChange={setReassignSuccess}
+        title='User reassigned'
+        description='The user has been moved to the selected field agent.'
       />
     </>
   )
