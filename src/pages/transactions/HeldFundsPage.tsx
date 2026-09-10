@@ -12,7 +12,6 @@ import {
   ConfirmActionDialog,
   EmptyState,
   ErrorState,
-  InlineError,
   LoadingState,
   Pagination,
   ResponsiveTable,
@@ -220,12 +219,8 @@ export default function HeldFundsPage() {
         }
         confirmLabel='Resolve & return'
         isPending={resolveHeldFund.isPending}
-        onConfirm={confirmResolve}
-      />
-
-      <InlineError
         error={resolveHeldFund.error}
-        className='fixed right-5 bottom-5 z-50 max-w-md'
+        onConfirm={confirmResolve}
       />
 
       <ActionSuccessDialog

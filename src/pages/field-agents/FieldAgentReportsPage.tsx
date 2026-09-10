@@ -12,6 +12,7 @@ import {
   type ResponsiveColumn,
 } from '@/components/common'
 import { formatCurrency } from '@/lib/utils'
+import { fromDateMatchers, toDateMatchers } from '@/lib/date-range'
 import type { AgentLeaderboardRow } from '@/types/agent-report'
 
 const COLUMNS: ResponsiveColumn<AgentLeaderboardRow>[] = [
@@ -89,6 +90,7 @@ export default function FieldAgentReportsPage() {
                 placeholder='From date'
                 ariaLabel='Report start date'
                 className='h-11'
+                disabled={fromDateMatchers(toDate)}
               />
               <DatePicker
                 value={toDate}
@@ -96,6 +98,7 @@ export default function FieldAgentReportsPage() {
                 placeholder='To date'
                 ariaLabel='Report end date'
                 className='h-11'
+                disabled={toDateMatchers(fromDate)}
               />
             </div>
           </div>

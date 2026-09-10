@@ -9,6 +9,7 @@ import {
 } from '@/components/common'
 import { SoftposStatTiles, SoftposVolumeChart } from '@/components/softpos'
 import { cn } from '@/lib/utils'
+import { fromDateMatchers, toDateMatchers } from '@/lib/date-range'
 
 function toApiDate(date?: Date) {
   return date ? format(date, 'yyyy-MM-dd') : undefined
@@ -58,6 +59,7 @@ export default function SoftposOverviewPage() {
                 placeholder='From date'
                 ariaLabel='SoftPOS stats start date'
                 className='h-11'
+                disabled={fromDateMatchers(toDate)}
               />
               <DatePicker
                 value={toDate}
@@ -65,6 +67,7 @@ export default function SoftposOverviewPage() {
                 placeholder='To date'
                 ariaLabel='SoftPOS stats end date'
                 className='h-11'
+                disabled={toDateMatchers(fromDate)}
               />
               {hasDateFilter && (
                 <button

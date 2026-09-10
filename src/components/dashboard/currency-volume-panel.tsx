@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { cn, formatCurrency } from '@/lib/utils'
+import { fromDateMatchers, toDateMatchers } from '@/lib/date-range'
 import { useCurrencyVolume } from '@/hooks'
 import {
   LoadingState,
@@ -47,6 +48,7 @@ export function CurrencyVolumePanel() {
             placeholder='From'
             ariaLabel='Currency volume start date'
             className='h-9! w-36 text-xs'
+            disabled={fromDateMatchers(toDate)}
           />
           <DatePicker
             value={toDate}
@@ -54,6 +56,7 @@ export function CurrencyVolumePanel() {
             placeholder='To'
             ariaLabel='Currency volume end date'
             className='h-9! w-36 text-xs'
+            disabled={toDateMatchers(fromDate)}
           />
           {hasDateFilter && (
             <button
