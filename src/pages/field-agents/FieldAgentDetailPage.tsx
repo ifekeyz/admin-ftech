@@ -10,7 +10,6 @@ import {
 import {
   ActionSuccessDialog,
   ConfirmActionDialog,
-  InlineError,
   LoadingState,
   ErrorState,
   EmptyState,
@@ -241,9 +240,9 @@ export default function FieldAgentDetailPage() {
         description={pendingPayout ? `You are sending ${formatCurrency(pendingPayout.amount, 'NGN')} to ${data?.staff.fullName ?? 'this agent'}. This action will be recorded as a payout.` : ''}
         confirmLabel='Create payout'
         isPending={createPayout.isPending}
+        error={createPayout.error}
         onConfirm={confirmPayout}
       />
-      <InlineError error={createPayout.error} className='fixed right-5 bottom-5 z-50 max-w-md' />
       <ActionSuccessDialog
         open={payoutSuccess}
         onOpenChange={setPayoutSuccess}

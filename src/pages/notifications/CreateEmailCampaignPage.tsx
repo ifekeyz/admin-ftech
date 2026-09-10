@@ -8,7 +8,6 @@ import { usePageHeader, useCreateEmailCampaign } from '@/hooks'
 import {
   ActionSuccessDialog,
   ConfirmActionDialog,
-  InlineError,
   SegmentToggle,
 } from '@/components/common'
 import {
@@ -120,8 +119,6 @@ export default function CreateEmailCampaignPage() {
           className='grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,480px)]'
         >
           <div className='flex flex-col gap-5 rounded-[16px] bg-card p-5 sm:p-6'>
-            <InlineError error={createCampaign.error} />
-
             <div className='flex flex-col gap-2'>
               <label
                 htmlFor='campaign-subject'
@@ -285,6 +282,7 @@ export default function CreateEmailCampaignPage() {
         }
         confirmLabel='Send campaign'
         isPending={createCampaign.isPending}
+        error={createCampaign.error}
         onConfirm={confirmCreate}
       />
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { format } from 'date-fns'
 import { CalendarIcon } from 'lucide-react'
+import type { Matcher } from 'react-day-picker'
 import {
   Popover,
   PopoverContent,
@@ -15,6 +16,8 @@ interface DatePickerProps {
   placeholder?: string
   ariaLabel?: string
   className?: string
+
+  disabled?: Matcher | Matcher[]
 }
 
 export function DatePicker({
@@ -23,6 +26,7 @@ export function DatePicker({
   placeholder = 'Select date',
   ariaLabel,
   className,
+  disabled,
 }: DatePickerProps) {
   const [open, setOpen] = useState(false)
 
@@ -33,7 +37,7 @@ export function DatePicker({
         className={cn(
           'flex h-13 w-full items-center justify-between gap-2 rounded-[10px] border border-[#E7E7E7] bg-[#F6F6F6] px-4 text-sm outline-none transition-colors focus-visible:border-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/25',
           value ? 'text-foreground' : 'text-[#868686]',
-          className
+          className,
         )}
       >
         <span className='truncate'>
@@ -49,6 +53,7 @@ export function DatePicker({
             onChange(date ?? undefined)
             setOpen(false)
           }}
+          disabled={disabled}
           autoFocus
         />
       </PopoverContent>
