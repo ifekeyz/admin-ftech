@@ -10,6 +10,8 @@ import UserDetailPage from '@/pages/users/UserDetailPage'
 import BusinessAccountsPage from '@/pages/users/BusinessAccountsPage'
 import BusinessDetailPage from '@/pages/users/BusinessDetailPage'
 import CardsPage from '@/pages/cards/CardsPage'
+import SoftposOverviewPage from '@/pages/softpos/SoftposOverviewPage'
+import SoftposMerchantsPage from '@/pages/softpos/SoftposMerchantsPage'
 import KycPage from '@/pages/kyc/KycPage'
 // import LoansPage from '@/pages/loans/LoansPage'
 import CompliancePage from '@/pages/compliance/CompliancePage'
@@ -55,6 +57,7 @@ const NESTED_PATHS = new Set([
   '/field-agents',
   '/registrations',
   '/notifications',
+  '/softpos',
 ])
 
 const PAGES: Record<string, ReactNode> = {
@@ -182,6 +185,14 @@ export const router = createBrowserRouter([
                   { index: true, element: <CacRegistrationsPage /> },
                   { path: 'business', element: <BusinessRegistrationsPage /> },
                   { path: 'company', element: <CompanyRegistrationsPage /> },
+                ],
+              },
+              {
+                path: '/softpos',
+                element: <Outlet />,
+                children: [
+                  { index: true, element: <SoftposOverviewPage /> },
+                  { path: 'merchants', element: <SoftposMerchantsPage /> },
                 ],
               },
               {

@@ -42,6 +42,15 @@ export const NAV_SECTIONS: NavItem[][] = [
     { label: 'KYC', to: '/kyc', Icon: KycIcon },
     { label: 'Cards', to: '/cards', Icon: CardsIcon },
     {
+      label: 'SoftPOS',
+      to: '/softpos',
+      Icon: CardsIcon,
+      subLinks: [
+        { label: 'Overview', to: '/softpos', end: true },
+        { label: 'Merchants', to: '/softpos/merchants' },
+      ],
+    },
+    {
       label: 'Transactions',
       to: '/transactions',
       Icon: TransactionsIcon,
