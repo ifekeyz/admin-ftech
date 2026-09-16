@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { InlineError } from '@/components/common'
 import { Spinner } from '@/components/ui/spinner'
 import SearchIcon from '@/assets/svgs/SearchIcon'
-import { useFieldAgentReport, useReassignFieldAgent } from '@/hooks'
+import { useDebounce, useFieldAgentReport, useReassignFieldAgent } from '@/hooks'
 
 interface ReassignAgentDialogProps {
   open: boolean
@@ -29,13 +29,16 @@ export function ReassignAgentDialog({
 }: ReassignAgentDialogProps) {
   const [selected, setSelected] = useState('')
   const [search, setSearch] = useState('')
+  const debouncedSearch = useDebounce(search.trim(), 400)
 
-  const agentsQuery = useFieldAgentReport({ page: 1, limit: 100 }, { enabled: open })
+  const agentsQuery = useFieldAgentReport(
+    { page: 1, limit: 20, search: debouncedSearch || undefined },
+    { enabled: open },
+  )
   const reassign = useReassignFieldAgent()
 
   const options = useMemo(() => {
     const agents = agentsQuery.data?.items ?? []
-    const term = search.trim().toLowerCase()
     return agents
       .filter((agent) => agent.accountManagerIdentity !== currentAgentIdentity)
       .map((agent) => ({
@@ -44,14 +47,7 @@ export function ReassignAgentDialog({
         identity: agent.accountManagerIdentity,
         sublabel: [agent.position, agent.state].filter(Boolean).join(' · '),
       }))
-      .filter((option) =>
-        term
-          ? `${option.name} ${option.identity} ${option.sublabel}`
-              .toLowerCase()
-              .includes(term)
-          : true,
-      )
-  }, [agentsQuery.data, currentAgentIdentity, search])
+  }, [agentsQuery.data, currentAgentIdentity])
 
   const close = (next: boolean) => {
     if (!next) {
@@ -140,7 +136,7 @@ export function ReassignAgentDialog({
                 </li>
               ) : options.length === 0 ? (
                 <li className='px-3 py-6 text-center text-sm text-muted-foreground'>
-                  {search.trim()
+                  {debouncedSearch
                     ? 'No agents match your search.'
                     : 'No other field agents available.'}
                 </li>
