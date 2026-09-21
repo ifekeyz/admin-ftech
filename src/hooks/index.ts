@@ -49,6 +49,7 @@ export {
   useFieldAgentStaffUsers,
   useReassignFieldAgent,
 } from './queries/use-field-agents'
+export { useProviderBalances } from './queries/use-provider-balances'
 export { useAgentReports, useAgentReport } from './queries/use-agent-reports'
 export {
   useAgentPayouts,

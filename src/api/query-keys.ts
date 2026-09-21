@@ -151,6 +151,10 @@ export const queryKeys = {
     customers: (params?: object) =>
       [...queryKeys.softpos.root(), 'customers', params ?? {}] as const,
   },
+  providerBalances: {
+    root: () => ['provider-balances'] as const,
+    list: () => [...queryKeys.providerBalances.root(), 'list'] as const,
+  },
   dashboardCurrency: {
     root: () => ['dashboard', 'currency-volume'] as const,
     volume: (params?: object) =>

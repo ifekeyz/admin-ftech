@@ -31,6 +31,7 @@ import FeeConfigurationPage from '@/pages/settings/FeeConfigurationPage'
 import FeatureFlagsPage from '@/pages/settings/FeatureFlagsPage'
 import SystemConfigurationPage from '@/pages/settings/SystemConfigurationPage'
 import EmailSettingsPage from '@/pages/settings/EmailSettingsPage'
+import ProviderBalancesPage from '@/pages/settings/ProviderBalancesPage'
 import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
 import NotificationsPage from '@/pages/notifications/NotificationsPage'
@@ -165,6 +166,10 @@ export const router = createBrowserRouter([
                     element: <SystemConfigurationPage />,
                   },
                   { path: 'email', element: <EmailSettingsPage /> },
+                  {
+                    path: 'provider-balances',
+                    element: <ProviderBalancesPage />,
+                  },
                 ],
               },
               {
