@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { useNavigate } from 'react-router-dom'
 import { format } from 'date-fns'
-import { useAgentReports, usePageHeader } from '@/hooks'
+import { useAgentKpiSummary, useAgentReports, usePageHeader } from '@/hooks'
 import {
   DatePicker,
   EmptyState,
@@ -11,6 +11,7 @@ import {
   ResponsiveTable,
   type ResponsiveColumn,
 } from '@/components/common'
+import { AgentKpiTiles, TopAgentsPanel } from '@/components/field-agents'
 import { formatCurrency } from '@/lib/utils'
 import { fromDateMatchers, toDateMatchers } from '@/lib/date-range'
 import type { AgentLeaderboardRow } from '@/types/agent-report'
@@ -62,6 +63,7 @@ export default function FieldAgentReportsPage() {
     [fromDate, toDate],
   )
   const query = useAgentReports(params)
+  const kpis = useAgentKpiSummary(params)
   const rows = query.data?.items ?? []
 
   return (
@@ -71,6 +73,8 @@ export default function FieldAgentReportsPage() {
       </Helmet>
 
       <div className='flex flex-1 flex-col gap-5'>
+        <TopAgentsPanel />
+
         <section className='rounded-[16px] bg-card p-5 sm:p-6'>
           <div className='flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between'>
             <div>
@@ -101,6 +105,16 @@ export default function FieldAgentReportsPage() {
                 disabled={toDateMatchers(fromDate)}
               />
             </div>
+          </div>
+
+          <div className='mt-5'>
+            {kpis.isError ? (
+              <ErrorState error={kpis.error} onRetry={() => kpis.refetch()} />
+            ) : kpis.isLoading || !kpis.data ? (
+              <LoadingState label='Loading agent KPIs…' />
+            ) : (
+              <AgentKpiTiles kpis={kpis.data.kpis} />
+            )}
           </div>
         </section>
 

@@ -117,6 +117,7 @@ export const NAV_SECTIONS: NavItem[][] = [
         { label: 'Feature Flags', to: '/settings/feature-flags' },
         { label: 'System Configuration', to: '/settings/system-configuration' },
         { label: 'Email Settings', to: '/settings/email' },
+        { label: 'Provider Balances', to: '/settings/provider-balances' },
       ],
     },
   ],

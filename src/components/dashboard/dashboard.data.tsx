@@ -54,14 +54,3 @@ export const CUSTOMER_SEGMENT_OPTIONS: {
   { value: 'business', label: 'Business' },
   { value: 'both', label: 'Both' },
 ]
-
-export interface HealthMetricData {
-  label: string
-  value: string
-}
-
-export const SYSTEM_HEALTH: HealthMetricData[] = [
-  { label: 'Uptime:', value: '99.9%' },
-  { label: 'API Latency:', value: '320ms' },
-  { label: 'Error Rate:', value: '0.2%' },
-]

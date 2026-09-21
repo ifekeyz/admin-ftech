@@ -49,9 +49,21 @@ export {
   useFieldAgentStaffUsers,
   useReassignFieldAgent,
 } from './queries/use-field-agents'
+export { useProviderBalances } from './queries/use-provider-balances'
+export {
+  useAgentKpiSummary,
+  useAgentKpiDetail,
+  useTopAgents,
+} from './queries/use-agent-kpi'
 export { useAgentReports, useAgentReport } from './queries/use-agent-reports'
-export { useAgentPayouts, useCreateAgentPayout } from './queries/use-agent-payouts'
-export { useHeldFunds, useResolveHeldFund } from './queries/use-transaction-issues'
+export {
+  useAgentPayouts,
+  useCreateAgentPayout,
+} from './queries/use-agent-payouts'
+export {
+  useHeldFunds,
+  useResolveHeldFund,
+} from './queries/use-transaction-issues'
 export {
   useEmailCampaigns,
   useEmailCampaign,
@@ -66,6 +78,7 @@ export {
   useCustomerActivity,
   useTodayVolume,
   useCurrencyVolume,
+  useRevenueTrend,
 } from './queries/use-dashboard'
 export {
   useSentNotifications,

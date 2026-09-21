@@ -100,3 +100,37 @@ export interface CurrencyVolumeEntry {
   buyCount: number
   sellCount: number
 }
+
+export type RevenueGranularity = 'daily' | 'weekly' | 'monthly'
+
+/** API request/response: the backend only returns daily rows. */
+export interface RevenueTrendParams {
+  fromDate: string
+  toDate: string
+}
+
+export interface RevenueTrendDailyEntry {
+  date: string
+  revenue: number
+  count: number
+}
+
+export interface RevenueTrendResponse {
+  period: { fromDate: string; toDate: string }
+  dailyRevenue: RevenueTrendDailyEntry[]
+}
+
+/** View-model built on the frontend from the daily rows. */
+export interface RevenueTrendPoint {
+  periodStart: string
+  periodEnd: string
+  revenue: number
+  transactionCount: number
+}
+
+export interface RevenueTrendSummary {
+  totalRevenue: number
+  previousPeriodRevenue: number
+  changePercentage: number
+  points: RevenueTrendPoint[]
+}
