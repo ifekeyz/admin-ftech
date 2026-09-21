@@ -7,10 +7,10 @@ import {
   CustomerActivityPanel,
   TransactionVolumeBreakdown,
   CurrencyVolumePanel,
+  RevenueTrendPanel,
   VolumeComparisonPanel,
   RecentTransactions,
   FlaggedTransactions,
-  SystemHealth,
 } from '@/components/dashboard'
 
 export default function DashboardPage() {
@@ -36,6 +36,8 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        <RevenueTrendPanel />
+
         <TransactionVolumeBreakdown />
 
         <CurrencyVolumePanel />
@@ -50,8 +52,6 @@ export default function DashboardPage() {
             <FlaggedTransactions />
           </div>
         </div>
-
-        <SystemHealth />
       </div>
     </>
   )

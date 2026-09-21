@@ -75,6 +75,8 @@ export const queryKeys = {
       [...queryKeys.dashboard.root(), 'customer-activity'] as const,
     todayVolume: () =>
       [...queryKeys.dashboard.root(), 'today-volume'] as const,
+    revenueTrend: (params?: object) =>
+      [...queryKeys.dashboard.root(), 'revenue-trend', params ?? {}] as const,
   },
   fraud: {
     root: () => ['fraud'] as const,
