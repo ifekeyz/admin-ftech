@@ -50,6 +50,11 @@ export {
   useReassignFieldAgent,
 } from './queries/use-field-agents'
 export { useProviderBalances } from './queries/use-provider-balances'
+export {
+  useAgentKpiSummary,
+  useAgentKpiDetail,
+  useTopAgents,
+} from './queries/use-agent-kpi'
 export { useAgentReports, useAgentReport } from './queries/use-agent-reports'
 export {
   useAgentPayouts,

@@ -22,6 +22,7 @@ import { Switch } from '@/components/ui/switch'
 import { formatCurrency, formatFullDate } from '@/lib/utils'
 import type { AgentPayout, CreateAgentPayoutPayload } from '@/types/agent-payout'
 import {
+  AgentKpiPanel,
   CreateAgentPayoutDialog,
   FieldAgentHeader,
   FieldAgentUsersTable,
@@ -33,7 +34,7 @@ import {
 } from '@/components/field-agents'
 
 const PAGE_SIZE = 20
-const TABS = ['Onboarded Users', 'Payouts'] as const
+const TABS = ['Onboarded Users', 'Payouts', 'KPIs'] as const
 type DetailTab = (typeof TABS)[number]
 
 const PAYOUT_COLUMNS: ResponsiveColumn<AgentPayout>[] = [
@@ -188,6 +189,8 @@ export default function FieldAgentDetailPage() {
                       </div>
                     )}
                   </>
+                ) : tab === 'KPIs' ? (
+                  <AgentKpiPanel staffId={staffId as string} />
                 ) : (
                   <>
                     <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>

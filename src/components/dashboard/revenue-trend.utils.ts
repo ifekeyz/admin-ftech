@@ -13,6 +13,7 @@ import {
   subMonths,
   subWeeks,
 } from 'date-fns'
+import { toApiDate } from '@/lib/date-range'
 import type {
   RevenueGranularity,
   RevenueTrendDailyEntry,
@@ -20,7 +21,6 @@ import type {
   RevenueTrendSummary,
 } from '@/types/dashboard'
 
-const API_DATE = 'yyyy-MM-dd'
 const WEEK_OPTIONS = { weekStartsOn: 1 } as const
 
 export interface RevenueWindow {
@@ -89,14 +89,14 @@ export function buildRevenueTrend(
     let revenue = 0
     let transactionCount = 0
     for (let day = start; day <= end; day = addDays(day, 1)) {
-      const row = byDate.get(format(day, API_DATE))
+      const row = byDate.get(toApiDate(day))
       revenue += row?.revenue ?? 0
       transactionCount += row?.count ?? 0
     }
 
     points.push({
-      periodStart: format(start, API_DATE),
-      periodEnd: format(end, API_DATE),
+      periodStart: toApiDate(start),
+      periodEnd: toApiDate(end),
       revenue,
       transactionCount,
     })
@@ -104,8 +104,8 @@ export function buildRevenueTrend(
   }
 
   const totalRevenue = points.reduce((sum, point) => sum + point.revenue, 0)
-  const previousFrom = format(previous.from, API_DATE)
-  const previousTo = format(previous.to, API_DATE)
+  const previousFrom = toApiDate(previous.from)
+  const previousTo = toApiDate(previous.to)
   const previousPeriodRevenue = rows
     .filter((row) => row.date >= previousFrom && row.date <= previousTo)
     .reduce((sum, row) => sum + row.revenue, 0)
@@ -121,10 +121,6 @@ export function buildRevenueTrend(
       : 0
 
   return { totalRevenue, previousPeriodRevenue, changePercentage, points }
-}
-
-export function toApiDate(date: Date): string {
-  return format(date, API_DATE)
 }
 
 export function formatPointLabel(

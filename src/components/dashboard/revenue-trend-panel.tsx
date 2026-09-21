@@ -11,7 +11,7 @@ import {
 import { format } from 'date-fns'
 import { TrendingDown, TrendingUp } from 'lucide-react'
 import { cn, formatNaira, formatNairaCompact } from '@/lib/utils'
-import { fromDateMatchers, toDateMatchers } from '@/lib/date-range'
+import { fromDateMatchers, toApiDate, toDateMatchers } from '@/lib/date-range'
 import { useRevenueTrend } from '@/hooks'
 import {
   DatePicker,
@@ -25,7 +25,6 @@ import {
   formatPointLabel,
   previousWindow,
   resolveWindow,
-  toApiDate,
 } from './revenue-trend.utils'
 import {
   GRANULARITY_BY_TAB,

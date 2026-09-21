@@ -125,6 +125,15 @@ export const queryKeys = {
     detail: (staffId: string, params?: object) =>
       [...queryKeys.agentReports.root(), 'detail', staffId, params ?? {}] as const,
   },
+  agentKpi: {
+    root: () => ['agent-kpi'] as const,
+    summary: (params?: object) =>
+      [...queryKeys.agentKpi.root(), 'summary', params ?? {}] as const,
+    detail: (staffId: string, params?: object) =>
+      [...queryKeys.agentKpi.root(), 'detail', staffId, params ?? {}] as const,
+    top: (month?: string) =>
+      [...queryKeys.agentKpi.root(), 'top', month ?? 'current'] as const,
+  },
   agentPayouts: {
     root: () => ['agent-payouts'] as const,
     list: (params?: object) =>
