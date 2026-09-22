@@ -51,6 +51,15 @@ export {
 } from './queries/use-field-agents'
 export { useProviderBalances } from './queries/use-provider-balances'
 export {
+  useTestUsers,
+  useCreateTestUser,
+  useDeleteTestUser,
+} from './queries/use-test-users'
+export {
+  useFeatureFlags,
+  useUpdateFeatureFlag,
+} from './queries/use-feature-flags'
+export {
   useAgentKpiSummary,
   useAgentKpiDetail,
   useTopAgents,

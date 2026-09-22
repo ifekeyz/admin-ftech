@@ -5,12 +5,6 @@ export interface FeeRow {
   value: string
 }
 
-export interface FeatureFlag {
-  id: string
-  name: string
-  enabled: boolean
-}
-
 export interface SystemConfig {
   sessionTimeout: string
   maxLoginAttempts: string
@@ -33,12 +27,6 @@ export const FEE_CONFIG: FeeRow[] = [
     feeType: 'Percentage',
     value: '2%',
   },
-]
-
-export const FEATURE_FLAGS: FeatureFlag[] = [
-  { id: '1', name: 'Loan Module', enabled: true },
-  { id: '2', name: 'Wallet Freeze', enabled: true },
-  { id: '3', name: 'Transaction Reversal', enabled: false },
 ]
 
 export const SYSTEM_CONFIG: SystemConfig = {

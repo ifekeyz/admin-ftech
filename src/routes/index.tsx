@@ -32,6 +32,7 @@ import FeatureFlagsPage from '@/pages/settings/FeatureFlagsPage'
 import SystemConfigurationPage from '@/pages/settings/SystemConfigurationPage'
 import EmailSettingsPage from '@/pages/settings/EmailSettingsPage'
 import ProviderBalancesPage from '@/pages/settings/ProviderBalancesPage'
+import TestUsersPage from '@/pages/settings/TestUsersPage'
 import ProfilePage from '@/pages/profile/ProfilePage'
 import ReportsPage from '@/pages/reports/ReportsPage'
 import NotificationsPage from '@/pages/notifications/NotificationsPage'
@@ -170,6 +171,7 @@ export const router = createBrowserRouter([
                     path: 'provider-balances',
                     element: <ProviderBalancesPage />,
                   },
+                  { path: 'test-users', element: <TestUsersPage /> },
                 ],
               },
               {

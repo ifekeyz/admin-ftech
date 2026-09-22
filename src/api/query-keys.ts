@@ -73,8 +73,7 @@ export const queryKeys = {
       [...queryKeys.dashboard.root(), 'currency-exposure'] as const,
     customerActivity: () =>
       [...queryKeys.dashboard.root(), 'customer-activity'] as const,
-    todayVolume: () =>
-      [...queryKeys.dashboard.root(), 'today-volume'] as const,
+    todayVolume: () => [...queryKeys.dashboard.root(), 'today-volume'] as const,
     revenueTrend: (params?: object) =>
       [...queryKeys.dashboard.root(), 'revenue-trend', params ?? {}] as const,
   },
@@ -123,7 +122,12 @@ export const queryKeys = {
     list: (params?: object) =>
       [...queryKeys.agentReports.root(), 'list', params ?? {}] as const,
     detail: (staffId: string, params?: object) =>
-      [...queryKeys.agentReports.root(), 'detail', staffId, params ?? {}] as const,
+      [
+        ...queryKeys.agentReports.root(),
+        'detail',
+        staffId,
+        params ?? {},
+      ] as const,
   },
   agentKpi: {
     root: () => ['agent-kpi'] as const,
@@ -142,7 +146,11 @@ export const queryKeys = {
   transactionIssues: {
     root: () => ['transaction-issues'] as const,
     heldFunds: (params?: object) =>
-      [...queryKeys.transactionIssues.root(), 'held-funds', params ?? {}] as const,
+      [
+        ...queryKeys.transactionIssues.root(),
+        'held-funds',
+        params ?? {},
+      ] as const,
   },
   emailCampaigns: {
     root: () => ['email-campaigns'] as const,
@@ -163,6 +171,15 @@ export const queryKeys = {
   providerBalances: {
     root: () => ['provider-balances'] as const,
     list: () => [...queryKeys.providerBalances.root(), 'list'] as const,
+  },
+  testUsers: {
+    root: () => ['test-users'] as const,
+    list: (params?: object) =>
+      [...queryKeys.testUsers.root(), 'list', params ?? {}] as const,
+  },
+  featureFlags: {
+    root: () => ['feature-flags'] as const,
+    list: () => [...queryKeys.featureFlags.root(), 'list'] as const,
   },
   dashboardCurrency: {
     root: () => ['dashboard', 'currency-volume'] as const,
