@@ -13,6 +13,16 @@ export const emailRecipientSchema = z.object({
 
 export type EmailRecipientValues = z.infer<typeof emailRecipientSchema>
 
+export const testUserSchema = z.object({
+  email: z
+    .string()
+    .min(1, 'Email address is required')
+    .pipe(z.email('Enter a valid email address')),
+  fullName: z.string().min(1, 'Full name is required'),
+})
+
+export type TestUserValues = z.infer<typeof testUserSchema>
+
 export const editFeeSchema = z.object({
   feeType: z.string().min(1, 'Fee type is required'),
   value: z.string().min(1, 'Value is required'),
