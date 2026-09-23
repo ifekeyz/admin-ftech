@@ -18,7 +18,6 @@ export const testUserSchema = z.object({
     .string()
     .min(1, 'Email address is required')
     .pipe(z.email('Enter a valid email address')),
-  fullName: z.string().min(1, 'Full name is required'),
 })
 
 export type TestUserValues = z.infer<typeof testUserSchema>

@@ -1,12 +1,25 @@
 export interface TestUser {
-  id: string
-  email: string
+  _id: string
+  userId: string
   fullName: string
-  addedBy: string
+  email: string
+  isActive?: boolean
   createdAt: string
+  updatedAt: string
+}
+
+export interface TesterLookupResult {
+  userId: string
+  fullName: string
+  email: string
 }
 
 export interface CreateTestUserPayload {
+  userId: string
   email: string
   fullName: string
+}
+
+export interface UpdateTestUserPayload {
+  isActive: boolean
 }

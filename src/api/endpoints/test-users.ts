@@ -1,29 +1,63 @@
-import { delay } from '@/api/mocks/delay'
-import {
-  createTestUserMock,
-  deleteTestUserMock,
-  listTestUsersMock,
-} from '@/api/mocks/test-users.mock'
+import client from '@/api/client'
 import type { Paginated, PaginationParams } from '@/types/api'
-import type { CreateTestUserPayload, TestUser } from '@/types/test-user'
+import type {
+  CreateTestUserPayload,
+  TestUser,
+  TesterLookupResult,
+  UpdateTestUserPayload,
+} from '@/types/test-user'
+
+interface TestersListEnvelope {
+  message: string
+  testers: TestUser[]
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
+
+interface TesterEnvelope {
+  message: string
+  tester: TestUser
+}
 
 export const testUsersApi = {
-  // TODO(api): swap to client.get<never, Paginated<TestUser>>('/settings/test-users', { params })
   getAll: async (params?: PaginationParams): Promise<Paginated<TestUser>> => {
-    await delay()
-    return listTestUsersMock(params)
+    const envelope = await client.get<never, TestersListEnvelope>(
+      '/internal-testers',
+      { params },
+    )
+    return {
+      items: envelope.testers,
+      page: envelope.page,
+      limit: params?.limit ?? envelope.limit,
+      total: envelope.total,
+    }
   },
 
-  // TODO(api): swap to client.post<never, TestUser>('/settings/test-users', payload)
+  lookupByEmail: (email: string) =>
+    client.get<never, TesterLookupResult>('/internal-testers/lookup/by-email', {
+      params: { email },
+    }),
+
   create: async (payload: CreateTestUserPayload): Promise<TestUser> => {
-    await delay()
-    return createTestUserMock(payload)
+    const envelope = await client.post<never, TesterEnvelope>(
+      '/internal-testers',
+      payload,
+    )
+    return envelope.tester
   },
 
-  // TODO(api): swap to client.delete<never, null>(`/settings/test-users/${id}`)
-  remove: async (id: string): Promise<null> => {
-    await delay()
-    deleteTestUserMock(id)
-    return null
+  update: async (
+    id: string,
+    payload: UpdateTestUserPayload,
+  ): Promise<TestUser> => {
+    const envelope = await client.patch<never, TesterEnvelope>(
+      `/internal-testers/${id}`,
+      payload,
+    )
+    return envelope.tester
   },
+
+  remove: (id: string) => client.delete<never, null>(`/internal-testers/${id}`),
 }

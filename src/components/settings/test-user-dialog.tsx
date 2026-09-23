@@ -2,6 +2,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { cn } from '@/lib/utils'
+import { InlineError } from '@/components/common'
 import { testUserSchema, type TestUserValues } from './settings.schemas'
 
 interface TestUserDialogProps {
@@ -9,9 +10,10 @@ interface TestUserDialogProps {
   onOpenChange: (open: boolean) => void
   onSubmit: (values: TestUserValues) => void
   isSubmitting?: boolean
+  error?: unknown
 }
 
-const EMPTY_VALUES: TestUserValues = { email: '', fullName: '' }
+const EMPTY_VALUES: TestUserValues = { email: '' }
 
 const fieldClass =
   'h-12 w-full rounded-[8px] border border-[#E7E7E7] bg-[#F6F6F6] px-4 text-sm text-foreground placeholder:text-[#868686] outline-none transition-colors focus:border-brand-500 focus:bg-card focus:ring-2 focus:ring-brand-500/25'
@@ -21,6 +23,7 @@ export function TestUserDialog({
   onOpenChange,
   onSubmit,
   isSubmitting = false,
+  error,
 }: TestUserDialogProps) {
   const {
     register,
@@ -53,8 +56,8 @@ export function TestUserDialog({
             Add Test User
           </Dialog.Title>
           <Dialog.Description className='mx-auto mt-2 max-w-80 text-center text-sm font-medium text-muted-foreground'>
-            This account will get access to features not yet released to the
-            public.
+            Enter the email of an existing customer account. It will get access
+            to features not yet released to the public.
           </Dialog.Description>
 
           <form
@@ -74,7 +77,7 @@ export function TestUserDialog({
               <input
                 id='test-user-email'
                 type='email'
-                placeholder='Enter user email address'
+                placeholder='Enter customer email address'
                 aria-invalid={!!errors.email}
                 className={fieldClass}
                 {...register('email')}
@@ -86,26 +89,7 @@ export function TestUserDialog({
               )}
             </div>
 
-            <div className='flex flex-col gap-2'>
-              <label
-                htmlFor='test-user-name'
-                className='text-sm font-semibold text-foreground'
-              >
-                Full Name
-              </label>
-              <input
-                id='test-user-name'
-                placeholder='Enter user full name'
-                aria-invalid={!!errors.fullName}
-                className={fieldClass}
-                {...register('fullName')}
-              />
-              {errors.fullName && (
-                <p className='text-xs text-destructive'>
-                  {errors.fullName.message}
-                </p>
-              )}
-            </div>
+            <InlineError error={error} />
 
             <div className='mt-2 grid grid-cols-2 gap-4'>
               <Dialog.Close className='rounded-full border border-navy-700 bg-card py-3.5 text-sm font-semibold text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-navy-700/40'>
