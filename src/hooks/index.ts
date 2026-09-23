@@ -52,7 +52,9 @@ export {
 export { useProviderBalances } from './queries/use-provider-balances'
 export {
   useTestUsers,
+  useLookupTester,
   useCreateTestUser,
+  useUpdateTestUser,
   useDeleteTestUser,
 } from './queries/use-test-users'
 export {

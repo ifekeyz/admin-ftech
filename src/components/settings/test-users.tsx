@@ -1,5 +1,11 @@
 import { useMemo, useState } from 'react'
-import { useCreateTestUser, useDeleteTestUser, useTestUsers } from '@/hooks'
+import {
+  useCreateTestUser,
+  useDeleteTestUser,
+  useLookupTester,
+  useTestUsers,
+  useUpdateTestUser,
+} from '@/hooks'
 import {
   ActionSuccessDialog,
   ConfirmActionDialog,
@@ -20,6 +26,7 @@ const PAGE_SIZE = 20
 export function TestUsers() {
   const [page, setPage] = useState(1)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogError, setDialogError] = useState<unknown>(null)
   const [deleting, setDeleting] = useState<TestUser | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [actionError, setActionError] = useState<unknown>(null)
@@ -28,7 +35,9 @@ export function TestUsers() {
     { page, limit: PAGE_SIZE },
   )
 
+  const lookupTester = useLookupTester()
   const createTestUser = useCreateTestUser()
+  const updateTestUser = useUpdateTestUser()
   const deleteTestUser = useDeleteTestUser()
 
   const users = useMemo(() => data?.items ?? [], [data])
@@ -38,11 +47,25 @@ export function TestUsers() {
   const rangeEnd = (page - 1) * PAGE_SIZE + users.length
 
   const handleSubmit = async (values: TestUserValues) => {
+    setDialogError(null)
+    try {
+      const match = await lookupTester.mutateAsync(values.email)
+      await createTestUser.mutateAsync({
+        userId: match.userId,
+        email: match.email,
+        fullName: match.fullName,
+      })
+      setDialogOpen(false)
+      setSuccess(`${match.fullName} has been added as a test user.`)
+    } catch (err) {
+      setDialogError(err)
+    }
+  }
+
+  const handleToggleActive = async (user: TestUser, isActive: boolean) => {
     setActionError(null)
     try {
-      await createTestUser.mutateAsync(values)
-      setDialogOpen(false)
-      setSuccess('The test user has been added.')
+      await updateTestUser.mutateAsync({ id: user._id, payload: { isActive } })
     } catch (err) {
       setActionError(err)
     }
@@ -52,7 +75,7 @@ export function TestUsers() {
     if (!deleting) return
     setActionError(null)
     try {
-      await deleteTestUser.mutateAsync(deleting.id)
+      await deleteTestUser.mutateAsync(deleting._id)
       setDeleting(null)
       setSuccess('The test user has been removed.')
     } catch (err) {
@@ -60,7 +83,12 @@ export function TestUsers() {
     }
   }
 
-  const columns = getTestUsersColumns()
+  const columns = getTestUsersColumns({
+    onToggleActive: handleToggleActive,
+    togglingId: updateTestUser.isPending
+      ? (updateTestUser.variables?.id ?? null)
+      : null,
+  })
 
   return (
     <div className='flex flex-1 flex-col gap-6'>
@@ -99,7 +127,7 @@ export function TestUsers() {
           <ResponsiveTable
             columns={columns}
             rows={users}
-            getRowKey={(r) => r.id}
+            getRowKey={(r) => r._id}
             minWidth={720}
             className={isFetching ? 'pointer-events-none opacity-50' : ''}
             renderActions={(user) => (
@@ -125,9 +153,13 @@ export function TestUsers() {
 
       <TestUserDialog
         open={dialogOpen}
-        onOpenChange={setDialogOpen}
+        onOpenChange={(open) => {
+          setDialogOpen(open)
+          if (!open) setDialogError(null)
+        }}
         onSubmit={handleSubmit}
-        isSubmitting={createTestUser.isPending}
+        isSubmitting={lookupTester.isPending || createTestUser.isPending}
+        error={dialogError}
       />
 
       <ConfirmActionDialog
