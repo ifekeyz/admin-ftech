@@ -104,3 +104,4 @@ export {
   useCompanyRegistration,
 } from './queries/use-registrations'
 export { useLogout } from './use-logout'
+export { useRequestStateManagerOtp } from './queries/use-state-managers'

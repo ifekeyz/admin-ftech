@@ -92,6 +92,10 @@ export const NAV_SECTIONS: NavItem[][] = [
       subLinks: [
         { label: 'Agent Directory', to: '/field-agents', end: true },
         { label: 'Performance Reports', to: '/field-agents/reports' },
+        {
+          label: 'Register State Manager',
+          to: '/field-agents/register-state-manager',
+        },
       ],
     },
     {
