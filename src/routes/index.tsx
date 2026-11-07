@@ -19,6 +19,7 @@ import AdminUsersPage from '@/pages/admin-users/AdminUsersPage'
 import FieldAgentsPage from '@/pages/field-agents/FieldAgentsPage'
 import FieldAgentDetailPage from '@/pages/field-agents/FieldAgentDetailPage'
 import FieldAgentReportsPage from '@/pages/field-agents/FieldAgentReportsPage'
+import RegisterStateManagerPage from '@/pages/field-agents/RegisterStateManagerPage'
 import AuditLogsPage from '@/pages/audit-logs/AuditLogsPage'
 import TransactionsPage from '@/pages/transactions/TransactionsPage'
 import FailedPendingTransactionsPage from '@/pages/transactions/FailedPendingTransactionsPage'
@@ -180,6 +181,10 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <FieldAgentsPage /> },
                   { path: 'reports', element: <FieldAgentReportsPage /> },
+                  {
+                    path: 'register-state-manager',
+                    element: <RegisterStateManagerPage />,
+                  },
                   { path: ':staffId', element: <FieldAgentDetailPage /> },
                 ],
               },
