@@ -23,21 +23,21 @@ const STATUS_MESSAGE: Record<number, string> = {
 }
 
 function serverMessage(data: unknown): string | null {
-  if (
-    data &&
-    typeof data === 'object' &&
-    'message' in data &&
-    typeof (data as { message: unknown }).message === 'string'
-  ) {
-    const message = (data as { message: string }).message.trim()
-    return message.length > 0 ? message : null
+  if (!data || typeof data !== 'object') return null
+  const { message, errors } = data as { message?: unknown; errors?: unknown }
+
+  const base = typeof message === 'string' ? message.trim() : ''
+  const detail = typeof errors === 'string' ? errors.trim() : ''
+
+  if (base && detail && !base.includes(detail)) {
+    return `${base}. ${detail}${/[.!?]$/.test(detail) ? '' : '.'}`
   }
-  return null
+  return base || detail || null
 }
 
 export function getApiMessage(
   error: unknown,
-  fallback = DEFAULT_MESSAGE
+  fallback = DEFAULT_MESSAGE,
 ): string {
   if (isAxiosError(error)) {
     if (!error.response) {
