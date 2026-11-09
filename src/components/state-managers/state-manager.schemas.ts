@@ -19,3 +19,13 @@ export const registerStateManagerSchema = z.object({
 export type RegisterStateManagerValues = z.infer<
   typeof registerStateManagerSchema
 >
+
+export const verifyStateManagerSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, 'Enter the verification code')
+    .regex(/^\d{6}$/, 'Enter the 6-digit code'),
+})
+
+export type VerifyStateManagerValues = z.infer<typeof verifyStateManagerSchema>

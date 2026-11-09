@@ -37,5 +37,3 @@ export const NIGERIAN_STATES = [
   'Yobe',
   'Zamfara',
 ] as const
-
-export const STATE_MANAGER_VERIFY_PATH = '/register/verify'

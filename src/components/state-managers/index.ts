@@ -1,7 +1,9 @@
 export { RegisterStateManagerForm } from './register-state-manager-form'
-export { VerificationSentPanel } from './verification-sent-panel'
+export { VerifyStateManagerPanel } from './verify-state-manager-panel'
+export { StateManagerCreatedPanel } from './state-manager-created-panel'
 export {
   registerStateManagerSchema,
+  verifyStateManagerSchema,
   type RegisterStateManagerValues,
+  type VerifyStateManagerValues,
 } from './state-manager.schemas'
-export { STATE_MANAGER_VERIFY_PATH } from './state-managers.data'
