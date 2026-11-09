@@ -1,33 +1,38 @@
 import { useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { usePageHeader, useRequestStateManagerOtp } from '@/hooks'
+import {
+  usePageHeader,
+  useRequestStateManagerOtp,
+  useVerifyStateManagerOtp,
+} from '@/hooks'
 import {
   RegisterStateManagerForm,
-  STATE_MANAGER_VERIFY_PATH,
-  VerificationSentPanel,
+  StateManagerCreatedPanel,
+  VerifyStateManagerPanel,
   type RegisterStateManagerValues,
 } from '@/components/state-managers'
-import { AFFILIATE_APP_URL } from '@/lib/constants'
+import type { RegisteredStateManager } from '@/types/state-manager'
 
 interface SentState {
   values: RegisterStateManagerValues
   existingStaff: boolean
 }
 
-function buildVerifyLink(email: string): string | null {
-  if (!AFFILIATE_APP_URL) return null
-  return `${AFFILIATE_APP_URL}${STATE_MANAGER_VERIFY_PATH}?email=${encodeURIComponent(email)}`
-}
-
 export default function RegisterStateManagerPage() {
   usePageHeader(
     'Register State Manager',
-    'Send a new State Manager a verification code to create their account',
+    'Create a State Manager account by verifying the code sent to their email',
   )
 
   const [sent, setSent] = useState<SentState | null>(null)
+  const [created, setCreated] = useState<{
+    manager: RegisteredStateManager | null
+    email: string
+  } | null>(null)
+
   const requestOtp = useRequestStateManagerOtp()
   const resendOtp = useRequestStateManagerOtp()
+  const verifyOtp = useVerifyStateManagerOtp()
 
   const submit = (values: RegisterStateManagerValues) => {
     requestOtp.mutate(values, {
@@ -44,10 +49,26 @@ export default function RegisterStateManagerPage() {
     })
   }
 
+  const verify = (code: string) => {
+    if (!sent) return
+    const email = sent.values.email
+    verifyOtp.mutate(
+      { email, code },
+      {
+        onSuccess: (result) => {
+          setCreated({ manager: result.manager, email })
+          setSent(null)
+        },
+      },
+    )
+  }
+
   const reset = () => {
     setSent(null)
+    setCreated(null)
     requestOtp.reset()
     resendOtp.reset()
+    verifyOtp.reset()
   }
 
   return (
@@ -58,15 +79,23 @@ export default function RegisterStateManagerPage() {
 
       <div className='flex flex-1 flex-col rounded-[12px] bg-card p-5 sm:p-6'>
         <div className='w-full max-w-[860px]'>
-          {sent ? (
-            <VerificationSentPanel
+          {created ? (
+            <StateManagerCreatedPanel
+              manager={created.manager}
+              email={created.email}
+              onReset={reset}
+            />
+          ) : sent ? (
+            <VerifyStateManagerPanel
               email={sent.values.email}
               existingStaff={sent.existingStaff}
-              verifyLink={buildVerifyLink(sent.values.email)}
+              onVerify={verify}
+              isVerifying={verifyOtp.isPending}
+              verifyError={verifyOtp.error}
               onResend={resend}
               isResending={resendOtp.isPending}
               resendError={resendOtp.error}
-              onReset={reset}
+              onStartOver={reset}
             />
           ) : (
             <RegisterStateManagerForm

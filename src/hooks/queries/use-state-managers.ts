@@ -6,3 +6,9 @@ export function useRequestStateManagerOtp() {
     mutationFn: stateManagersApi.requestRegistrationOtp,
   })
 }
+
+export function useVerifyStateManagerOtp() {
+  return useMutation({
+    mutationFn: stateManagersApi.verifyRegistrationOtp,
+  })
+}

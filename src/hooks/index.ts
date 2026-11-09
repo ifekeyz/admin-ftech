@@ -1,6 +1,7 @@
 export { useDebounce } from './use-debounce'
 export { useIdleTimeout } from './use-idle-timeout'
 export { useMediaQuery } from './use-media-query'
+export { useResendCooldown } from './use-resend-cooldown'
 export { usePageHeader } from './use-page-header'
 export {
   useLogin,
@@ -104,4 +105,7 @@ export {
   useCompanyRegistration,
 } from './queries/use-registrations'
 export { useLogout } from './use-logout'
-export { useRequestStateManagerOtp } from './queries/use-state-managers'
+export {
+  useRequestStateManagerOtp,
+  useVerifyStateManagerOtp,
+} from './queries/use-state-managers'

@@ -8,10 +8,6 @@ export const AUTH_API_BASE_URL =
 
 export const API_KEY = import.meta.env.VITE_API_KEY ?? ''
 
-export const AFFILIATE_APP_URL = (
-  import.meta.env.VITE_AFFILIATE_APP_URL ?? 'https://field.agent.dasamonie.com'
-).replace(/\/+$/, '')
-
 export const QUERY_STALE_TIME = 5 * 60 * 1000 // 5 minutes
 
 export const QUERY_RETRY_COUNT = 1
