@@ -229,35 +229,33 @@ export default function UserDetailPage() {
     }
   }
 
-  const handleTogglePnd = async (account: {
+  const handleTogglePnd = (account: {
     accountNumber: string
     isBlocked: boolean
   }) => {
     const nextBlock = !account.isBlocked
-    const confirmed = window.confirm(
-      nextBlock
-        ? `Activate PND on ${account.accountNumber}? This will block transactions for this wallet.`
-        : `Deactivate PND on ${account.accountNumber}? This will allow transactions again.`,
-    )
-
-    if (!confirmed) return
-
-    setActionError(null)
-    try {
-      await toggleAccountBlock.mutateAsync({
-        accountNumber: account.accountNumber,
-        block: nextBlock,
-      })
-      await walletQuery.refetch()
-      setSuccess({
-        title: nextBlock ? 'PND Activated' : 'PND Deactivated',
-        description: nextBlock
-          ? 'This wallet is now blocked from transactions.'
-          : 'This wallet can transact again.',
-      })
-    } catch (err) {
-      setActionError(err)
-    }
+    runConfirmed({
+      title: nextBlock ? 'Activate PND' : 'Deactivate PND',
+      description: nextBlock
+        ? `Are you sure you want to activate PND for ${account.accountNumber}? This will block transactions for this wallet.`
+        : `Are you sure you want to deactivate PND for ${account.accountNumber}? This will allow transactions again.`,
+      confirmLabel: nextBlock ? 'Activate' : 'Deactivate',
+      destructive: nextBlock,
+      onConfirm: () =>
+        void runMutation(
+          () =>
+            toggleAccountBlock.mutateAsync({
+              accountNumber: account.accountNumber,
+              block: nextBlock,
+            }),
+          {
+            title: nextBlock ? 'PND Activated' : 'PND Deactivated',
+            description: nextBlock
+              ? 'This wallet is now blocked from transactions.'
+              : 'This wallet can transact again.',
+          },
+        ),
+    })
   }
 
   return (
@@ -389,7 +387,8 @@ export default function UserDetailPage() {
         isPending={
           revokeAccess.isPending ||
           revokeDevice.isPending ||
-          enablePnd.isPending
+          enablePnd.isPending ||
+          toggleAccountBlock.isPending
         }
         onConfirm={() => confirm?.onConfirm()}
       />
