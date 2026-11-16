@@ -14,6 +14,7 @@ interface UserWalletTabProps {
   error?: unknown
   onRetry?: () => void
   onFund: () => void
+  onTogglePnd?: (account: WalletAccountEntry) => void
 }
 
 export function UserWalletTab({
@@ -23,6 +24,7 @@ export function UserWalletTab({
   error,
   onRetry,
   onFund,
+  onTogglePnd,
 }: UserWalletTabProps) {
   if (isError) {
     return <ErrorState error={error} onRetry={onRetry} />
@@ -61,7 +63,7 @@ export function UserWalletTab({
           >
             {isNgn && <DownloadAccountQrButton account={account} />}
 
-            <div className='flex items-center justify-between pr-9'>
+            <div className='flex items-center justify-between gap-2 pr-9'>
               <div className='flex items-center gap-2'>
                 <span className='text-lg font-bold text-foreground'>
                   {account.currency}
@@ -72,14 +74,31 @@ export function UserWalletTab({
                   </span>
                 )}
               </div>
-              <span
-                className={cn(
-                  'text-xs font-semibold',
-                  healthy ? 'text-[#2F9E44]' : 'text-destructive',
+
+              <div className='flex items-center gap-2'>
+                {isNgn && onTogglePnd && (
+                  <button
+                    type='button'
+                    onClick={() => onTogglePnd(account)}
+                    className={cn(
+                      'rounded-full border px-2.5 py-1.5 text-[10px] font-semibold transition-colors',
+                      account.isBlocked
+                        ? 'border-red-600 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white'
+                        : 'border-navy-700 text-navy-700 hover:bg-navy-700 hover:text-white',
+                    )}
+                  >
+                    {account.isBlocked ? 'Deactivate PND' : 'Activate PND'}
+                  </button>
                 )}
-              >
-                {status}
-              </span>
+                <span
+                  className={cn(
+                    'text-xs font-semibold',
+                    healthy ? 'text-[#2F9E44]' : 'text-destructive',
+                  )}
+                >
+                  {status}
+                </span>
+              </div>
             </div>
 
             <div>

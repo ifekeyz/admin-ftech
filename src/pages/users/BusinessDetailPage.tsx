@@ -8,6 +8,7 @@ import {
   useEnablePnd,
   useWalletByEmail,
   useFundWallet,
+  useToggleVirtualAccountBlock,
 } from '@/hooks'
 import {
   SegmentedTabs,
@@ -79,6 +80,7 @@ export default function BusinessDetailPage() {
     tab === 'Wallets' ? (detail?.email ?? null) : null,
   )
   const fundWallet = useFundWallet()
+  const toggleAccountBlock = useToggleVirtualAccountBlock()
   const businessAccounts = filterAccountsByBusiness(
     walletQuery.data?.account,
     true,
@@ -105,6 +107,34 @@ export default function BusinessDetailPage() {
       setSuccess(successState)
     } catch (err) {
       setConfirm(null)
+      setActionError(err)
+    }
+  }
+
+  const handleTogglePnd = async (account: { accountNumber: string; isBlocked: boolean }) => {
+    const nextBlock = !account.isBlocked
+    const confirmed = window.confirm(
+      nextBlock
+        ? `Activate PND on ${account.accountNumber}? This will block transactions for this wallet.`
+        : `Deactivate PND on ${account.accountNumber}? This will allow transactions again.`,
+    )
+
+    if (!confirmed) return
+
+    setActionError(null)
+    try {
+      await toggleAccountBlock.mutateAsync({
+        accountNumber: account.accountNumber,
+        block: nextBlock,
+      })
+      await walletQuery.refetch()
+      setSuccess({
+        title: nextBlock ? 'PND Activated' : 'PND Deactivated',
+        description: nextBlock
+          ? 'This wallet is now blocked from transactions.'
+          : 'This wallet can transact again.',
+      })
+    } catch (err) {
       setActionError(err)
     }
   }
@@ -227,6 +257,7 @@ export default function BusinessDetailPage() {
                 error={walletQuery.error}
                 onRetry={() => walletQuery.refetch()}
                 onFund={() => setFundOpen(true)}
+                onTogglePnd={handleTogglePnd}
               />
             )}
             {tab === 'Devices' &&

@@ -18,6 +18,15 @@ interface FundWalletEnvelope {
   data: FundWalletResult
 }
 
+interface ToggleVirtualAccountBlockEnvelope {
+  success: boolean
+  message: string
+  data: {
+    accountNumber: string
+    isBlocked: boolean
+  }
+}
+
 export const walletsApi = {
   searchByEmail: async (email: string): Promise<WalletSearchResult | null> => {
     const envelope = await client.get<never, WalletSearchEnvelope>(
@@ -31,6 +40,17 @@ export const walletsApi = {
     const envelope = await client.post<never, FundWalletEnvelope>(
       '/virtual-accounts/fund',
       payload
+    )
+    return envelope.data
+  },
+
+  toggleAccountBlock: async (
+    accountNumber: string,
+    block: boolean,
+  ): Promise<ToggleVirtualAccountBlockEnvelope['data']> => {
+    const envelope = await client.patch<never, ToggleVirtualAccountBlockEnvelope>(
+      `/users/virtual-accounts/${encodeURIComponent(accountNumber)}/block`,
+      { block },
     )
     return envelope.data
   },

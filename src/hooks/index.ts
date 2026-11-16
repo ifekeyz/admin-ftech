@@ -36,6 +36,7 @@ export {
 export {
   useWalletByEmail,
   useFundWallet,
+  useToggleVirtualAccountBlock,
   usePlatformAccounts,
 } from './queries/use-wallets'
 export { useVasTransactions } from './queries/use-vas-transactions'

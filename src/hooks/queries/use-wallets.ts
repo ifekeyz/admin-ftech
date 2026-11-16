@@ -27,3 +27,19 @@ export function useFundWallet() {
     },
   })
 }
+
+export function useToggleVirtualAccountBlock() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      accountNumber,
+      block,
+    }: {
+      accountNumber: string
+      block: boolean
+    }) => walletsApi.toggleAccountBlock(accountNumber, block),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.wallets.root() })
+    },
+  })
+}
